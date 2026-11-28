@@ -55,6 +55,8 @@ class Machine:
             elif op==14:self.r[rt]=((self.r[ra] if ra else 0)+imm)&0xffffffff
             elif op==15:self.r[rt]=(imm<<16)&0xffffffff
             elif op==24:self.r[ra]=self.r[rt]|u
+            elif op==29:
+                self.r[ra]=self.r[rt]&(u<<16);self.cmp=(self.r[ra]>0)
             elif op==28:
                 self.r[ra]=self.r[rt]&u;self.cmp=(self.r[ra]>0)
             elif op==32:self.r[rt]=self.get((self.r[ra]+imm)&0xffffffff)

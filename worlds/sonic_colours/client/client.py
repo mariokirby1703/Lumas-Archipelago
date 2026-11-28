@@ -472,6 +472,8 @@ class SonicCommands(ClientCommandProcessor):
 
 def slot_identity_digest(data):
     """Keep old seed journals stable when adding a disabled optional trap."""
+    if data.get('options_revision',0)<16:
+        data={**data,'options':{k:v for k,v in data['options'].items() if k!='force_reset_trap_weight'}}
     if data.get('options_revision',0)<14:
         data={**data,'options':{k:v for k,v in data['options'].items() if k!='luma'}}
     if data.get('options_revision',0)<13:
@@ -559,7 +561,22 @@ class SonicContext(CommonContext):
         self.runtime = None
         self.deathlink = None
 
+    async def send_death(self, death_text=''):
+        link=self.deathlink
+        if link and link.pending_local_death and link._reliable_local:
+            socket=self.server.socket if self.server else None
+            if not socket or not socket.open or socket.closed:
+                raise MemoryUnavailable('DeathLink transport is disconnected')
+            packet=link.outgoing_packet(self.hud_player_name(self.slot),death_text,time.time())
+            self.last_death_link=packet['time']
+            await self.send_msgs([{'cmd':'Bounce','tags':['DeathLink'],'data':packet}])
+            logger.info('DeathLink: Sent death to the other linked players.')
+        else:
+            await super().send_death(death_text)
+
     def on_deathlink(self, data):
+        own=self.player_names.get(self.slot)
+        if own is not None and data.get('source')==own:return
         super().on_deathlink(data)
         if self.deathlink and self.runtime and self.runtime.slot_data["options"].get("death_link", False):
             self.deathlink.receive(data, time.monotonic())
@@ -760,6 +777,45 @@ async def transmit_checks(ctx, checks=(), goal=False):
         ctx.finished_game = True
 
 
+async def process_deathlink(ctx,memory):
+    runtime=getattr(ctx,'runtime',None)
+    link=getattr(ctx,'deathlink',None)
+    if not runtime or not link:return
+    if not runtime.slot_data['options'].get('death_link',False):return
+    snap=runtime.snapshot
+    if snap is None:return
+    try:
+        from .native_events import status
+        native=status(memory)
+        runtime.native_event_status=native
+        from .event_controls import safe_kill,cancel_kill,check_owner
+        from .deathlink import native_death_trusted,native_death_context
+        trusted=native_death_trusted(runtime,native)
+        try:
+            check_owner(snap,runtime.guard)
+            kill_ready=(safe_kill(snap,extended=(getattr(memory,'native_patch',None) or {}).get('deathlink_states',False))
+                        and native['remote_request']==native['remote_ack'])
+        except MemoryUnavailable:kill_ready=False
+        local=link.poll(
+            safe=bool(snap.scene_verified and (runtime.guard.can_record_pickups(snap) or trusted)),
+            native_state=snap.death_state,now=time.monotonic(),
+            native_sequence=native['death_sequence'],remote_ack=native['remote_ack'],
+            remote_request_state=native['remote_request'],
+            native_context=native_death_context(runtime),native_step=2,native_trusted=trusted,
+            kill_safe=kill_ready,reliable_local=True,
+            cancel=lambda:cancel_kill(memory,snap,runtime.guard,link.remote_request),
+            kill=lambda:runtime.hooks.kill(memory,snap))
+        identity=runtime.journal.identity
+        authenticated=getattr(ctx,'authenticated_identity',None)==(identity['team'],identity['slot'],identity['seed'])
+        socket=ctx.server.socket if ctx.server else None
+        if local and authenticated and socket and getattr(socket,'open',True) and not getattr(socket,'closed',False):
+            await ctx.send_death(f'{ctx.hud_player_name(ctx.slot)} died.')
+            link.ack_local()
+        ctx.operation_status.pop('deathlink_pending',None)
+    except (MemoryUnavailable,ConnectionClosed,OSError) as error:
+        ctx.operation_status['deathlink_pending']=str(error)
+
+
 async def poll_runtime(ctx,memory):
     runtime=ctx.runtime
     identity=runtime.journal.identity
@@ -789,6 +845,7 @@ async def poll_runtime(ctx,memory):
                 from .physical_rings import observe_retained
                 try:observe_retained(runtime,memory)
                 except MemoryUnavailable:pass
+            await process_deathlink(ctx,memory)
             try:await transmit_checks(ctx,checks,goal)
             except (MemoryUnavailable,ConnectionClosed,OSError) as error:
                 ctx.operation_status['ap_transport']='Location transmission pending: '+str(error)
@@ -911,25 +968,7 @@ async def dolphin_loop(ctx):
                         raise MemoryUnavailable('EXPERIMENT BLOCKED: '+str(error))
                 checks, goal = await poll_runtime(ctx,memory)
                 verified = bool((memory.revision_observation or {}).get('verified'))
-                if ctx.deathlink:
-                    snap = ctx.runtime.snapshot
-                    native=getattr(ctx.runtime,'native_event_status',{})
-                    if native.get('installed'):
-                        from .event_controls import safe_kill,cancel_kill
-                        from .deathlink import native_death_trusted,native_death_context
-                        trusted_death=native_death_trusted(ctx.runtime,native)
-                        local_death = ctx.deathlink.poll(
-                            safe=bool(snap.scene_verified and (ctx.runtime.guard.can_record_pickups(snap) or
-                                      trusted_death)),
-                            native_state=snap.death_state, now=time.monotonic(),
-                            native_sequence=native['death_sequence'],remote_ack=native['remote_ack'],
-                            native_context=native_death_context(ctx.runtime),native_step=2,
-                            native_trusted=trusted_death,
-                            kill_safe=safe_kill(snap),
-                            cancel=lambda:cancel_kill(memory,snap,ctx.runtime.guard,ctx.deathlink.remote_request),
-                            kill=lambda: ctx.runtime.hooks.kill(memory, snap))
-                        if local_death and ctx.runtime.slot_data['options']['death_link']:
-                            await ctx.send_death(f'{ctx.hud_player_name(ctx.slot)} died.')
+                await process_deathlink(ctx,memory)
                 if getattr(ctx,'pending_native_death_test',False):
                     from .event_controls import safe_kill
                     if safe_kill(ctx.runtime.snapshot):

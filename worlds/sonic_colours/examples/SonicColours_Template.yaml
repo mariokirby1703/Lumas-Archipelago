@@ -38,6 +38,7 @@ Sonic Colours (Wii):
   score_reset_trap_weight: low
   # off / low / medium / high
   dead_weight_trap_weight: low
+  force_reset_trap_weight: off
 
   # Red Ring Colors
   red_ring_item_colors: true

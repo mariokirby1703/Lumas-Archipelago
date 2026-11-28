@@ -108,6 +108,17 @@ class DeadWeightTrapWeight(Choice):
     default = 1
 
 
+class ForceResetTrapWeight(Choice):
+    """How often Force Reset Traps appear compared with other traps.
+    Restarts the current stage, like Restart in the pause menu."""
+    display_name = 'Force Reset Trap Weight'
+    option_off = 0
+    option_low = 1
+    option_medium = 2
+    option_high = 3
+    default = 0
+
+
 class WorldProgression(Choice):
     """Unlock Acts in Order: each clear opens the next Act like in Vanilla.
     All Acts then Boss: unlocking a world opens all six Acts independently; clear all six to open its boss."""
@@ -266,6 +277,7 @@ class SonicColoursOptions(PerGameCommonOptions):
     ring_loss_trap_weight: RingLossTrapWeight
     score_reset_trap_weight: ScoreResetTrapWeight
     dead_weight_trap_weight: DeadWeightTrapWeight
+    force_reset_trap_weight: ForceResetTrapWeight
     music_randomization: MusicRandomization
     sixty_fps: SixtyFPS
     death_link: SonicDeathLink
@@ -283,7 +295,7 @@ OPTION_GROUPS = [
     OptionGroup('Progression', [Goal, WorldProgression, BoostLock, MovementUnlocks, SuperSonic]),
     OptionGroup('Checks', [RedRingChecks, RankChecks, OneUpSanity, WispDiscoveryChecks]),
     OptionGroup('Game Land', [GameLandChecks, ChaosEmeraldChecks, EggmanHeartSanity, GameLandRequirementReduction]),
-    OptionGroup('Traps', [TrapPercentage, RingLossTrapWeight, ScoreResetTrapWeight, DeadWeightTrapWeight]),
+    OptionGroup('Traps', [TrapPercentage, RingLossTrapWeight, ScoreResetTrapWeight, DeadWeightTrapWeight, ForceResetTrapWeight]),
     OptionGroup('Red Ring Colors', [RedRingItemColors, ColorblindMode, OwnItemRedRingColors, TrapRedRingColors]),
     OptionGroup('Miscellaneous', [MusicRandomization, SixtyFPS, SonicDeathLink]),
 ]

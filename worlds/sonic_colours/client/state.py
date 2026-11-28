@@ -340,7 +340,7 @@ class WritePolicy:
         if operation=='native_event_controls':
             self.memory.verify_revision()
             from . import native_events as events
-            from .event_controls import owner
+            from .event_controls import check_owner
             base=events.address(self.memory)
             tx=getattr(self.memory,'_event_transaction',None)
             if not tx or tx['allowed'].get(address)!=size:
@@ -376,7 +376,7 @@ class WritePolicy:
                     raise MemoryUnavailable('WRITE_BLOCKED: invalid native request cancellation')
                 return ('cancel',base)
             snapshot=self.snapshot_reader(self.memory)
-            self.guard.check_stats(snapshot);row,player=owner(snapshot)
+            row,player=check_owner(snapshot,self.guard)
             context=(snapshot.session,snapshot.stage_epoch,row['stage'],player['actor'],row['player_actor_id'])
             expected={base+events.STAGE:12,base+events.REQUEST:4,base+events.INPUT:4,
                       base+events.ENABLE:4,base+events.REMAINING:4,base+events.TRAP_REQUEST:4}

@@ -53,7 +53,7 @@ def cast(b,s,name):
             return ptr(b,ptr(b,group+4)+4*u(b,row+8))
     raise ValueError('missing cast '+name)
 
-def overlay(gameplay,keyboard,texture_index=12,keyboard_tls=None,messages=SAMPLE_MESSAGES,scene_name='info_2',base_y=140.,ap_connected=False,music_y_offset=0.):
+def overlay(gameplay,keyboard,texture_index=12,keyboard_tls=None,messages=SAMPLE_MESSAGES,scene_name='info_2',base_y=140.,ap_connected=False,music_y_offset=0.,language='e'):
     """Build static PoC casts. Visual placement and lifetime need Dolphin QA."""
     s=scene(gameplay,scene_name);ks=scene(keyboard,'Scene_soft_keyboad_bg')
     original_ngroups=u(gameplay,s+36);original_casts=u(gameplay,s+44)
@@ -110,7 +110,8 @@ def overlay(gameplay,keyboard,texture_index=12,keyboard_tls=None,messages=SAMPLE
     fontroot=append(struct.pack('>III',nf+1,table-BASE,ids-BASE))
     offset(fontroot+4,table);offset(fontroot+8,ids);offset(60,fontroot)
 
-    controller=append(struct.pack('>6I',0x41504845,0,128,90,0,0)) if ap_connected else None
+    if language not in 'efgisj':raise ValueError('Unsupported HUD language')
+    controller=append(struct.pack('>6I',0x41504845,0,128,90|('efgisj'.index(language)<<16),0,0)) if ap_connected else None
     if ap_connected:offset(controller+20,controller+16)
     source=cast(keyboard,ks,'text_name');records=[]
     if not 1<=len(messages)<=5 or any(len(message)!=2 for message in messages):

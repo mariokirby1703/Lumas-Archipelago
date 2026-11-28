@@ -57,7 +57,7 @@ class Dol:
         self.sections.append((slot,offset,address,len(blob)))
 
 @lru_cache(maxsize=128)
-def plan(include_ring_materials=True,include_ring_spawn=True,include_boot_guards=True,include_accessible_colors=True,include_sixty_fps=False,include_luma_colors=False,legacy_fps_word_write=False,legacy_wisp_slots=False,include_physical_restore=True,include_score_reset=True,include_super_guard=True,include_spring_guard=True,include_super_permission=True,include_fps_control=True,correct_fps_setter=True,native_fps_switch=True,quick_step_forward=True,quick_step_edges=True):
+def plan(include_ring_materials=True,include_ring_spawn=True,include_boot_guards=True,include_accessible_colors=True,include_sixty_fps=False,include_luma_colors=False,legacy_fps_word_write=False,legacy_wisp_slots=False,include_physical_restore=True,include_score_reset=True,include_super_guard=True,include_spring_guard=True,include_super_permission=True,include_fps_control=True,correct_fps_setter=True,native_fps_switch=True,quick_step_forward=True,quick_step_edges=True,force_reset=True,deathlink_states=True):
     """Rebuild every C2 payload as initialized native code, without C2 headers."""
     include_score_reset=bool(include_score_reset and include_physical_restore)
     include_super_guard=bool(include_super_guard and include_score_reset)
@@ -67,6 +67,8 @@ def plan(include_ring_materials=True,include_ring_spawn=True,include_boot_guards
     native_fps_switch=bool(native_fps_switch and correct_fps_setter)
     quick_step_forward=bool(quick_step_forward and include_super_permission)
     quick_step_edges=bool(quick_step_edges and quick_step_forward)
+    force_reset=bool(force_reset and quick_step_edges)
+    deathlink_states=bool(deathlink_states and force_reset)
     include_spring_guard=bool(include_spring_guard and include_super_guard and include_sixty_fps and not legacy_fps_word_write)
     from .native_hook_table import hook_rows
     from .ap_hud_publisher import patches as hud
@@ -190,12 +192,18 @@ def plan(include_ring_materials=True,include_ring_spawn=True,include_boot_guards
             from . import quick_step_edges as forward
         quick=next(h for h in hooks if h['hook']==quick_step.HOOK)
         patches.extend(forward.patches(quick['target']+quick_step.payload()[1],patches))
+    if force_reset:
+        from .force_reset import patches as restart_patches
+        patches.extend(restart_patches(patches))
+    if deathlink_states:
+        from .deathlink_native import patches as deathlink_patches
+        patches.extend(deathlink_patches(patches))
     ownership=[]
     for address,old,new in patches:
         if any(address<end and start<address+len(new) for start,end in ownership):raise ValueError(f'native hook collision at {address:#x}')
         ownership.append((address,address+len(new)))
     digest=hashlib.sha256(bytes(payload)+b''.join(struct.pack('>I',a)+n for a,o,n in patches)).digest()
-    _PLAN_FEATURES[digest.hex()]={'physical_ring_restore':include_physical_restore,'native_score_reset':include_score_reset,'super_sonic_guard':include_super_guard,'spring_retrigger_guard':include_spring_guard,'super_permission_reader':include_super_permission,'fps_control':include_fps_control,'oneup_capture':include_super_permission,'correct_fps_setter':correct_fps_setter,'native_fps_switch':native_fps_switch,'quick_step_forward':quick_step_forward,'quick_step_edges':quick_step_edges}
+    _PLAN_FEATURES[digest.hex()]={'physical_ring_restore':include_physical_restore,'native_score_reset':include_score_reset,'super_sonic_guard':include_super_guard,'spring_retrigger_guard':include_spring_guard,'super_permission_reader':include_super_permission,'fps_control':include_fps_control,'oneup_capture':include_super_permission,'correct_fps_setter':correct_fps_setter,'native_fps_switch':native_fps_switch,'quick_step_forward':quick_step_forward,'quick_step_edges':quick_step_edges,'force_reset':force_reset,'deathlink_states':deathlink_states}
     return patches,bytes(payload),digest,hooks
 
 def patch_dol(original,seed,ring_colors=None,options=None,initial_items=()):
@@ -223,6 +231,27 @@ def patch_dol(original,seed,ring_colors=None,options=None,initial_items=()):
 
 @lru_cache(maxsize=64)
 def plan_for_digest(digest):
+    if not isinstance(digest,str):raise ValueError('incompatible native AP hook ABI/signature')
+    before_deathlink = {
+        '642ab580e51f3e5d69e39db10978fda2dc44ab452fb6351b89aff89887736472': (False,False),
+        '338c8b7ad597636c673e567927d96f7141149e5832673f45d8ce85d0ce2d14b7': (False,True),
+        '8f053f6c0ef9980dff859f3f451a3551acb62ada88574a4e52c50b7b5beaa144': (True,False),
+        'a224a12436b4cb1e6c3f1c7b725ef67587caf18b4863f39a9add40d5b3fc03ba': (True,True),
+    }
+    if digest in before_deathlink:
+        fps,luma=before_deathlink[digest]
+        candidate=plan(include_sixty_fps=fps,include_luma_colors=luma,deathlink_states=False)
+        if candidate[2].hex()==digest:return candidate
+    before_restart = {
+        '549c441d7855da9b5519c2c0688bc13a650cbb764e8a3030af6c233922cc99ac': (False,False),
+        '5c1e171635e4601efbebd37805094ce6ee3d2cb5e1d4c37ca69907490411a70a': (False,True),
+        '8c4334ef5d8c4352c029c932c86c512535d3830d8216fdada46d91b67d89bc2a': (True,False),
+        '17034ad88bd4940075aa121220b4267ee306b0f3227d1b074587461d906c796f': (True,True),
+    }
+    if digest in before_restart:
+        fps,luma=before_restart[digest]
+        candidate=plan(include_sixty_fps=fps,include_luma_colors=luma,force_reset=False)
+        if candidate[2].hex()==digest:return candidate
     if not isinstance(digest,str) or len(digest)!=64 or any(c not in '0123456789abcdef' for c in digest) or digest=='0'*64:
         raise ValueError('incompatible native AP hook ABI/signature')
     previous_forward = {

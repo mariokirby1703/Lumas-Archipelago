@@ -13,11 +13,17 @@ def owner(snapshot):
     return row,player
 
 
+def check_owner(snapshot,guard):
+    if (not guard.can_record_pickups(snapshot) or snapshot.stable_polls<1
+            or not snapshot.stage_epoch):
+        raise MemoryUnavailable('Native request requires an attributed stage actor')
+    return owner(snapshot)
+
+
 def write(memory,snapshot,guard,fields,disable=False,cancel=False,score_reset=False):
     base=n.address(memory)
     if not disable and not cancel:
-        guard.check_stats(snapshot)
-        row,player=owner(snapshot)
+        row,player=check_owner(snapshot,guard)
         context=(snapshot.session,snapshot.stage_epoch,row['stage'],player['actor'],row['player_actor_id'])
     else:context=None
     allowed={base+off:len(raw) for off,raw in fields.items()}
@@ -33,7 +39,7 @@ def configure(runtime,memory):
     snap=runtime.snapshot;guard=runtime.guard
     base=n.address(memory)
     try:
-        guard.check_stats(snap);row,player=owner(snap)
+        row,player=check_owner(snap,guard)
     except MemoryUnavailable:
         write(memory,snap,guard,{n.ENABLE:bytes(4)},disable=True)
         return n.status(memory)
@@ -59,29 +65,59 @@ def configure(runtime,memory):
     return n.status(memory)
 
 
-def safe_kill(snapshot):
+def safe_kill(snapshot,extended=False):
     try:row,player=owner(snapshot)
     except MemoryUnavailable:return False
     current=player.get('movement',{}).get('current_id',-1)
-    return current in range(64) and current not in (24,25,26) and player.get('held_wisp',-1)==-1
+    return (current in range(64) and current not in (24,25,26)
+            or extended and current in (97,112))
+
+
+class DeathRequestUncertain(MemoryUnavailable):
+    def __init__(self, request, error):
+        super().__init__(f'Native DeathLink publication needs verification: {error}')
+        self.request=request
 
 
 def request_kill(memory,snapshot,guard):
-    if not safe_kill(snapshot):raise MemoryUnavailable('DeathLink awaits a safe normal-Sonic state')
+    if not safe_kill(snapshot,extended=(getattr(memory,'native_patch',None) or {}).get('deathlink_states',False)):raise MemoryUnavailable('DeathLink awaits a safe normal-Sonic state')
+    check_owner(snapshot,guard)
     state=n.status(memory)
-    request=(state['remote_ack']+1)&0xffffffff or 1
-    write(memory,snapshot,guard,{n.REQUEST:struct.pack('>I',request)})
+    if state['remote_request']!=state['remote_ack']:
+        raise MemoryUnavailable('Another native stage request is pending')
+    request=((state['remote_ack']&0x7fffffff)+1)&0x7fffffff or 1
+    # Save the token before writing: even a process crash between publication
+    # and readback must leave enough evidence to cancel or observe the request.
+    journal=guard.journal
+    journal.data['deathlink_attempt']={'request':request,'session':snapshot.session}
+    journal.save()
+    try:
+        write(memory,snapshot,guard,{n.REQUEST:struct.pack('>I',request)})
+    except MemoryUnavailable as error:
+        try:
+            after=n.status(memory)
+        except MemoryUnavailable:
+            raise DeathRequestUncertain(request,error) from error
+        if request not in (after['remote_request'],after['remote_ack']):
+            journal.data.pop('deathlink_attempt',None);journal.save()
+            raise
     return request
 
 
 def cancel_kill(memory,snapshot,guard,request=None):
     base=n.address(memory)
+    pending=memory.read_u32(base+n.REQUEST)
+    ack=memory.read_u32(base+n.ACK)
+    if pending & 0x80000000 and pending!=ack:
+        raise MemoryUnavailable('Another native stage request owns the mailbox')
     # Disarm before cancelling. A later completed frame is the guest-side
     # barrier: alive samples or a host write/readback alone are insufficient.
     write(memory,snapshot,guard,{n.ENABLE:bytes(4)},disable=True)
     ack=memory.read_u32(base+n.ACK)
     write(memory,snapshot,guard,{n.REQUEST:memory.read_bytes(base+n.ACK,4)},cancel=True)
-    if request is None or ack==request:
+    if request is None and ack:
+        return False
+    if request is not None and ack==request:
         return False  # consumed request may still be transitioning to death
     key=(base,snapshot.session,request,ack)
     previous=getattr(memory,'_kill_cancel_fence',None)

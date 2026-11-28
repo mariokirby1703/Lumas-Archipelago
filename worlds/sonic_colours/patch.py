@@ -68,6 +68,8 @@ EQUIVALENT_RESOURCE_TARGET='826162aa211395096b02b3444867c0b506859d802ee86e9a52c0
 # New player-scoped slots have a different full slot identity, so cannot reuse
 # an old shared-music ISO through this equivalence allowance.
 UPGRADABLE_RESOURCES.update(EQUIVALENT_RESOURCES)
+# English-only overlays can be rebuilt for every native UI language.
+UPGRADABLE_RESOURCES.add('52549d4df2e6753ec35cf66cb2e2ed5a7f4b2b3e3b767b91359fd4fb95499c01')
 
 @lru_cache(maxsize=1)
 def resource_component_id():

@@ -9,7 +9,7 @@ RING_VALUES = {'Red Ring': 1, '5 Red Rings': 5, '10 Red Rings': 10}
 LEGACY_FILLER = ('Rings (+10)', 'Rings (+25)', 'Rings (+50)')
 FILLER_WEIGHTS = {'Rings': 40, '1-Up': 30, 'Half Boost Refill': 20, 'Full Boost Refill': 10}
 FILLER = tuple(FILLER_WEIGHTS)
-TRAPS = ('Ring Loss Trap', 'Score Reset Trap', 'Dead Weight Trap')
+TRAPS = ('Ring Loss Trap', 'Score Reset Trap', 'Dead Weight Trap', 'Force Reset Trap')
 # Keep retired Terminal Velocity Access offset 6 out of the public item table.
 NAMES = tuple(f'{w} Shuttle' for w in WORLDS) + WISP_ITEMS + EMERALDS + tuple(RING_VALUES) + LEGACY_FILLER + ('1-Up',) + ('Ring Loss Trap','Swim Everywhere Trap')
 # Offset 22 is retired. Existing counter/filler/trap IDs must not move.
@@ -54,6 +54,7 @@ NORMAL_WISP_ITEMS = ('Yellow Drill Wisp','Green Hover Wisp','Pink Spikes Wisp')
 ITEM_TABLE.update({name:BASE_ID+55+i for i,name in enumerate(NORMAL_WISP_ITEMS)})
 RING_VALUES.update({'20 Red Rings':20,'50 Red Rings':50})
 ITEM_TABLE.update({'20 Red Rings':BASE_ID+58,'50 Red Rings':BASE_ID+59})
+ITEM_TABLE['Force Reset Trap'] = BASE_ID + 60
 ALL_WISP_ITEMS = WISP_ITEMS + NORMAL_WISP_ITEMS
 MOVEMENT_ITEMS += ('Quick Step',)
 MOVEMENT_POOL += ('Quick Step',)

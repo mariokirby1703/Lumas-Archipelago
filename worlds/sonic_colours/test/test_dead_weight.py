@@ -138,7 +138,7 @@ def test_low_dead_weight_is_twenty_times_less_likely_than_other_low_traps(monkey
     monkeypatch.setattr(random.Random,'choices',choices)
     generate({'trap_percentage':100,'ring_loss_trap_weight':'low',
               'score_reset_trap_weight':'low','dead_weight_trap_weight':'low'})
-    assert observed and observed[0]==[1,1,0.05]
+    assert observed and observed[0]==[1,1,0.05,0]
 
 
 def test_expiration_cannot_increase_timer_or_touch_another_request(tmp_path,monkeypatch):

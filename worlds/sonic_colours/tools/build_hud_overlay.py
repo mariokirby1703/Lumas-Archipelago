@@ -115,79 +115,48 @@ def replace_u8(arc,replacements):
     return bytes(out)
 
 
-def build(source,output,message_count=5,compact_glyphs=True,include_maps=False,ap_connected=False,music_mapping=None,write_xml=True,music_mapping_version=1):
-    report=audit(source);cpk=CPK(source,cache_bytes=32*1024*1024)
-    resources={n:find_asset(cpk,arc,n) for arc,n in
-        [('ui_cockpit_e.arc','ui_gameplay.gncp'),('ui_cockpit_e.arc','ui_gameplay.tls'),
-         ('ui_name_entry_e.arc','ui_soft_keyboard.gncp'),('ui_name_entry_e.arc','ui_soft_keyboard.tls')]}
-    replacements={'ui_gameplay.gncp':overlay(resources['ui_gameplay.gncp'],resources['ui_soft_keyboard.gncp'],
-                                           keyboard_tls=resources['ui_soft_keyboard.tls'] if compact_glyphs else None,
-                                           messages=SAMPLE_MESSAGES[:message_count],ap_connected=ap_connected),
-                  'ui_gameplay.tls':append_texture(resources['ui_gameplay.tls'],resources['ui_soft_keyboard.tls'],3)}
-    candidates=[i for i,r in enumerate(cpk.toc.rows) if r.get('DirName')=='ui' and r.get('FileName')=='ui_cockpit_e.arc']
-    if not candidates:raise ValueError('cockpit archive missing')
-    index=candidates[0];original=cpk.read(cpk.toc.rows[index]);patched=replace_u8(original,replacements)
-    if any(cpk.read(cpk.toc.rows[i])!=original for i in candidates):raise ValueError('cockpit aliases differ')
-    before=dict(u8_members(original));after=dict(u8_members(patched))
-    if before.keys()!=after.keys():raise ValueError('U8 member set changed')
-    for name,blob in before.items():
-        if after[name]!=(replacements.get(name,blob)):raise ValueError('U8 roundtrip differs')
-    changes={i:patched for i in candidates}
+def build_ui_overlays(cpk,message_count=5,compact_glyphs=True,include_maps=False,ap_connected=False):
+    keyboard=find_asset(cpk,'ui_name_entry_e.arc','ui_soft_keyboard.gncp')
+    keyboard_tls=find_asset(cpk,'ui_name_entry_e.arc','ui_soft_keyboard.tls')
+    layouts=[('cockpit','gameplay','info_2',140.,0.)]
     if ap_connected:
-        multi_gncp=find_asset(cpk,'ui_cockpit_multi_e.arc','ui_gameplay_multi.gncp')
-        multi_tls=find_asset(cpk,'ui_cockpit_multi_e.arc','ui_gameplay_multi.tls')
-        multi_replacements={
-            'ui_gameplay_multi.gncp':overlay(multi_gncp,resources['ui_soft_keyboard.gncp'],
-                texture_index=len(textures(multi_tls)),keyboard_tls=resources['ui_soft_keyboard.tls'],
-                messages=SAMPLE_MESSAGES[:message_count],scene_name='info_1',base_y=140.,ap_connected=True,
-                music_y_offset=-45.),
-            'ui_gameplay_multi.tls':append_texture(multi_tls,resources['ui_soft_keyboard.tls'],3)}
-        multi_indices=[i for i,r in enumerate(cpk.toc.rows) if r.get('DirName')=='ui' and r.get('FileName')=='ui_cockpit_multi_e.arc']
-        original_multi=cpk.read(cpk.toc.rows[multi_indices[0]])
-        if any(cpk.read(cpk.toc.rows[i])!=original_multi for i in multi_indices):raise ValueError('Game Land cockpit aliases differ')
-        multi_patch=replace_u8(original_multi,multi_replacements)
-        before_multi=dict(u8_members(original_multi));after_multi=dict(u8_members(multi_patch))
-        if before_multi.keys()!=after_multi.keys() or any(after_multi[n]!=multi_replacements.get(n,b) for n,b in before_multi.items()):
-            raise ValueError('Game Land U8 roundtrip differs')
-        changes.update({i:multi_patch for i in multi_indices})
-        # These screens use separate native resources from gameplay/maps.
-        # The background is behind the opaque cabinet artwork. Attach AP
-        # casts to the frame itself so they draw after its decorative quads.
-        for arc,stem,scene_name in (('ui_title_multi_e.arc','ui_title_multi','multi_frame'),
-                                    ('ui_file_select_e.arc','ui_file_select','Scene_GameData'),
-                                    ('ui_result_e.arc','ui_result','result')):
-            gncp=find_asset(cpk,arc,stem+'.gncp');tls=find_asset(cpk,arc,stem+'.tls')
-            additions={stem+'.gncp':overlay(gncp,resources['ui_soft_keyboard.gncp'],
-                texture_index=len(textures(tls)),keyboard_tls=resources['ui_soft_keyboard.tls'],
-                messages=SAMPLE_MESSAGES[:message_count],scene_name=scene_name,
-                base_y=0. if scene_name=='result' else 176.,ap_connected=True,
-                music_y_offset=-110. if scene_name=='result' else 0.),
-                stem+'.tls':append_texture(tls,resources['ui_soft_keyboard.tls'],3)}
-            indices=[i for i,r in enumerate(cpk.toc.rows) if r.get('DirName')=='ui' and r.get('FileName')==arc]
+        layouts += [('cockpit_multi','gameplay_multi','info_1',140.,-45.),
+                    ('title_multi','title_multi','multi_frame',176.,0.),
+                    ('file_select','file_select','Scene_GameData',176.,0.),
+                    ('result','result','result',0.,-110.)]
+    if include_maps:
+        layouts.append(('worldmap','worldmap','info_1',176.,0.))
+    changes={};english_gameplay=None
+    for language in 'efgisj':
+        for archive,stem,scene,base_y,music_y in layouts:
+            arc='ui_'+archive+'_'+language+'.arc'
+            indices=[i for i,r in enumerate(cpk.toc.rows)
+                     if r.get('DirName')=='ui' and r.get('FileName')==arc]
+            if not indices:raise ValueError('UI language archive missing: '+arc)
             original=cpk.read(cpk.toc.rows[indices[0]])
-            if any(cpk.read(cpk.toc.rows[i])!=original for i in indices):raise ValueError(arc+' aliases differ')
+            if any(cpk.read(cpk.toc.rows[i])!=original for i in indices):
+                raise ValueError(arc+' aliases differ')
+            members=dict(u8_members(original))
+            gncp_name='ui_'+stem+'.gncp';tls_name='ui_'+stem+'.tls'
+            additions={gncp_name:overlay(members[gncp_name],keyboard,
+                texture_index=len(textures(members[tls_name])),
+                keyboard_tls=keyboard_tls if compact_glyphs else None,
+                messages=SAMPLE_MESSAGES[:message_count],scene_name=scene,
+                base_y=base_y,ap_connected=ap_connected,music_y_offset=music_y,
+                language=language),
+                tls_name:append_texture(members[tls_name],keyboard_tls,3)}
             modified=replace_u8(original,additions)
-            before=dict(u8_members(original));after=dict(u8_members(modified))
-            if before.keys()!=after.keys() or any(after[n]!=additions.get(n,b) for n,b in before.items()):
+            after=dict(u8_members(modified))
+            if members.keys()!=after.keys() or any(after[n]!=additions.get(n,b) for n,b in members.items()):
                 raise ValueError(arc+' U8 roundtrip differs')
             changes.update({i:modified for i in indices})
-    if include_maps:
-        map_gncp=find_asset(cpk,'ui_worldmap_e.arc','ui_worldmap.gncp')
-        map_tls=find_asset(cpk,'ui_worldmap_e.arc','ui_worldmap.tls')
-        replacements_map={
-            'ui_worldmap.gncp':overlay(map_gncp,resources['ui_soft_keyboard.gncp'],
-                texture_index=len(textures(map_tls)),keyboard_tls=resources['ui_soft_keyboard.tls'],
-                messages=SAMPLE_MESSAGES[:message_count],scene_name='info_1',base_y=176.,ap_connected=ap_connected),
-            'ui_worldmap.tls':append_texture(map_tls,resources['ui_soft_keyboard.tls'],3)}
-        map_indices=[i for i,r in enumerate(cpk.toc.rows) if r.get('DirName')=='ui' and r.get('FileName')=='ui_worldmap_e.arc']
-        if not map_indices:raise ValueError('map archive missing')
-        original_map=cpk.read(cpk.toc.rows[map_indices[0]])
-        if any(cpk.read(cpk.toc.rows[i])!=original_map for i in map_indices):raise ValueError('map aliases differ')
-        map_patch=replace_u8(original_map,replacements_map)
-        before_map=dict(u8_members(original_map));after_map=dict(u8_members(map_patch))
-        if before_map.keys()!=after_map.keys():raise ValueError('map U8 members differ')
-        if any(after_map[n]!=replacements_map.get(n,b) for n,b in before_map.items()):raise ValueError('map U8 roundtrip differs')
-        changes.update({i:map_patch for i in map_indices})
+            if language=='e' and archive=='cockpit':english_gameplay=additions
+    return changes,english_gameplay
+
+
+def build(source,output,message_count=5,compact_glyphs=True,include_maps=False,ap_connected=False,music_mapping=None,write_xml=True,music_mapping_version=1):
+    report=audit(source);cpk=CPK(source,cache_bytes=32*1024*1024)
+    changes,replacements=build_ui_overlays(cpk,message_count,compact_glyphs,include_maps,ap_connected)
     if music_mapping is not None:
         from ..client.music_bank import rewrite_bank
         music_indices=[i for i,r in enumerate(cpk.toc.rows) if r.get('DirName')=='sound' and r.get('FileName')=='bgm.strm.csb']
@@ -199,6 +168,7 @@ def build(source,output,message_count=5,compact_glyphs=True,include_maps=False,a
     if any(rebuilt.read(rebuilt.toc.rows[i])!=blob for i,blob in changes.items()):raise ValueError('CPK roundtrip differs')
     report.update(static_overlay_built=True,native_renderer_installed=False,live_verified=False,
                   message_count=message_count,compact_glyphs=compact_glyphs,map_overlay_built=include_maps,ap_connected_assets=ap_connected,
+                  hud_languages=list('efgisj'),
                   new_texture_count=len(textures(replacements['ui_gameplay.tls'])),patched_aliases=len(changes),
                   output=str(output),resources={n:hashlib.sha256(b).hexdigest() for n,b in replacements.items()})
     Path(str(output)+'.hud.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')

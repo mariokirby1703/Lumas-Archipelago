@@ -132,3 +132,16 @@ def test_aquarium_one_low_air_routes_require_swim_and_drill():
                             assert mode == 'movement' and {'swim','drill'} <= set(route), (key,mode,route)
                         else:
                             assert count >= 2, (key,mode,route)
+
+
+@pytest.mark.parametrize('items',[
+    ('Orange Rocket Wisp','Progressive Breathing','Progressive Breathing','Progressive Crouch','Progressive Crouch'),
+    ('Orange Rocket Wisp','Progressive Breathing','Progressive Breathing','Progressive Breathing'),
+])
+def test_aquarium_park_act_3_ring_5_does_not_need_skydiving(items):
+    from ..Locations import LOCATION_TABLE
+    key=logic.key_for_location(LOCATION_TABLE['Aquarium Park Act 3 - Red Ring 5'])
+    assert key=='stg550:ring:5'
+    assert logic.check(world(),State(*items),MANIFEST,key)
+    assert not any(logic.token_parts(token)[0]=='skydiving'
+                   for route in MANIFEST['locations'][key]['movement'] for token in route)

@@ -20,6 +20,7 @@ def setup(monkeypatch):
     b.word(handle+4,ref);b.word(ref,layer);b.word(layer,0x807abc40)
     b.word(layer+12,layout);b.word(layout+44,111);b.word(layout+48,table);b.word(layout+40,groups)
     b.word(control,hud.MAGIC);b.word(control+8,128)
+    b.word(control+12,90)
     for i in range(111):
         name=0x90200000+i*64
         b.put(name,(f'ap_test{i}' if i<90 else f'native{i}').encode()+b'\0')
@@ -35,13 +36,18 @@ def setup(monkeypatch):
     return b,SonicMemory(b),layer
 
 
-def test_bulk_reader_resolves_the_exact_owner_and_all_casts(monkeypatch):
+@pytest.mark.parametrize('language','efgisj')
+def test_bulk_reader_resolves_the_exact_owner_and_all_casts(monkeypatch,language):
     b,m,layer=setup(monkeypatch)
+    b.word(0x90007000+12,90|('efgisj'.index(language)<<16))
     owner=hud.discover(m)
     assert owner['layer']==layer and len(owner['boxes'])==90
+    assert owner['language']==language
     assert all(type(a) is int for a,data in owner['anchors'])
     assert b.calls<700
     hud.validate(m,owner)
+    b.word(0x90007000+12,0)
+    with pytest.raises(MemoryUnavailable):hud.validate(m,owner)
 
 
 def test_bulk_reader_still_rejects_a_foreign_controller(monkeypatch):

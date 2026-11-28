@@ -127,7 +127,8 @@ class SonicColoursWorld(World):
             raise ValueError('Sonic Colours: enable more checks for mandatory progression.')
         weights = (0, 1, 3, 6)
         trap_weights = [weights[self.options.ring_loss_trap_weight.value], weights[self.options.score_reset_trap_weight.value],
-                        (0, 0.05, 3, 6)[self.options.dead_weight_trap_weight.value]]
+                        (0, 0.05, 3, 6)[self.options.dead_weight_trap_weight.value],
+                        weights[self.options.force_reset_trap_weight.value]]
         if self.options.trap_percentage.value and not any(trap_weights):
             logger.warning('Sonic Colours: all trap weights off; keeping ordinary filler.')
         trap_count = (filler_count * self.options.trap_percentage.value + 50) // 100 if any(trap_weights) else 0
@@ -224,7 +225,7 @@ class SonicColoursWorld(World):
         return self.random.choices(Items.FILLER, weights=tuple(Items.FILLER_WEIGHTS.values()), k=1)[0]
 
     def fill_slot_data(self):
-        return {'schema_version': SCHEMA_VERSION, 'options_revision':15, 'music_mapping_version':2, 'game': GAME, 'seed_name': self.multiworld.seed_name,
+        return {'schema_version': SCHEMA_VERSION, 'options_revision':16, 'music_mapping_version':2, 'game': GAME, 'seed_name': self.multiworld.seed_name,
                 'music_seed': hashlib.sha256(json.dumps(['sonic-bgm-player-v1',self.multiworld.seed_name,self.player],separators=(',',':')).encode()).hexdigest(),
                 'starting_world': 0, 'game_land_gates': self.gates,
                 'game_land_speed_items': self.game_land_speed_items,

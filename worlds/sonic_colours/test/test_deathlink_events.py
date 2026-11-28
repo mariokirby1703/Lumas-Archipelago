@@ -64,19 +64,20 @@ def test_native_ack_cannot_end_echo_suppression_before_death_event():
     assert poll(d,13,2)
 
 
-def test_remote_unsafe_event_waits_and_expires_without_kill():
+def test_remote_native_event_waits_beyond_thirty_seconds_without_being_lost():
     d=setup();calls=[];d.receive({'time':1},0)
     assert not poll(d,1,safe=False,kill=lambda:calls.append(1))
     assert not poll(d,2,kill_safe=False,kill=lambda:calls.append(1))
     assert not poll(d,31,kill=lambda:calls.append(1))
-    assert not calls and d.pending is None
+    assert calls==[1] and d.pending is None
 
 
-def test_duplicate_and_restart_do_not_replay_pending_event():
+def test_restart_retains_pending_event_and_duplicate_does_not_queue_twice():
     d=setup();event={'source':'peer','time':1}
     assert d.receive(event,0) and not d.receive(event,1)
     restarted=DeathLink(d.journal)
-    assert restarted.pending is None and not restarted.receive(event,2)
+    assert restarted.pending is not None and not restarted.receive(event,2)
+    assert len(restarted.queue)==1
 
 
 def test_verified_death_after_pause_waits_for_scene_and_sends_once():

@@ -41,5 +41,9 @@ def test_verified_cancel_recovers_across_host_restart_without_echo():
     assert link.remote_request==7
     for i in range(3):
         assert not link.poll(safe=True,native_state='alive',now=4+i,kill=lambda:7,cancel=lambda:True)
+    # Verified cancellation of an unconsumed request retries the retained event.
+    assert link.remote_cycle
+    assert not link.poll(safe=True,native_state='dying',now=10,kill=lambda:7)
+    for t in (11,12,13):link.poll(safe=True,native_state='alive',now=t,kill=lambda:7)
     assert not link.remote_cycle
-    assert link.poll(safe=True,native_state='dying',now=10,kill=lambda:7)
+    assert link.poll(safe=True,native_state='dying',now=14,kill=lambda:7)

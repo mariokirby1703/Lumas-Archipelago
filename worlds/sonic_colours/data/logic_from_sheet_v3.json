@@ -3870,13 +3870,11 @@
         [
           "rocket",
           "breathing:2",
-          "skydiving",
           "crouch:2"
         ],
         [
           "rocket",
-          "breathing:3",
-          "skydiving"
+          "breathing:3"
         ],
         [
           "breathing:5",
@@ -3887,7 +3885,7 @@
       "advanced_normal": [],
       "advanced_movement": [],
       "raw_normal": "Rocket or Frenzy",
-      "raw_movement": "Rocket + Breathing Lv2 + Skydiving Lv1 + Crouch Lv2 or Rocket + Breathing Lv3 + Skydiving Lv1 or Breathing Lv5 + Crouch Lv2 + Frenzy",
+      "raw_movement": "Rocket + Breathing Lv2 + Crouch Lv2 or Rocket + Breathing Lv3 or Breathing Lv5 + Crouch Lv2 + Frenzy",
       "world": "Aquarium Park",
       "row": 22
     },

@@ -47,7 +47,7 @@ def validate_slot(data):
     if type(data.get('music_mapping_version',1)) is not int or data.get('music_mapping_version',1) not in (1,2):
         raise ValueError('unsupported music mapping version')
     revision=data.get('options_revision',0)
-    if type(revision) is not int or not 0<=revision<=15:raise ValueError('unsupported slot options revision')
+    if type(revision) is not int or not 0<=revision<=16:raise ValueError('unsupported slot options revision')
     options = data.get('options')
     # Old seeds have no physical 1-Up locations; adding the optional toggle
     # must not force regeneration or change their selected location set.
@@ -62,6 +62,7 @@ def validate_slot(data):
         options={k:v for k,v in options.items() if k not in ('ap_item_hud','swim_trap_weight','swim_trap_duration')}
         options.setdefault('score_reset_trap_weight',0)
         options.setdefault('dead_weight_trap_weight',0)
+        options.setdefault('force_reset_trap_weight',0)
         if data.get('options_revision',0)<5:options.setdefault('native_feature_tests',0)
         if data.get('options_revision',0)<3:
             options.setdefault('super_sonic',1)
@@ -504,6 +505,16 @@ class Runtime:
         self.guard.observe(self.snapshot)
         from .deathlink import native_death_context
         native_death_context(self)
+        if getattr(memory,'native_patch',None):
+            try:
+                from .event_controls import configure as configure_events
+                self.native_event_status=configure_events(self,memory)
+                self._death_allowed_stages=getattr(self,'_death_allowed_stages',set())
+                if (getattr(self,'_event_owner',None) and self.snapshot.scene=='gameplay'
+                        and self.guard.can_record_pickups(self.snapshot)):
+                    self._death_allowed_stages.add(self._event_owner[2])
+            except MemoryUnavailable as error:
+                self.native_event_status={'installed':False,'status':str(error)}
         # Capture irreversible pickup/result evidence before slow permission
         # writes. Network clients can transmit this checkpoint and receive
         # acknowledgements before continuing the same synchronous poll.
@@ -627,7 +638,8 @@ class Runtime:
             from .event_controls import configure as configure_events
             from .dead_weight import tick as tick_dead_weight
             tick_dead_weight(self,memory)
-            self.native_event_status=configure_events(self,memory)
+            from .native_events import status as event_status
+            self.native_event_status=event_status(memory)
             self.temporary_trap_status={'name':'Dead Weight Trap','remaining':self.native_event_status['remaining'],
                                         'active':self.native_event_status['remaining']>0,'time_source':'native gameplay delta with real-time expiry'}
             self._death_allowed_stages=getattr(self,'_death_allowed_stages',set())
@@ -1150,6 +1162,11 @@ class Runtime:
             if recorded and recorded.get('state') in ('confirmed', 'skipped_by_operator'):
                 continue
             yield set(), False
+            if name=='Force Reset Trap':
+                from .force_reset import deliver
+                try:deliver(self,memory,index,item)
+                except MemoryUnavailable as error:self.journal.defer(index,item,str(error))
+                continue
             if name=='Dead Weight Trap':
                 from .dead_weight import deliver
                 try:deliver(self,memory,index,item)

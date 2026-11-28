@@ -94,6 +94,8 @@ def discover(memory):
                         header=memory.read_bytes(shared,16)
                         if struct.unpack_from('>I',header)[0]!=MAGIC or struct.unpack_from('>I',header,8)[0]!=128:
                             raise MemoryUnavailable('HUD mailbox signature missing')
+                        from .hud_language import from_header
+                        language=from_header(struct.unpack_from('>I',header,12)[0])
                     if control not in (None,shared):raise MemoryUnavailable('HUD controller differs')
                     control=shared
                     boxname=checked_pointer(struct.unpack_from('>I',mailbox,12)[0],4)
@@ -106,7 +108,8 @@ def discover(memory):
                 handle=actor+offset-4
                 anchors=menu_anchors+([] if menu_anchors else [(actor,memory.read_bytes(actor,16))])+[(handle,memory.read_bytes(handle,8)),
                          (pointer,memory.read_bytes(pointer,4)),(layer,memory.read_bytes(layer,4)),
-                         (layer+12,memory.read_bytes(layer+12,4)),(layer+0x8c,memory.read_bytes(layer+0x8c,4)),(control,memory.read_bytes(control,4))]
+                         (layer+12,memory.read_bytes(layer+12,4)),(layer+0x8c,memory.read_bytes(layer+0x8c,4)),
+                         (control,memory.read_bytes(control,4)),(control+12,memory.read_bytes(control+12,4))]
                 origin=(0.,0.)
                 music_y={}
                 if rows[0]['scene']=='results':
@@ -124,6 +127,7 @@ def discover(memory):
                                         (info+8,memory.read_bytes(info+8,4))))
                         music_y[record+108]=struct.pack('>f',baseline+offset)
                 found[layer]={'layer':layer,'handle':handle,'control':control,'boxes':boxes,'anchors':anchors,
+                              'language':language,
                               'music_y_positions':music_y,
                               'key':(rows[0]['context'],rows[0]['scene']),'origin':origin,
                               'music_x_offset':(-25. if rows[0]['scene']=='gameplay'
@@ -152,12 +156,31 @@ def validate(memory,owner):
         raise MemoryUnavailable('AP HUD owner changed')
 
 def payloads(owner,events,metrics,music=None,colorblind=False,luma=False):
+    from .hud_language import labels,message_parts
+    language=owner.get('language','e')
+    words=labels(language)
+    def fit(text,limit=580.):
+        fitted='';width=0.
+        for char in ascii_text(text):
+            advance=metrics[char]
+            if width+advance>limit or len(fitted)>=127:break
+            fitted+=char;width+=advance
+        return fitted,width
+    messages=[]
+    for event in events:
+        before,item,after,second,coloured=message_parts(
+            language,event['kind'],event['item'],event['player'],event.get('own',False))
+        white,white_width=fit(before or after)
+        title,title_width=fit(item,580.-white_width)
+        messages.append({'prefix':(white,title_width if after else 0.,False),
+                         'title':(title,white_width if before else 0.,True),
+                         'subtitle':(fit(second)[0],0.,coloured)})
     result={}
     for name,(record,box) in owner['boxes'].items():
         base=name.split('_outline')[0];shadow='_outline' in name
         if base.startswith('ap_music_'):
             music=music or {'alpha':0,'title':''}
-            text={'ap_music_icon':' ','ap_music_heading':'NOW PLAYING:','ap_music_title':music.get('title','')}.get(base,'')
+            text={'ap_music_icon':' ','ap_music_heading':words['music'],'ap_music_title':music.get('title','')}.get(base,'')
             alpha=music.get('alpha',0);colour=0x00000000 if shadow else 0xffffff00
             colour|=alpha
             fitted='';width=0.
@@ -166,7 +189,7 @@ def payloads(owner,events,metrics,music=None,colorblind=False,luma=False):
                 fitted+=char;width+=metrics[char]
             # Align the panel to the native right HUD edge. The icon sits just
             # before the heading; the title has its own right-aligned baseline.
-            heading_width=sum(metrics[c] for c in 'NOW PLAYING:')
+            heading_width=sum(metrics[c] for c in words['music'])
             x=800.+owner.get('music_x_offset',0.)-width-owner.get('origin',(0.,0.))[0]
             if base=='ap_music_icon':x=800.+owner.get('music_x_offset',0.)-heading_width-6.-width-owner.get('origin',(0.,0.))[0]
             if shadow:x+=(-0.8,0.8,0.,0.)[int(name[-1])]
@@ -180,24 +203,10 @@ def payloads(owner,events,metrics,music=None,colorblind=False,luma=False):
             if not match:raise MemoryUnavailable('unknown AP cast')
             kind=match[1];slot=int(match[2] or 0)
         if slot<len(events):
-            event=events[slot];prefix=event['kind']+' '
-            text=prefix if kind=='prefix' else event['item'] if kind=='title' else ('to ' if event['kind']=='Sent' else 'from ')+event['player']
-            colour=int(item_colour(event.get('flags',0),colorblind,luma)[1:]+'ff',16) if kind=='title' else 0xffffffff
-            if event.get('own'):
-                prefix=''
-                text='Found your own' if kind=='prefix' else ' ' if kind=='title' else event['item']
-                colour=int(item_colour(event.get('flags',0),colorblind,luma)[1:]+'ff',16) if kind=='subtitle' else 0xffffffff
-        else:text=' ';prefix='';colour=0xffffffff
-        raw=ascii_text(text)
-        # Use the full 400-pixel native text bounds, rather than the old narrow
-        # 250-pixel column. Keep the prefix and title inside one shared line.
-        fitted='';width=0.
-        for char in raw:
-            advance=metrics[char]
-            limit=580.-sum(metrics[c] for c in prefix) if kind=='title' else 580.
-            if width+advance>limit or len(fitted)>=127:break
-            fitted+=char;width+=advance
-        x=50.+(sum(metrics[c] for c in prefix) if kind=='title' else 0.)-owner.get('origin',(0.,0.))[0]
+            fitted,offset,coloured=messages[slot][kind]
+            colour=int(item_colour(events[slot].get('flags',0),colorblind,luma)[1:]+'ff',16) if coloured else 0xffffffff
+        else:fitted=' ';offset=0.;colour=0xffffffff
+        x=50.+offset-owner.get('origin',(0.,0.))[0]
         if shadow:
             direction=int(name[-1]);x+=(-0.8,0.8,0.,0.)[direction];colour=0x000000ff
         if slot<len(events):colour=(colour&0xffffff00)|events[slot].get('alpha',255)
@@ -338,4 +347,5 @@ def render(runtime,memory):
                           'music_generation':getattr(getattr(runtime,'music_popup',None),'generation',None)}
         state['music']=dict(music)
     return {'hud_ready':enabled and state['shown'] is not None,'font_ready':True,'owner_verified':True,
+            'language':owner.get('language','e'),
             'publisher_ack':state['pending'] is None,'status':'AP panel connected','displayed':len(state['shown'] or [])}
