@@ -55,6 +55,8 @@ class SonicColoursWorld(World):
         self.logic = load_data('logic_from_sheet_v3.json')
         from .logic import validate_manifest
         validate_manifest(self.logic)
+        from .checkpoints import validate_for_generation
+        validate_for_generation(self.options)
         self.unknown_logic = ()
         if self.options.wisp_capsules.value and not any(
                 Locations.LOCATION_TABLE[n].kind == 'capsule' for n in self.active_locations):
@@ -69,7 +71,8 @@ class SonicColoursWorld(World):
         Rules.set_rules(self)
 
     def create_items(self):
-        names = []
+        from .checkpoints import unlock_items
+        names = list(unlock_items(self.options))
         names += [n for i, n in enumerate(Items.WORLD_ITEMS) if i != self.starting_world]
         from .wisps import required_wisp_items
         names += list(required_wisp_items(self.options))
@@ -215,6 +218,9 @@ class SonicColoursWorld(World):
     def create_item(self, name):
         from BaseClasses import ItemClassification
         kind=Items.classification(name)
+        if name in Items.CHECKPOINT_ITEMS:
+            from .checkpoints import checks_locked
+            if checks_locked(self.options):kind=ItemClassification.progression
         if name==Items.RANDOM_CAPSULES:
             kind=(ItemClassification.progression if (self.options.wisp_capsules or
                      (self.options.game_land_checks and self.options.movement_unlocks))
@@ -225,7 +231,7 @@ class SonicColoursWorld(World):
         return self.random.choices(Items.FILLER, weights=tuple(Items.FILLER_WEIGHTS.values()), k=1)[0]
 
     def fill_slot_data(self):
-        return {'schema_version': SCHEMA_VERSION, 'options_revision':16, 'music_mapping_version':2, 'game': GAME, 'seed_name': self.multiworld.seed_name,
+        return {'schema_version': SCHEMA_VERSION, 'options_revision':18, 'music_mapping_version':2, 'game': GAME, 'seed_name': self.multiworld.seed_name,
                 'music_seed': hashlib.sha256(json.dumps(['sonic-bgm-player-v1',self.multiworld.seed_name,self.player],separators=(',',':')).encode()).hexdigest(),
                 'starting_world': 0, 'game_land_gates': self.gates,
                 'game_land_speed_items': self.game_land_speed_items,

@@ -124,7 +124,9 @@ class SonicColoursPatch(APAutoPatchInterface):
                         seed_name=self.slot_data['seed_name'],disc_id='SNCP8P',revision=0,
                         source_hashes={'main.dol':PAL_DOL_SHA256,'sonic2010_0.cpk':PAL_CPK_SHA256},
                         components={'seed.json':hashlib.sha256(seed).hexdigest()},
-                        native_component_sha256=plan()[2].hex(),resource_transform_version=1,
+                        native_component_sha256=plan(ring_pickup_latch=True,early_ring_restore=True,include_sixty_fps=bool(self.slot_data['options'].get('sixty_fps',0)),
+                            include_luma_colors=bool(self.slot_data['options'].get('luma',0)),
+                            checkpoints=bool(self.slot_data['options'].get('checkpoint_checks',0) or self.slot_data['options'].get('checkpoint_unlocks',0)),checkpoint_check_lock=bool(self.slot_data['options'].get('checkpoint_checks',0) and self.slot_data['options'].get('checkpoint_check_lock',0)))[2].hex(),resource_transform_version=1,
                         resource_component_sha256=resource_component_id())
         from .client.regions import DISC_IDS
         # Keep the legacy disc_id for older patch readers; both regions share

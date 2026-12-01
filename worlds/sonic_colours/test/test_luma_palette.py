@@ -202,7 +202,7 @@ def test_luma_publish_requires_matching_palette_and_scouts():
 
 def test_new_slot_requires_explicit_luma_and_rejects_invalid_values():
     data = generate().worlds[1].fill_slot_data()
-    assert data['options_revision'] == 16 and data['options']['luma'] == 0
+    assert data['options_revision'] == 18 and data['options']['luma'] == 0
     missing = deepcopy(data)
     missing['options'].pop('luma')
     with pytest.raises(ValueError): validate_slot(missing)

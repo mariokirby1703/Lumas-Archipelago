@@ -472,6 +472,10 @@ class SonicCommands(ClientCommandProcessor):
 
 def slot_identity_digest(data):
     """Keep old seed journals stable when adding a disabled optional trap."""
+    if data.get('options_revision',0)<18:
+        data={**data,'options':{k:v for k,v in data['options'].items() if k!='checkpoint_check_lock'}}
+    if data.get('options_revision',0)<17:
+        data={**data,'options':{k:v for k,v in data['options'].items() if k not in ('checkpoint_checks','checkpoint_unlocks')}}
     if data.get('options_revision',0)<16:
         data={**data,'options':{k:v for k,v in data['options'].items() if k!='force_reset_trap_weight'}}
     if data.get('options_revision',0)<14:

@@ -19,10 +19,24 @@ def digest(value):
     return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
 
 
+def checkpoint_compatible_slot(slot):
+    if not isinstance(slot, dict) or type(slot.get('options_revision', 0)) is not int:
+        raise ValueError('Malformed slot data in ISO receipt')
+    if not isinstance(slot.get('options', {}), dict):
+        raise ValueError('Malformed slot options in ISO receipt')
+    if slot.get('options_revision', 0) < 18:
+        slot = {**slot, 'options': {key:value for key,value in slot.get('options',{}).items()
+                                  if key != 'checkpoint_check_lock'}}
+    if slot.get('options_revision', 0) < 17:
+        slot = {**slot, 'options': {key:value for key,value in slot.get('options',{}).items()
+                                  if key not in ('checkpoint_checks','checkpoint_unlocks')}}
+    return slot
+
+
 def seed_data(patch):
     from .boot_permissions import VERSION
     data = dict(game=patch.game, player=patch.player, player_name=patch.player_name,
-                slot_data=patch.slot_data, boot_permissions_version=VERSION,
+                slot_data=checkpoint_compatible_slot(patch.slot_data), boot_permissions_version=VERSION,
                 initial_items=getattr(patch, 'initial_items', []))
     if getattr(patch, 'ring_colors', None) is not None:
         data['ring_colors'] = patch.ring_colors
@@ -32,7 +46,7 @@ def seed_data(patch):
 def seed_identity(data):
     data = {k: data[k] for k in ('game', 'player', 'player_name', 'slot_data',
             'boot_permissions_version', 'initial_items', 'ring_colors') if k in data}
-    slot = dict(data.get('slot_data', {}))
+    slot = dict(checkpoint_compatible_slot(data.get('slot_data', {})))
     for key in ('server', 'server_address'):
         slot.pop(key, None)
     data['slot_data'] = slot

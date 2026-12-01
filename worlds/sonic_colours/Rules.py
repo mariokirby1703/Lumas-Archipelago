@@ -92,7 +92,10 @@ def set_rules(world):
             data = LOCATION_TABLE[location.name]
             keys = ([f'{data.mission}:ring:{data.index}'] if data.kind == 'ring' else
                     [f'{data.mission}:ring:{i}' for i in range(1, 6)] if data.kind == 'rings' else [data.mission])
-            if data.kind == 'capsule':
+            if data.kind == 'checkpoint':
+                from .checkpoints import can_reach
+                set_rule(location,lambda state,key=data.instance_key:can_reach(world,state,key))
+            elif data.kind == 'capsule':
                 item = CAPSULES[data.instance_key].wisp_item
                 from .logic import available
                 colour=item.removesuffix(' Wisp').removeprefix('Progressive ')

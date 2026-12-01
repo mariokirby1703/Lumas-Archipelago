@@ -178,6 +178,29 @@ class WispCapsules(Toggle):
     visibility = Visibility.none
 
 
+class CheckpointChecks(Toggle):
+    """Add a check for touching each checkpoint, using its stage's Clear requirements."""
+    display_name = 'Checkpoint Checks'
+
+
+class CheckpointCheckLock(Toggle):
+    """Require the checkpoint unlock item to activate checkpoints and send their checks.
+    Uses the global or per-world item selected under Checkpoint Unlocks.
+    These items become progression when this option and Checkpoint Checks are enabled."""
+    display_name = 'Checkpoint Check Lock'
+
+
+class CheckpointUnlocks(Choice):
+    """Require an item before checkpoints can become respawn points.
+    Global uses one item; per world uses a separate item for each world and Game Land.
+    Touching a locked checkpoint can still send its check unless Checkpoint Check Lock is enabled."""
+    display_name = 'Checkpoint Unlocks'
+    option_vanilla = 0
+    option_global = 1
+    option_per_world = 2
+    default = 0
+
+
 class OneUpSanity(Toggle):
     """Add checks for the 31 1-Up objects spread across the 36 Acts."""
     display_name = '1-Up Sanity'
@@ -267,6 +290,9 @@ class SonicColoursOptions(PerGameCommonOptions):
     super_sonic: SuperSonic
     red_ring_checks: RedRingChecks
     rank_checks: RankChecks
+    checkpoint_checks: CheckpointChecks
+    checkpoint_unlocks: CheckpointUnlocks
+    checkpoint_check_lock: CheckpointCheckLock
     one_up_sanity: OneUpSanity
     wisp_discovery_checks: WispDiscoveryChecks
     game_land_checks: GameLandChecks
@@ -294,6 +320,7 @@ OPTION_NAMES = tuple(SonicColoursOptions.__annotations__)
 OPTION_GROUPS = [
     OptionGroup('Progression', [Goal, WorldProgression, BoostLock, MovementUnlocks, SuperSonic]),
     OptionGroup('Checks', [RedRingChecks, RankChecks, OneUpSanity, WispDiscoveryChecks]),
+    OptionGroup('Checkpoints', [CheckpointChecks, CheckpointUnlocks, CheckpointCheckLock]),
     OptionGroup('Game Land', [GameLandChecks, ChaosEmeraldChecks, EggmanHeartSanity, GameLandRequirementReduction]),
     OptionGroup('Traps', [TrapPercentage, RingLossTrapWeight, ScoreResetTrapWeight, DeadWeightTrapWeight, ForceResetTrapWeight]),
     OptionGroup('Red Ring Colors', [RedRingItemColors, ColorblindMode, OwnItemRedRingColors, TrapRedRingColors]),

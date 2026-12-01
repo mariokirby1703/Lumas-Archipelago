@@ -112,6 +112,9 @@ def test_trap_hash_rejects_the_biased_tail(monkeypatch):
 def test_legacy_slot_and_journal_identity_remain_unchanged():
     old = deepcopy(data_for())
     old['options_revision'] = 10
+    old['options'].pop('checkpoint_checks')
+    old['options'].pop('checkpoint_unlocks')
+    old['options'].pop('checkpoint_check_lock')
     legacy_rank_slot(old)
     old['options'].pop('sixty_fps')
     old['options'].pop('luma')
@@ -128,7 +131,7 @@ def test_legacy_slot_and_journal_identity_remain_unchanged():
 
 def test_new_slot_requires_valid_explicit_color_options():
     data = data_for()
-    assert data['options_revision'] == 16
+    assert data['options_revision'] == 18
     assert validate_slot(data) == data
     for name in OPTION_DEFAULTS:
         missing = deepcopy(data)

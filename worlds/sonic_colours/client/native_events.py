@@ -24,13 +24,38 @@ FRAME_FENCE=56  # completed native frame callbacks, including disabled frames
 JUMP_STATES=(5,6,7,8,9,11,12,18,19,29,30,36,37,39,40,46,47,58,80,106,107,115)
 
 
-def program(kind,control,ring_restore=None,score_reset=False):
+def program(kind,control,ring_restore=None,score_reset=False,early_ring_restore=False):
     a=PPC()
     def const(r,v):a.d(15,r,0,v>>16);a.d(24,r,r,v&65535)
     def cmp(r,v):a.d(11,0,r,v)
     def br(label,cond=0x48000000):a.branch(label,cond)
     def equal(lhs,rhs):a.emit(0x7C000000|lhs<<16|rhs<<11)
     def call(address):const(12,address);a.emit(0x7D8903A6);a.emit(0x4E800421)
+    def restore_rings(early=False):
+        # The game thread owns both bitmaps. Never let a host read/write
+        # overwrite a pickup made between its memory operations.
+        if early:
+            const(6,ring_restore)
+            a.d(32,5,6,4);a.d(32,4,29,0x114);equal(5,4);br('ring_done',0x40820000)
+            a.d(32,5,6,0);cmp(5,0);br('ring_done',0x41820000)
+            a.d(32,3,4,0x38);equal(5,3);br('ring_done',0x40820000)
+        else:
+            const(6,ring_restore);a.d(32,5,6,0);equal(5,3);br('ring_done',0x40820000)
+            a.d(32,5,6,4);a.d(32,4,29,0x114);equal(5,4);br('ring_done',0x40820000)
+            a.d(32,5,4,0);const(7,0x8075A228);equal(5,7);br('ring_done',0x40820000)
+        a.d(32,8,29,0x4c);cmp(8,0);br('ring_done',0x41820000)
+        a.d(34,5,8,3);a.d(7,5,5,256);a.d(34,7,8,4)
+        a.emit(0x7CA53A14);a.d(7,5,5,256);a.d(34,7,8,5)
+        a.emit(0x7CA53A14);a.d(7,5,5,256)
+        a.d(32,7,6,8);a.emit((21<<26)|(7<<21)|(8<<16)|(23<<1))
+        equal(5,8);br('ring_done',0x40820000)
+        a.d(34,5,4,0x91)
+        a.emit(0x7CA73B78)  # or r7,r5,r7
+        a.emit((21<<26)|(7<<21)|(5<<16)|(27<<6)|(23<<1))
+        a.d(36,5,6,8)
+        a.d(38,7,4,0x91)
+        a.label('ring_done')
+
     # Full GPR/CR/LR/CTR preservation; calls may also clobber volatile FPRs.
     a.d(37,1,1,-0x120);a.d(47,0,1,16)
     for word,off in ((0x7C000026,144),(0x7C0802A6,148),(0x7C0902A6,152)):
@@ -126,6 +151,7 @@ def program(kind,control,ring_restore=None,score_reset=False):
         if kind=='jump':a.d(14,3,0,0);a.d(36,3,1,16+3*4)
         br('blocked')
     else:
+        if ring_restore is not None and early_ring_restore:restore_rings(True)
         a.d(32,3,31,ENABLE);cmp(3,1);br('done',0x40820000)
         a.d(32,3,31,STAGE);equal(3,29);br('done',0x40820000)
         # A stage object can survive into results/menus. Only its actual
@@ -151,24 +177,7 @@ def program(kind,control,ring_restore=None,score_reset=False):
             a.emit((31<<26)|(6<<21)|(6<<16)|(5<<11)|(444<<1))
             a.emit(0x7C0004AC);a.d(36,6,31,SCORE_RESET)
             a.label('score_done');a.d(32,3,30,12)
-        if ring_restore is not None:
-            # The game thread owns both bitmaps. Never let a host read/write
-            # overwrite a pickup made between its memory operations.
-            const(6,ring_restore);a.d(32,5,6,0);equal(5,3);br('ring_done',0x40820000)
-            a.d(32,5,6,4);a.d(32,4,29,0x114);equal(5,4);br('ring_done',0x40820000)
-            a.d(32,5,4,0);const(7,0x8075A228);equal(5,7);br('ring_done',0x40820000)
-            a.d(32,8,29,0x4c);cmp(8,0);br('ring_done',0x41820000)
-            a.d(34,5,8,3);a.d(7,5,5,256);a.d(34,7,8,4)
-            a.emit(0x7CA53A14);a.d(7,5,5,256);a.d(34,7,8,5)
-            a.emit(0x7CA53A14);a.d(7,5,5,256)
-            a.d(32,7,6,8);a.emit((21<<26)|(7<<21)|(8<<16)|(23<<1))
-            equal(5,8);br('ring_done',0x40820000)
-            a.d(34,5,4,0x91)
-            a.emit(0x7CA73B78)  # or r7,r5,r7
-            a.emit((21<<26)|(7<<21)|(5<<16)|(27<<6)|(23<<1))
-            a.d(36,5,6,8)
-            a.d(38,7,4,0x91)
-            a.label('ring_done')
+        if ring_restore is not None and not early_ring_restore:restore_rings()
         # Native frame delta; countdown never advances in menus/pause/loading.
         a.d(32,4,1,16+30*4)  # original r30 is the stage event, not player
         a.d(48,1,4,4);a.d(48,0,31,REMAINING);a.emit(0xEC000828)  # fsubs f0,f0,f1
@@ -298,7 +307,7 @@ def scatter_mixed(words,sites,return_to,pool=False,returns=None):
 
 
 @lru_cache(maxsize=8)
-def patches(control,ring_restore=None,score_reset=False):
+def patches(control,ring_restore=None,score_reset=False,early_ring_restore=False):
     from ..world_constants import load_data
     from .native_dol import branch
     from .ap_hud_publisher import patches as hud_patches
@@ -332,7 +341,7 @@ def patches(control,ring_restore=None,score_reset=False):
         sites=sorted(sites+extras,key=lambda s:s['address'])
     result=[];used=0
     for kind,(hook,old) in HOOKS.items():
-        words=program(kind,control,ring_restore=ring_restore,score_reset=score_reset)
+        words=program(kind,control,ring_restore=ring_restore,score_reset=score_reset,early_ring_restore=early_ring_restore)
         selected=(load_data('native_music_loop_sites.json') if kind=='music_loop' else sites[used:])
         entry=selected[0]['address']
         if score_reset and kind!='music_loop':

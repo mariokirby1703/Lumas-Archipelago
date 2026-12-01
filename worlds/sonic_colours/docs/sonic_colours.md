@@ -72,6 +72,40 @@ Completing all Game Land stages does not unlock Super Sonic. It requires the Sup
 Disabling Game Land Checks also disables its Eggman Heart and Chaos Emerald checks and removes its associated items from the pool.
 With Ability Locks enabled, Drill, Hover and Spikes use progressive unlocks; otherwise each has one complete unlock.
 
+
+### Checkpoints
+
+Checkpoint Unlocks can leave respawn points unchanged, unlock them all with one
+`Checkpoints` item, or use a separate item for each main world and Game Land.
+By default these items are Useful. With **Checkpoint Check Lock** and Checkpoint
+Checks enabled, they become Progression: you need the global or per-world item
+to activate a checkpoint and send its check. Locked touches are not saved for
+later; touch the checkpoint again after receiving its item. This also applies
+to the seed logic, preventing an unlock from being placed behind its own checks.
+Game Land uses its own item only when Game Land Checks
+are enabled. A locked checkpoint remains inactive until you own its unlock;
+touch it again after receiving the item to activate it.
+
+Checkpoint Checks are separate from respawn unlocks. Without Checkpoint Check Lock, touching a locked checkpoint
+can send its AP check. There are 68 main-world checkpoints and 48 Game Land
+checkpoints in the catalog. Each checkpoint uses the Clear requirements of its
+own stage, including the selected Ability Locks and world progression mode.
+With Checkpoint Check Lock enabled, its checkpoint unlock item is also required.
+No completed CSV or special test mode is needed, and checkpoint checks can
+contain progression rewards.
+All checkpoint options are off by default. Enabling these features requires patching
+a new ISO. Native checkpoint behavior still needs verification in Dolphin.
+
+For the logic table, use `+` for requirements in the same route and `|` for
+alternative routes, for example `swim + breathing:2 | drill:1`. Use `none` for an
+unrestricted route; leave unknown requirements blank. Advanced routes are kept
+separately and do not enter normal seed generation. Checkpoint numbers are
+native object IDs, not traversal order. Keep identity columns unchanged.
+The CSV can document more specific checkpoint routes for future refinement;
+currently the stage Clear rule is used for every checkpoint. Import the table with
+`python -m worlds.sonic_colours.tools.checkpoint_logic checkpoints.csv`.
+
+
 ## Credits
 
 - **MysticPika:** for doing the majority of the logic.

@@ -80,6 +80,22 @@ def payload():
 
 
 def installed_data(memory):
+    if (getattr(memory,'native_patch',None) or {}).get('checkpoints'):
+        from .native_dol import plan_for_digest, ARENA, branch
+        from .checkpoint_capture import payload as checkpoint_payload
+        _,blob,_,hooks=plan_for_digest(memory.native_patch['code_sha256'])
+        hook=next(row for row in hooks if row['hook']==HOOK)
+        words,offset,marker_entry,_,_=checkpoint_payload(require_unlock=bool(memory.native_patch.get('checkpoint_check_lock')))
+        target=hook['target'];expected=blob[target-ARENA:target-ARENA+offset]
+        if (memory.read_u32(HOOK)!=branch(HOOK,target)
+                or memory.read_u32(0x800A8650)!=branch(0x800A8650,target+marker_entry)
+                or memory.read_u32(target+len(words)*4-4)!=branch(target+len(words)*4-4,HOOK+4)):
+            raise MemoryUnavailable('Checkpoint/capsule entry or return branch differs')
+        if memory.read_bytes(target,offset)!=expected:
+            raise MemoryUnavailable('Checkpoint/capsule executable differs from verified native build')
+        if memory.read_u32(target+offset+4)!=MAGIC:
+            raise MemoryUnavailable('Checkpoint/capsule queue signature differs')
+        return target+offset
     words,offset=payload()
     result=inspect_c2(memory,HOOK,ORIGINAL,{'capsule_events':words},
                       ((offset,4),(offset+8,DATA_SIZE-8)),label='capsule opening capture')
@@ -89,17 +105,23 @@ def installed_data(memory):
 def read_events(memory,after=0):
     data=installed_data(memory)
     if data is None:return None
+    compact=bool((getattr(memory,'native_patch',None) or {}).get('checkpoints'))
+    header,entry_size=(20,24) if compact else (16,ENTRY_SIZE)
     for _ in range(3):
         head=memory.read_u32(data)
-        raw=memory.read_bytes(data+16,CAPACITY*ENTRY_SIZE)
+        raw=memory.read_bytes(data+header,CAPACITY*entry_size)
         if memory.read_u32(data)==head:break
     else:raise MemoryUnavailable('capsule event producer changed during read')
     if head<after:after=0  # new native game lifetime
     start=max(after+1,head-CAPACITY+1)
     events=[]
     for sequence in range(start,head+1):
-        words=struct.unpack_from('>8I',raw,(sequence&(CAPACITY-1))*ENTRY_SIZE)
+        words=struct.unpack_from('>6I' if compact else '>8I',raw,(sequence&(CAPACITY-1))*entry_size)
         if words[0]!=sequence:raise MemoryUnavailable('capsule event publication incomplete')
+        if compact:
+            suffix=words[2].to_bytes(3,'big')
+            words=(words[0],words[1],int.from_bytes(b'stg'+suffix[:1],'big'),
+                   int.from_bytes(suffix[1:],'big'),words[3]&0xfffff,words[3]>>20,words[4],words[5])
         mission=(words[2].to_bytes(4,'big')+words[3].to_bytes(2,'big')).decode('ascii')
         events.append(dict(sequence=sequence,container=words[1],save_index=words[6]>>8,mission=mission,
                            object_id=words[4],instance=words[5],raw_wisp=words[6]&255,session_tag=words[7]))
@@ -109,7 +131,7 @@ def read_events(memory,after=0):
 
 def control_context(memory,snapshot,guard):
     from .state import live_control_profile
-    if not snapshot.scene_verified or snapshot.scene not in ('gameplay','world_map','global_map','game_land_select','results','dying','respawning'):
+    if not snapshot.scene_verified or snapshot.scene not in ('gameplay','paused','world_map','global_map','game_land_select','results','dying','respawning'):
         raise MemoryUnavailable('Capsule capture awaits an attributed scene')
     if not guard.can_record_pickups(snapshot):guard.check(snapshot)
     profile=live_control_profile(memory,snapshot,guard)

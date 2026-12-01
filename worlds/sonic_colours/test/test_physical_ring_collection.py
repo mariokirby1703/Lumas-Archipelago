@@ -200,3 +200,28 @@ def test_host_publishes_only_restore_mailbox_and_rejects_unwitnessed_mask(tmp_pa
         assert m.read_u8(actor+0x91)==0x80
         with pytest.raises(MemoryUnavailable):
             m.write_u32(base+8,31,expected=1,operation='physical_ring_restore')
+
+@pytest.mark.parametrize('disc',['SNCP8P','SNCE8P'])
+def test_reconnecting_adopts_retained_pickups_without_rewriting_guest_mask(tmp_path,monkeypatch,disc):
+    import struct
+    from types import SimpleNamespace
+    from ..client import native_events as n
+    from ..client.physical_rings import publish_restore,observe_retained
+    from ..client.runtime import Runtime
+    from . import generate
+    j,m,b,s,g,chain,actor=setup(tmp_path)
+    with j:
+        m.native_patch={'physical_ring_restore':True,'ring_pickup_latch':True}
+        b.put(0x80000000,disc.encode()+bytes(2))
+        monkeypatch.setattr(n,'address',lambda memory:0x80002e00)
+        base=0x80002e00-12
+        s.evidence['native_data']['stage_objects'][0]['player_actor_id']=123
+        b.put(actor+0x38,struct.pack('>I',123));b.put(base,struct.pack('>3I',123,actor,0x31313003))
+        r=Runtime(generate().worlds[1].fill_slot_data(),j,g,None)
+        r.snapshot=s;r.pickup_started=True;r.pickup_masks[s.stage_epoch]=0
+        before=len(b.writes)
+        publish_restore(r,m)
+        assert len(b.writes)==before and m.read_u32(base+8)==0x31313003
+        observe_retained(r,m)
+        assert LOCATION_TABLE['Tropical Resort Act 1 - Red Ring 2'].code in j.data['checks']
+        assert len(b.writes)==before

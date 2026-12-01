@@ -460,7 +460,12 @@ class WritePolicy:
             if not tx:raise MemoryUnavailable('WRITE_BLOCKED: no capsule control transaction')
             if tx[0]!=capture_data(self.memory):raise MemoryUnavailable('WRITE_BLOCKED: capsule queue unavailable')
             base,token,fields=tx
-            if size!=4 or address-base not in fields:raise MemoryUnavailable('WRITE_BLOCKED: capsule control range')
+            off=address-base
+            allowed=(8,12,16) if (getattr(self.memory,'native_patch',None) or {}).get('checkpoints') else (8,12)
+            if size!=4 or off not in allowed or off not in fields:
+                raise MemoryUnavailable('WRITE_BLOCKED: capsule control range')
+            if off==16 and int.from_bytes(fields[16],'big')>127:
+                raise MemoryUnavailable('WRITE_BLOCKED: invalid checkpoint permission bits')
             if token is None:
                 if address!=base+8 or fields[8]!=bytes(4):raise MemoryUnavailable('WRITE_BLOCKED: capsule disarm only')
                 return base,None

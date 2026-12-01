@@ -47,7 +47,7 @@ def validate_slot(data):
     if type(data.get('music_mapping_version',1)) is not int or data.get('music_mapping_version',1) not in (1,2):
         raise ValueError('unsupported music mapping version')
     revision=data.get('options_revision',0)
-    if type(revision) is not int or not 0<=revision<=16:raise ValueError('unsupported slot options revision')
+    if type(revision) is not int or not 0<=revision<=18:raise ValueError('unsupported slot options revision')
     options = data.get('options')
     # Old seeds have no physical 1-Up locations; adding the optional toggle
     # must not force regeneration or change their selected location set.
@@ -56,6 +56,10 @@ def validate_slot(data):
         data={**data,'options':options}
     legacy_options=data.get('options_revision',0)<2
     if isinstance(options,dict):
+        if revision < 18:
+            options={**options,'checkpoint_check_lock':0}
+        if revision < 17:
+            options={**options,'checkpoint_checks':0,'checkpoint_unlocks':0}
         if revision < 14:options={**options,'luma':options.get('luma',0)}
         if revision < 13:options={**options,'sixty_fps':options.get('sixty_fps',0)}
         if revision < 12:options={**options,'colorblind_mode':options.get('colorblind_mode',0)}
@@ -312,6 +316,18 @@ class Runtime:
             for entry in entries:
                 if entry['session_tag']!=tag:continue
                 if (entry['container'],entry['save_index'])!=(context[1],context[2]):continue
+                if entry['raw_wisp']==128 and (getattr(memory,'native_patch',None) or {}).get('checkpoints'):
+                    from ..checkpoints import BY_NATIVE_ID, checks_locked
+                    if checks_locked(self.slot_data.get('options',{})) and not memory.native_patch.get('checkpoint_check_lock'):
+                        self.checkpoint_status={'status':'Repatch the ISO to enable Checkpoint Check Lock'}
+                        continue
+                    checkpoint=BY_NATIVE_ID.get((entry['mission'],entry['object_id'],entry['instance']))
+                    code=self.slot_data['locations'].get(checkpoint['name']) if checkpoint else None
+                    if code is not None and code not in self.journal.data['pickup_checks'] and code not in checks:
+                        checks.add(code);events.append({'kind':'checkpoint','mission':entry['mission'],
+                            'instance_key':checkpoint['key'],'native_sequence':entry['sequence'],
+                            'native_session_tag':tag,'provenance':'PointMarker_contact'})
+                    continue
                 capsule=CAPSULES_BY_NATIVE_ID.get((entry['mission'],entry['object_id'],entry['instance']))
                 if not capsule or not capsule.eligible or capsule.raw_wisp!=entry['raw_wisp']:continue
                 code=locations.get(capsule.key)
@@ -545,6 +561,17 @@ class Runtime:
                 self.observe_capsules(frozenset())
             except MemoryUnavailable as error:
                 self.capsule_capture_status={'installed':True,'status':'deferred: '+str(error)}
+        if (getattr(memory,'native_patch',None) or {}).get('checkpoints'):
+            try:
+                from .checkpoint_respawn import reconcile
+                reconcile(self,memory)
+            except MemoryUnavailable as error:
+                self.checkpoint_status={'status':'deferred: '+str(error)}
+        try:
+            from .physical_rings import apply as restore_physical_rings
+            self.physical_ring_status = restore_physical_rings(memory, self.snapshot, self.guard, self)
+        except MemoryUnavailable as error:
+            self.physical_ring_status = {'status':str(error), 'nand_flush_verified':False}
         can_send=self.guard.can_send(self.snapshot)
         if can_send and self.journal.data.get('save_identity') is not None:
             saved_checks=detect_checks(self.slot_data,self.snapshot)
@@ -561,6 +588,12 @@ class Runtime:
         early_items=list(item_ids if history_ready else self.journal.data['receipts'])
         early_items+=[item for item in self.journal.data.get('permission_receipts',()) if item not in early_items]
         early_owned=self.effective_inventory(inventory(early_items))
+        if (getattr(memory,'native_patch',None) or {}).get('checkpoints'):
+            try:
+                from .checkpoint_capture import configure as configure_checkpoints
+                configure_checkpoints(memory,self.snapshot,self.guard,self.journal,early_owned,self.slot_data['options'])
+            except MemoryUnavailable as error:
+                self.checkpoint_status={'status':str(error)}
         # Map paths are gameplay permissions. Publish them before HUD/font
         # discovery and its guarded mailbox writes on the first attributed poll.
         # Keep every ordinary save/write guard; this only changes scheduling.
@@ -648,11 +681,6 @@ class Runtime:
                 self._death_allowed_stages.add(self._event_owner[2])
         except MemoryUnavailable as error:
             self.native_event_status={'installed':False,'status':str(error)}
-        try:
-            from .physical_rings import apply as restore_physical_rings
-            self.physical_ring_status = restore_physical_rings(memory, self.snapshot, self.guard, self)
-        except MemoryUnavailable as error:
-            self.physical_ring_status = {'status':str(error), 'nand_flush_verified':False}
         yield set(), False
         if self.slot_data['options']['eggman_heart_sanity'] and self.guard.can_record(self.snapshot):
             try:

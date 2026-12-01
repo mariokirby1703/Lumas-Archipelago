@@ -85,4 +85,8 @@ def initialize(payload, hooks, options, initial_items=()):
         address = targets[hook] + offset
         speed = min(4, owned['Progressive Game Land Speed']) if movement and options.get('game_land_checks', True) else 4
         write(hook, offset, address + 4, 0, speed)
+    if 0x800A8650 in targets:
+        from . import capsule_capture, checkpoint_capture
+        from ..checkpoints import permissions, checks_locked
+        write(capsule_capture.HOOK, checkpoint_capture.payload(require_unlock=checks_locked(options))[1]+16, permissions(options, counts))
     return bytes(data), applied

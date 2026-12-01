@@ -55,6 +55,8 @@ ITEM_TABLE.update({name:BASE_ID+55+i for i,name in enumerate(NORMAL_WISP_ITEMS)}
 RING_VALUES.update({'20 Red Rings':20,'50 Red Rings':50})
 ITEM_TABLE.update({'20 Red Rings':BASE_ID+58,'50 Red Rings':BASE_ID+59})
 ITEM_TABLE['Force Reset Trap'] = BASE_ID + 60
+CHECKPOINT_ITEMS = ('Checkpoints',) + tuple(f'{world} Checkpoints' for world in WORLDS[:6]) + ('Game Land Checkpoints',)
+ITEM_TABLE.update({name: BASE_ID + 61 + i for i, name in enumerate(CHECKPOINT_ITEMS)})
 ALL_WISP_ITEMS = WISP_ITEMS + NORMAL_WISP_ITEMS
 MOVEMENT_ITEMS += ('Quick Step',)
 MOVEMENT_POOL += ('Quick Step',)
@@ -68,6 +70,8 @@ class SonicColoursItem(Item):
 
 
 def classification(name):
+    if name in CHECKPOINT_ITEMS:
+        return ItemClassification.useful
     if name == RANDOM_CAPSULES:
         return ItemClassification.useful  # Capsule Sanity promotes it per world.
     if name == GAME_LAND_SPEED:

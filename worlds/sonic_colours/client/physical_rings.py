@@ -124,6 +124,12 @@ def publish_restore(runtime,memory):
     if (getattr(runtime,'_physical_ring_owner',None)==owner and current[:2]==owner[4:]
             and current[2]&~31==mission_tag(owner[3])):
         return {'status':'game-thread restore active'}
+    if ((getattr(memory,'native_patch',None) or {}).get('ring_pickup_latch')
+            and current[:2]==owner[4:] and current[2]&~31==mission_tag(owner[3])):
+        if memory.read_bytes(base,12)!=struct.pack('>3I',*current):
+            raise MemoryUnavailable('Red Ring pickup changed during owner recovery')
+        runtime._physical_ring_owner=owner
+        return {'status':'game-thread restore owner resumed without replacing retained pickups'}
     mask=witnessed(runtime.journal).get(owner[3],0)
     desired=(owner[4],owner[5],mission_tag(owner[3])|mask)
     if current[0]:memory.write_u32(base,0,expected=current[0],operation='physical_ring_restore')

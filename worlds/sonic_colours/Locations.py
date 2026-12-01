@@ -53,7 +53,13 @@ for oneup in ONEUPS.values():
     LOCATION_TABLE[oneup['location_name']] = LocationData(oneup['code'], oneup['mission_id'], 'one_up', instance_key=oneup['key'])
 
 
+from .checkpoints import CHECKPOINTS
+for checkpoint in CHECKPOINTS.values():
+    LOCATION_TABLE[checkpoint['name']] = LocationData(checkpoint['code'], checkpoint['mission'], 'checkpoint', instance_key=checkpoint['key'])
+
 def enabled(data, options, respect_game_land=True):
+    if data.kind == 'checkpoint':
+        return bool(getattr(options,'checkpoint_checks',False) and (BY_MISSION[data.mission]['zone_index'] < 7 or options.game_land_checks))
     if data.kind == 'one_up':
         return bool(getattr(options,'one_up_sanity',False))
     if data.kind == 'medal':

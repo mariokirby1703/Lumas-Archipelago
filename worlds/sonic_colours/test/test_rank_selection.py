@@ -44,7 +44,7 @@ def test_invalid_ranks_are_rejected(bad):
 def test_every_combination_controls_exactly_its_rank_locations(selection):
     multi=generate({'rank_checks':selection},41,fill=True)
     slot=multi.worlds[1].fill_slot_data()
-    assert slot['options_revision']==16
+    assert slot['options_revision']==18
     assert slot['options']['rank_checks']==sorted(selection)
     assert validate_slot(slot)==slot
     for name,row in LOCATION_TABLE.items():
@@ -71,9 +71,12 @@ def test_old_seed_wire_value_and_journal_are_unchanged(value):
     old['options_revision']=14
     old['options']['rank_checks']=value
     old['options'].pop('force_reset_trap_weight')
+    old['options'].pop('checkpoint_checks')
+    old['options'].pop('checkpoint_unlocks')
+    old['options'].pop('checkpoint_check_lock')
     expected=hashlib.sha256(json.dumps(old,sort_keys=True).encode()).hexdigest()
     normalized=validate_slot(deepcopy(old))
-    assert normalized=={**old, 'options':{**old['options'], 'force_reset_trap_weight':0}}
+    assert normalized=={**old, 'options':{**old['options'], 'force_reset_trap_weight':0,'checkpoint_checks':0,'checkpoint_unlocks':0,'checkpoint_check_lock':0}}
     assert slot_identity_digest(normalized)==expected
 
 

@@ -8,6 +8,13 @@ Sonic Colours (Wii):
   super_sonic: false
   red_ring_checks: singles
   rank_checks: []
+  # Checkpoints use their stage's Clear requirements.
+  checkpoint_checks: false
+  # vanilla, global, or per_world
+  checkpoint_unlocks: vanilla
+  # Require the unlock item for checkpoint checks too (global/per_world).
+  checkpoint_check_lock: false
+
   one_up_sanity: false
   wisp_discovery_checks: true
   game_land_checks: true

@@ -1,0 +1,2325 @@
+{
+  "version": 1,
+  "checkpoints": [
+    {
+      "key": "stg110:00:28:0",
+      "id_offset": 30000,
+      "mission": "stg110",
+      "world": "Tropical Resort",
+      "stage": "Tropical Resort Act 1",
+      "layer": "00",
+      "object_id": 28,
+      "instance": 0,
+      "position": [
+        -2992.179931640625,
+        -219.27999877929688,
+        18.48889923095703
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stg110:00:124:0",
+      "id_offset": 30001,
+      "mission": "stg110",
+      "world": "Tropical Resort",
+      "stage": "Tropical Resort Act 1",
+      "layer": "00",
+      "object_id": 124,
+      "instance": 0,
+      "position": [
+        -7797.7001953125,
+        342.60198974609375,
+        4583.89990234375
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stg110:00:143:0",
+      "id_offset": 30002,
+      "mission": "stg110",
+      "world": "Tropical Resort",
+      "stage": "Tropical Resort Act 1",
+      "layer": "00",
+      "object_id": 143,
+      "instance": 0,
+      "position": [
+        -4599.490234375,
+        289.00299072265625,
+        4474.68017578125
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stg130:00:542:0",
+      "id_offset": 30003,
+      "mission": "stg130",
+      "world": "Tropical Resort",
+      "stage": "Tropical Resort Act 2",
+      "layer": "00",
+      "object_id": 542,
+      "instance": 0,
+      "position": [
+        11700.2001953125,
+        -908.0,
+        -9422.8203125
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stg130:00:687:0",
+      "id_offset": 30004,
+      "mission": "stg130",
+      "world": "Tropical Resort",
+      "stage": "Tropical Resort Act 2",
+      "layer": "00",
+      "object_id": 687,
+      "instance": 0,
+      "position": [
+        10789.2001953125,
+        -483.64599609375,
+        -504.5570068359375
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stg120:00:241:0",
+      "id_offset": 30005,
+      "mission": "stg120",
+      "world": "Tropical Resort",
+      "stage": "Tropical Resort Act 3",
+      "layer": "00",
+      "object_id": 241,
+      "instance": 0,
+      "position": [
+        -914.3800048828125,
+        -406.0870056152344,
+        -3363.330078125
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stg120:00:304:0",
+      "id_offset": 30006,
+      "mission": "stg120",
+      "world": "Tropical Resort",
+      "stage": "Tropical Resort Act 3",
+      "layer": "00",
+      "object_id": 304,
+      "instance": 0,
+      "position": [
+        -810.1799926757812,
+        79.47640228271484,
+        -8094.5
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stg120:00:392:0",
+      "id_offset": 30007,
+      "mission": "stg120",
+      "world": "Tropical Resort",
+      "stage": "Tropical Resort Act 3",
+      "layer": "00",
+      "object_id": 392,
+      "instance": 0,
+      "position": [
+        507.42999267578125,
+        -132.67300415039062,
+        -10735.7998046875
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stg120:00:471:0",
+      "id_offset": 30008,
+      "mission": "stg120",
+      "world": "Tropical Resort",
+      "stage": "Tropical Resort Act 3",
+      "layer": "00",
+      "object_id": 471,
+      "instance": 0,
+      "position": [
+        3009.909912109375,
+        257.1860046386719,
+        1682.3599853515625
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stg150:00:562:0",
+      "id_offset": 30009,
+      "mission": "stg150",
+      "world": "Tropical Resort",
+      "stage": "Tropical Resort Act 5",
+      "layer": "00",
+      "object_id": 562,
+      "instance": 0,
+      "position": [
+        -809.8250122070312,
+        29.388700485229492,
+        -7944.18017578125
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stg160:00:66:0",
+      "id_offset": 30010,
+      "mission": "stg160",
+      "world": "Tropical Resort",
+      "stage": "Tropical Resort Act 6",
+      "layer": "00",
+      "object_id": 66,
+      "instance": 0,
+      "position": [
+        2220.43994140625,
+        271.0,
+        -10724.599609375
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stgD30:00:139:0",
+      "id_offset": 30011,
+      "mission": "stgD30",
+      "world": "Game Land 4",
+      "stage": "Game Land 4-1",
+      "layer": "00",
+      "object_id": 139,
+      "instance": 0,
+      "position": [
+        0.0,
+        20.0,
+        -2820.0
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stgG20:00:173:0",
+      "id_offset": 30012,
+      "mission": "stgG20",
+      "world": "Game Land 4",
+      "stage": "Game Land 4-2",
+      "layer": "00",
+      "object_id": 173,
+      "instance": 0,
+      "position": [
+        8520.0,
+        40.0,
+        -600.0
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stgE30:00:290:0",
+      "id_offset": 30013,
+      "mission": "stgE30",
+      "world": "Game Land 5",
+      "stage": "Game Land 5-1",
+      "layer": "00",
+      "object_id": 290,
+      "instance": 0,
+      "position": [
+        0.0,
+        -80.0,
+        -1370.0
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stgE30:00:291:0",
+      "id_offset": 30014,
+      "mission": "stgE30",
+      "world": "Game Land 5",
+      "stage": "Game Land 5-1",
+      "layer": "00",
+      "object_id": 291,
+      "instance": 0,
+      "position": [
+        0.0,
+        -320.0,
+        -2500.0
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stgE30:00:292:0",
+      "id_offset": 30015,
+      "mission": "stgE30",
+      "world": "Game Land 5",
+      "stage": "Game Land 5-1",
+      "layer": "00",
+      "object_id": 292,
+      "instance": 0,
+      "position": [
+        0.0,
+        -500.0,
+        -3150.0
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stgB10:00:159:0",
+      "id_offset": 30016,
+      "mission": "stgB10",
+      "world": "Game Land 5",
+      "stage": "Game Land 5-2",
+      "layer": "00",
+      "object_id": 159,
+      "instance": 0,
+      "position": [
+        4940.0,
+        -750.0,
+        -5380.0
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stgB10:00:183:0",
+      "id_offset": 30017,
+      "mission": "stgB10",
+      "world": "Game Land 5",
+      "stage": "Game Land 5-2",
+      "layer": "00",
+      "object_id": 183,
+      "instance": 0,
+      "position": [
+        6120.0,
+        -820.0,
+        -5380.0
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stgB10:00:255:0",
+      "id_offset": 30018,
+      "mission": "stgB10",
+      "world": "Game Land 5",
+      "stage": "Game Land 5-2",
+      "layer": "00",
+      "object_id": 255,
+      "instance": 0,
+      "position": [
+        3480.0,
+        -450.0,
+        -5320.0
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stgB10:00:348:0",
+      "id_offset": 30019,
+      "mission": "stgB10",
+      "world": "Game Land 5",
+      "stage": "Game Land 5-2",
+      "layer": "00",
+      "object_id": 348,
+      "instance": 0,
+      "position": [
+        8090.0,
+        -1160.0,
+        -8200.0
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stgG40:00:54:0",
+      "id_offset": 30020,
+      "mission": "stgG40",
+      "world": "Game Land 6",
+      "stage": "Game Land 6-1",
+      "layer": "00",
+      "object_id": 54,
+      "instance": 0,
+      "position": [
+        -84.92759704589844,
+        0.0,
+        -0.001820000004954636
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stgC40:00:186:0",
+      "id_offset": 30021,
+      "mission": "stgC40",
+      "world": "Game Land 6",
+      "stage": "Game Land 6-2",
+      "layer": "00",
+      "object_id": 186,
+      "instance": 0,
+      "position": [
+        0.0,
+        170.0,
+        -4670.0
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stgC40:00:187:0",
+      "id_offset": 30022,
+      "mission": "stgC40",
+      "world": "Game Land 6",
+      "stage": "Game Land 6-2",
+      "layer": "00",
+      "object_id": 187,
+      "instance": 0,
+      "position": [
+        0.0,
+        100.00700378417969,
+        -1090.0
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stgF40:00:187:0",
+      "id_offset": 30023,
+      "mission": "stgF40",
+      "world": "Game Land 6",
+      "stage": "Game Land 6-3",
+      "layer": "00",
+      "object_id": 187,
+      "instance": 0,
+      "position": [
+        0.0,
+        140.0,
+        -1210.0
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stgF40:00:281:0",
+      "id_offset": 30024,
+      "mission": "stgF40",
+      "world": "Game Land 6",
+      "stage": "Game Land 6-3",
+      "layer": "00",
+      "object_id": 281,
+      "instance": 0,
+      "position": [
+        0.0,
+        280.0,
+        -4100.0
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stgA30:00:153:0",
+      "id_offset": 30025,
+      "mission": "stgA30",
+      "world": "Game Land 7",
+      "stage": "Game Land 7-1",
+      "layer": "00",
+      "object_id": 153,
+      "instance": 0,
+      "position": [
+        0.0,
+        -40.0,
+        -2050.0
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stgC10:00:127:0",
+      "id_offset": 30026,
+      "mission": "stgC10",
+      "world": "Game Land 7",
+      "stage": "Game Land 7-3",
+      "layer": "00",
+      "object_id": 127,
+      "instance": 0,
+      "position": [
+        547.4039916992188,
+        50.0,
+        -3760.0
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stgC10:00:128:0",
+      "id_offset": 30027,
+      "mission": "stgC10",
+      "world": "Game Land 7",
+      "stage": "Game Land 7-3",
+      "layer": "00",
+      "object_id": 128,
+      "instance": 0,
+      "position": [
+        547.4039916992188,
+        -10.0,
+        -5660.0
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stgC10:00:181:0",
+      "id_offset": 30028,
+      "mission": "stgC10",
+      "world": "Game Land 7",
+      "stage": "Game Land 7-3",
+      "layer": "00",
+      "object_id": 181,
+      "instance": 0,
+      "position": [
+        -1110.0,
+        -2.032520055770874,
+        -11360.0
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stgC10:00:404:0",
+      "id_offset": 30029,
+      "mission": "stgC10",
+      "world": "Game Land 7",
+      "stage": "Game Land 7-3",
+      "layer": "00",
+      "object_id": 404,
+      "instance": 0,
+      "position": [
+        -1110.0,
+        90.0,
+        -9780.0
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stgC10:00:435:0",
+      "id_offset": 30030,
+      "mission": "stgC10",
+      "world": "Game Land 7",
+      "stage": "Game Land 7-3",
+      "layer": "00",
+      "object_id": 435,
+      "instance": 0,
+      "position": [
+        350.0,
+        130.0,
+        -7140.0
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stg210:00:50:0",
+      "id_offset": 30031,
+      "mission": "stg210",
+      "world": "Sweet Mountain",
+      "stage": "Sweet Mountain Act 1",
+      "layer": "00",
+      "object_id": 50,
+      "instance": 0,
+      "position": [
+        469.4880065917969,
+        -490.0,
+        -310.9840087890625
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stg210:00:178:0",
+      "id_offset": 30032,
+      "mission": "stg210",
+      "world": "Sweet Mountain",
+      "stage": "Sweet Mountain Act 1",
+      "layer": "00",
+      "object_id": 178,
+      "instance": 0,
+      "position": [
+        -7487.2900390625,
+        81.67459869384766,
+        -12.50059986114502
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stg230:00:202:0",
+      "id_offset": 30033,
+      "mission": "stg230",
+      "world": "Sweet Mountain",
+      "stage": "Sweet Mountain Act 2",
+      "layer": "00",
+      "object_id": 202,
+      "instance": 0,
+      "position": [
+        2490.31005859375,
+        -1050.0,
+        -11092.2998046875
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stg220:00:399:0",
+      "id_offset": 30034,
+      "mission": "stg220",
+      "world": "Sweet Mountain",
+      "stage": "Sweet Mountain Act 3",
+      "layer": "00",
+      "object_id": 399,
+      "instance": 0,
+      "position": [
+        1630.0,
+        -70.0,
+        5214.27978515625
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stg220:00:564:0",
+      "id_offset": 30035,
+      "mission": "stg220",
+      "world": "Sweet Mountain",
+      "stage": "Sweet Mountain Act 3",
+      "layer": "00",
+      "object_id": 564,
+      "instance": 0,
+      "position": [
+        1473.3800048828125,
+        -348.14599609375,
+        3617.590087890625
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stg220:00:685:0",
+      "id_offset": 30036,
+      "mission": "stg220",
+      "world": "Sweet Mountain",
+      "stage": "Sweet Mountain Act 3",
+      "layer": "00",
+      "object_id": 685,
+      "instance": 0,
+      "position": [
+        1630.0,
+        -946.0,
+        7662.14990234375
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stg260:00:44:0",
+      "id_offset": 30037,
+      "mission": "stg260",
+      "world": "Sweet Mountain",
+      "stage": "Sweet Mountain Act 4",
+      "layer": "00",
+      "object_id": 44,
+      "instance": 0,
+      "position": [
+        315.0,
+        194.0,
+        -10044.099609375
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stg240:00:55:0",
+      "id_offset": 30038,
+      "mission": "stg240",
+      "world": "Sweet Mountain",
+      "stage": "Sweet Mountain Act 5",
+      "layer": "00",
+      "object_id": 55,
+      "instance": 0,
+      "position": [
+        314.9989929199219,
+        36.0,
+        -8925.990234375
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stg240:00:566:0",
+      "id_offset": 30039,
+      "mission": "stg240",
+      "world": "Sweet Mountain",
+      "stage": "Sweet Mountain Act 5",
+      "layer": "00",
+      "object_id": 566,
+      "instance": 0,
+      "position": [
+        -0.00017600000137463212,
+        90.0,
+        -5763.68017578125
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stg310:00:214:0",
+      "id_offset": 30040,
+      "mission": "stg310",
+      "world": "Starlight Carnival",
+      "stage": "Starlight Carnival Act 1",
+      "layer": "00",
+      "object_id": 214,
+      "instance": 0,
+      "position": [
+        3385.0,
+        755.0009765625,
+        2340.0
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stg310:00:219:0",
+      "id_offset": 30041,
+      "mission": "stg310",
+      "world": "Starlight Carnival",
+      "stage": "Starlight Carnival Act 1",
+      "layer": "00",
+      "object_id": 219,
+      "instance": 0,
+      "position": [
+        3385.0,
+        430.0,
+        3386.080078125
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stg310:00:339:0",
+      "id_offset": 30042,
+      "mission": "stg310",
+      "world": "Starlight Carnival",
+      "stage": "Starlight Carnival Act 1",
+      "layer": "00",
+      "object_id": 339,
+      "instance": 0,
+      "position": [
+        -24785.0,
+        -1830.0,
+        -5977.6201171875
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stg310:00:347:0",
+      "id_offset": 30043,
+      "mission": "stg310",
+      "world": "Starlight Carnival",
+      "stage": "Starlight Carnival Act 1",
+      "layer": "00",
+      "object_id": 347,
+      "instance": 0,
+      "position": [
+        -24785.0,
+        -2260.0,
+        -4863.4599609375
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stg340:00:100:0",
+      "id_offset": 30044,
+      "mission": "stg340",
+      "world": "Starlight Carnival",
+      "stage": "Starlight Carnival Act 3",
+      "layer": "00",
+      "object_id": 100,
+      "instance": 0,
+      "position": [
+        -2.9354898929595947,
+        415.0,
+        -2680.0
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stg350:00:108:0",
+      "id_offset": 30045,
+      "mission": "stg350",
+      "world": "Starlight Carnival",
+      "stage": "Starlight Carnival Act 4",
+      "layer": "00",
+      "object_id": 108,
+      "instance": 0,
+      "position": [
+        -24785.0,
+        -1830.0,
+        -5970.14013671875
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stg320:00:109:0",
+      "id_offset": 30046,
+      "mission": "stg320",
+      "world": "Starlight Carnival",
+      "stage": "Starlight Carnival Act 5",
+      "layer": "00",
+      "object_id": 109,
+      "instance": 0,
+      "position": [
+        -2499.3798828125,
+        354.5639953613281,
+        -2680.0
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stg320:00:179:0",
+      "id_offset": 30047,
+      "mission": "stg320",
+      "world": "Starlight Carnival",
+      "stage": "Starlight Carnival Act 5",
+      "layer": "00",
+      "object_id": 179,
+      "instance": 0,
+      "position": [
+        -13.035599708557129,
+        415.0,
+        -2680.0
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stg320:00:200:0",
+      "id_offset": 30048,
+      "mission": "stg320",
+      "world": "Starlight Carnival",
+      "stage": "Starlight Carnival Act 5",
+      "layer": "00",
+      "object_id": 200,
+      "instance": 0,
+      "position": [
+        2940.0,
+        1280.0,
+        -1290.0
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stg410:00:145:0",
+      "id_offset": 30049,
+      "mission": "stg410",
+      "world": "Planet Wisp",
+      "stage": "Planet Wisp Act 1",
+      "layer": "00",
+      "object_id": 145,
+      "instance": 0,
+      "position": [
+        3020.0,
+        1390.81005859375,
+        -3420.0
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stg410:00:163:0",
+      "id_offset": 30050,
+      "mission": "stg410",
+      "world": "Planet Wisp",
+      "stage": "Planet Wisp Act 1",
+      "layer": "00",
+      "object_id": 163,
+      "instance": 0,
+      "position": [
+        -4649.5400390625,
+        2073.0,
+        -4400.0
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stg410:00:175:0",
+      "id_offset": 30051,
+      "mission": "stg410",
+      "world": "Planet Wisp",
+      "stage": "Planet Wisp Act 1",
+      "layer": "00",
+      "object_id": 175,
+      "instance": 0,
+      "position": [
+        5400.0,
+        765.0,
+        21.520599365234375
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stg410:00:239:0",
+      "id_offset": 30052,
+      "mission": "stg410",
+      "world": "Planet Wisp",
+      "stage": "Planet Wisp Act 1",
+      "layer": "00",
+      "object_id": 239,
+      "instance": 0,
+      "position": [
+        3083.97998046875,
+        199.75399780273438,
+        5269.47998046875
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stg440:00:197:0",
+      "id_offset": 30053,
+      "mission": "stg440",
+      "world": "Planet Wisp",
+      "stage": "Planet Wisp Act 2",
+      "layer": "00",
+      "object_id": 197,
+      "instance": 0,
+      "position": [
+        5400.0,
+        765.0,
+        10.0
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stg450:00:119:0",
+      "id_offset": 30054,
+      "mission": "stg450",
+      "world": "Planet Wisp",
+      "stage": "Planet Wisp Act 3",
+      "layer": "00",
+      "object_id": 119,
+      "instance": 0,
+      "position": [
+        -4689.3798828125,
+        2073.0,
+        -4400.0
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stg430:00:9:0",
+      "id_offset": 30055,
+      "mission": "stg430",
+      "world": "Planet Wisp",
+      "stage": "Planet Wisp Act 4",
+      "layer": "00",
+      "object_id": 9,
+      "instance": 0,
+      "position": [
+        -2613.14990234375,
+        2846.0,
+        -12007.5
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stg430:00:32:0",
+      "id_offset": 30056,
+      "mission": "stg430",
+      "world": "Planet Wisp",
+      "stage": "Planet Wisp Act 4",
+      "layer": "00",
+      "object_id": 32,
+      "instance": 0,
+      "position": [
+        -2613.14990234375,
+        3026.0,
+        -12007.5
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stg430:00:43:0",
+      "id_offset": 30057,
+      "mission": "stg430",
+      "world": "Planet Wisp",
+      "stage": "Planet Wisp Act 4",
+      "layer": "00",
+      "object_id": 43,
+      "instance": 0,
+      "position": [
+        -2610.3798828125,
+        3666.0,
+        -11189.400390625
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stg430:00:372:0",
+      "id_offset": 30058,
+      "mission": "stg430",
+      "world": "Planet Wisp",
+      "stage": "Planet Wisp Act 4",
+      "layer": "00",
+      "object_id": 372,
+      "instance": 0,
+      "position": [
+        -1789.9100341796875,
+        3370.0,
+        -11189.2001953125
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stg460:00:176:0",
+      "id_offset": 30059,
+      "mission": "stg460",
+      "world": "Planet Wisp",
+      "stage": "Planet Wisp Act 5",
+      "layer": "00",
+      "object_id": 176,
+      "instance": 0,
+      "position": [
+        4649.81982421875,
+        -750.0,
+        -460.0
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stg420:00:77:0",
+      "id_offset": 30060,
+      "mission": "stg420",
+      "world": "Planet Wisp",
+      "stage": "Planet Wisp Act 6",
+      "layer": "00",
+      "object_id": 77,
+      "instance": 0,
+      "position": [
+        3380.0,
+        -1020.0,
+        -460.0
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stg420:00:109:0",
+      "id_offset": 30061,
+      "mission": "stg420",
+      "world": "Planet Wisp",
+      "stage": "Planet Wisp Act 6",
+      "layer": "00",
+      "object_id": 109,
+      "instance": 0,
+      "position": [
+        6750.0,
+        -620.0,
+        3660.0
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stg510:00:138:0",
+      "id_offset": 30062,
+      "mission": "stg510",
+      "world": "Aquarium Park",
+      "stage": "Aquarium Park Act 1",
+      "layer": "00",
+      "object_id": 138,
+      "instance": 0,
+      "position": [
+        0.004523999989032745,
+        3800.0,
+        -383.19000244140625
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stg510:00:351:0",
+      "id_offset": 30063,
+      "mission": "stg510",
+      "world": "Aquarium Park",
+      "stage": "Aquarium Park Act 1",
+      "layer": "00",
+      "object_id": 351,
+      "instance": 0,
+      "position": [
+        0.5317270159721375,
+        1950.0,
+        -6913.740234375
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stg540:00:50:0",
+      "id_offset": 30064,
+      "mission": "stg540",
+      "world": "Aquarium Park",
+      "stage": "Aquarium Park Act 2",
+      "layer": "00",
+      "object_id": 50,
+      "instance": 0,
+      "position": [
+        -8.0,
+        290.0,
+        -4186.509765625
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stg550:00:90:0",
+      "id_offset": 30065,
+      "mission": "stg550",
+      "world": "Aquarium Park",
+      "stage": "Aquarium Park Act 3",
+      "layer": "00",
+      "object_id": 90,
+      "instance": 0,
+      "position": [
+        1.700000029813964e-05,
+        2755.0,
+        -4170.0
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stg550:00:108:0",
+      "id_offset": 30066,
+      "mission": "stg550",
+      "world": "Aquarium Park",
+      "stage": "Aquarium Park Act 3",
+      "layer": "00",
+      "object_id": 108,
+      "instance": 0,
+      "position": [
+        0.0,
+        2750.0,
+        -6000.0
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stg530:00:677:0",
+      "id_offset": 30067,
+      "mission": "stg530",
+      "world": "Aquarium Park",
+      "stage": "Aquarium Park Act 4",
+      "layer": "00",
+      "object_id": 677,
+      "instance": 0,
+      "position": [
+        520.0,
+        0.4888319969177246,
+        -16001.7998046875
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stg530:00:938:0",
+      "id_offset": 30068,
+      "mission": "stg530",
+      "world": "Aquarium Park",
+      "stage": "Aquarium Park Act 4",
+      "layer": "00",
+      "object_id": 938,
+      "instance": 0,
+      "position": [
+        280.3240051269531,
+        -1680.3299560546875,
+        -15504.7001953125
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stg560:00:196:0",
+      "id_offset": 30069,
+      "mission": "stg560",
+      "world": "Aquarium Park",
+      "stage": "Aquarium Park Act 5",
+      "layer": "00",
+      "object_id": 196,
+      "instance": 0,
+      "position": [
+        1.700000029813964e-05,
+        4200.0,
+        -2398.0
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stg560:00:242:0",
+      "id_offset": 30070,
+      "mission": "stg560",
+      "world": "Aquarium Park",
+      "stage": "Aquarium Park Act 5",
+      "layer": "00",
+      "object_id": 242,
+      "instance": 0,
+      "position": [
+        0.0,
+        2700.0,
+        -3970.0
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stg520:00:34:0",
+      "id_offset": 30071,
+      "mission": "stg520",
+      "world": "Aquarium Park",
+      "stage": "Aquarium Park Act 6",
+      "layer": "00",
+      "object_id": 34,
+      "instance": 0,
+      "position": [
+        -41.25,
+        45.0,
+        -5454.5400390625
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stg520:00:40:0",
+      "id_offset": 30072,
+      "mission": "stg520",
+      "world": "Aquarium Park",
+      "stage": "Aquarium Park Act 6",
+      "layer": "00",
+      "object_id": 40,
+      "instance": 0,
+      "position": [
+        -41.36589813232422,
+        -240.0019989013672,
+        -2587.510009765625
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stg520:00:49:0",
+      "id_offset": 30073,
+      "mission": "stg520",
+      "world": "Aquarium Park",
+      "stage": "Aquarium Park Act 6",
+      "layer": "00",
+      "object_id": 49,
+      "instance": 0,
+      "position": [
+        135.23899841308594,
+        -160.0,
+        -1713.1300048828125
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stg520:00:309:0",
+      "id_offset": 30074,
+      "mission": "stg520",
+      "world": "Aquarium Park",
+      "stage": "Aquarium Park Act 6",
+      "layer": "00",
+      "object_id": 309,
+      "instance": 0,
+      "position": [
+        -41.25,
+        45.00270080566406,
+        -6022.5400390625
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stg520:00:361:0",
+      "id_offset": 30075,
+      "mission": "stg520",
+      "world": "Aquarium Park",
+      "stage": "Aquarium Park Act 6",
+      "layer": "00",
+      "object_id": 361,
+      "instance": 0,
+      "position": [
+        0.0010110000148415565,
+        -158.36900329589844,
+        4857.5400390625
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stg610:00:147:0",
+      "id_offset": 30076,
+      "mission": "stg610",
+      "world": "Asteroid Coaster",
+      "stage": "Asteroid Coaster Act 1",
+      "layer": "00",
+      "object_id": 147,
+      "instance": 0,
+      "position": [
+        -3989.840087890625,
+        -20.0,
+        4822.4599609375
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stg610:00:156:0",
+      "id_offset": 30077,
+      "mission": "stg610",
+      "world": "Asteroid Coaster",
+      "stage": "Asteroid Coaster Act 1",
+      "layer": "00",
+      "object_id": 156,
+      "instance": 0,
+      "position": [
+        -1743.0,
+        340.0,
+        1220.0
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stg610:00:157:0",
+      "id_offset": 30078,
+      "mission": "stg610",
+      "world": "Asteroid Coaster",
+      "stage": "Asteroid Coaster Act 1",
+      "layer": "00",
+      "object_id": 157,
+      "instance": 0,
+      "position": [
+        -1743.0,
+        0.0,
+        1220.0
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stg610:00:636:0",
+      "id_offset": 30079,
+      "mission": "stg610",
+      "world": "Asteroid Coaster",
+      "stage": "Asteroid Coaster Act 1",
+      "layer": "00",
+      "object_id": 636,
+      "instance": 0,
+      "position": [
+        0.0,
+        -1470.0,
+        -4036.739990234375
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stg630:00:95:0",
+      "id_offset": 30080,
+      "mission": "stg630",
+      "world": "Asteroid Coaster",
+      "stage": "Asteroid Coaster Act 2",
+      "layer": "00",
+      "object_id": 95,
+      "instance": 0,
+      "position": [
+        4755.0,
+        740.0,
+        -11663.900390625
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stg630:00:235:0",
+      "id_offset": 30081,
+      "mission": "stg630",
+      "world": "Asteroid Coaster",
+      "stage": "Asteroid Coaster Act 2",
+      "layer": "00",
+      "object_id": 235,
+      "instance": 0,
+      "position": [
+        3725.22998046875,
+        -629.9990234375,
+        -6695.8798828125
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stg630:00:239:0",
+      "id_offset": 30082,
+      "mission": "stg630",
+      "world": "Asteroid Coaster",
+      "stage": "Asteroid Coaster Act 2",
+      "layer": "00",
+      "object_id": 239,
+      "instance": 0,
+      "position": [
+        4159.68017578125,
+        534.8259887695312,
+        -6658.64013671875
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stg630:00:811:0",
+      "id_offset": 30083,
+      "mission": "stg630",
+      "world": "Asteroid Coaster",
+      "stage": "Asteroid Coaster Act 2",
+      "layer": "00",
+      "object_id": 811,
+      "instance": 0,
+      "position": [
+        4700.0,
+        245.0,
+        -12772.2001953125
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stg640:00:77:0",
+      "id_offset": 30084,
+      "mission": "stg640",
+      "world": "Asteroid Coaster",
+      "stage": "Asteroid Coaster Act 3",
+      "layer": "00",
+      "object_id": 77,
+      "instance": 0,
+      "position": [
+        4700.0,
+        245.0,
+        -12772.7998046875
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stg660:00:72:0",
+      "id_offset": 30085,
+      "mission": "stg660",
+      "world": "Asteroid Coaster",
+      "stage": "Asteroid Coaster Act 5",
+      "layer": "00",
+      "object_id": 72,
+      "instance": 0,
+      "position": [
+        4700.0,
+        245.0,
+        -12818.5
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stg620:00:518:0",
+      "id_offset": 30086,
+      "mission": "stg620",
+      "world": "Asteroid Coaster",
+      "stage": "Asteroid Coaster Act 6",
+      "layer": "00",
+      "object_id": 518,
+      "instance": 0,
+      "position": [
+        0.06639999896287918,
+        785.0,
+        972.02001953125
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stg620:00:607:0",
+      "id_offset": 30087,
+      "mission": "stg620",
+      "world": "Asteroid Coaster",
+      "stage": "Asteroid Coaster Act 6",
+      "layer": "00",
+      "object_id": 607,
+      "instance": 0,
+      "position": [
+        -1406.5699462890625,
+        250.0,
+        45.381900787353516
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stgD10:00:88:0",
+      "id_offset": 30088,
+      "mission": "stgD10",
+      "world": "Game Land 1",
+      "stage": "Game Land 1-1",
+      "layer": "00",
+      "object_id": 88,
+      "instance": 0,
+      "position": [
+        -60.0,
+        230.0,
+        -2150.0
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stgD10:00:159:0",
+      "id_offset": 30089,
+      "mission": "stgD10",
+      "world": "Game Land 1",
+      "stage": "Game Land 1-1",
+      "layer": "00",
+      "object_id": 159,
+      "instance": 0,
+      "position": [
+        0.0,
+        229.91000366210938,
+        -1110.0
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stgB20:00:21:0",
+      "id_offset": 30090,
+      "mission": "stgB20",
+      "world": "Game Land 1",
+      "stage": "Game Land 1-2",
+      "layer": "00",
+      "object_id": 21,
+      "instance": 0,
+      "position": [
+        0.0,
+        -90.0,
+        -460.0
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stgB20:00:104:0",
+      "id_offset": 30091,
+      "mission": "stgB20",
+      "world": "Game Land 1",
+      "stage": "Game Land 1-2",
+      "layer": "00",
+      "object_id": 104,
+      "instance": 0,
+      "position": [
+        -60.0,
+        -79.9926986694336,
+        -2200.0
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stgE50:00:290:0",
+      "id_offset": 30092,
+      "mission": "stgE50",
+      "world": "Game Land 1",
+      "stage": "Game Land 1-3",
+      "layer": "00",
+      "object_id": 290,
+      "instance": 0,
+      "position": [
+        0.0,
+        -100.0,
+        -1280.0
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stgE50:00:292:0",
+      "id_offset": 30093,
+      "mission": "stgE50",
+      "world": "Game Land 1",
+      "stage": "Game Land 1-3",
+      "layer": "00",
+      "object_id": 292,
+      "instance": 0,
+      "position": [
+        0.0,
+        -550.0,
+        -3200.0
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stgD20:00:177:0",
+      "id_offset": 30094,
+      "mission": "stgD20",
+      "world": "Game Land 2",
+      "stage": "Game Land 2-1",
+      "layer": "00",
+      "object_id": 177,
+      "instance": 0,
+      "position": [
+        0.0,
+        0.014650000259280205,
+        -1460.0
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stgD20:00:187:0",
+      "id_offset": 30095,
+      "mission": "stgD20",
+      "world": "Game Land 2",
+      "stage": "Game Land 2-1",
+      "layer": "00",
+      "object_id": 187,
+      "instance": 0,
+      "position": [
+        0.0,
+        -509.9930114746094,
+        -2330.0
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stgB30:00:263:0",
+      "id_offset": 30096,
+      "mission": "stgB30",
+      "world": "Game Land 2",
+      "stage": "Game Land 2-2",
+      "layer": "00",
+      "object_id": 263,
+      "instance": 0,
+      "position": [
+        99.65670013427734,
+        60.007301330566406,
+        -3526.800048828125
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stgB30:00:285:0",
+      "id_offset": 30097,
+      "mission": "stgB30",
+      "world": "Game Land 2",
+      "stage": "Game Land 2-2",
+      "layer": "00",
+      "object_id": 285,
+      "instance": 0,
+      "position": [
+        100.0,
+        520.0,
+        -4750.0
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stgB30:00:295:0",
+      "id_offset": 30098,
+      "mission": "stgB30",
+      "world": "Game Land 2",
+      "stage": "Game Land 2-2",
+      "layer": "00",
+      "object_id": 295,
+      "instance": 0,
+      "position": [
+        4240.0,
+        540.0,
+        -5120.0
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stgF30:00:106:0",
+      "id_offset": 30099,
+      "mission": "stgF30",
+      "world": "Game Land 2",
+      "stage": "Game Land 2-3",
+      "layer": "00",
+      "object_id": 106,
+      "instance": 0,
+      "position": [
+        550.0,
+        -10.0,
+        -6160.0
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stgF30:00:127:0",
+      "id_offset": 30100,
+      "mission": "stgF30",
+      "world": "Game Land 2",
+      "stage": "Game Land 2-3",
+      "layer": "00",
+      "object_id": 127,
+      "instance": 0,
+      "position": [
+        550.0,
+        50.0,
+        -3760.0
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stgF30:00:203:0",
+      "id_offset": 30101,
+      "mission": "stgF30",
+      "world": "Game Land 2",
+      "stage": "Game Land 2-3",
+      "layer": "00",
+      "object_id": 203,
+      "instance": 0,
+      "position": [
+        -2250.0,
+        100.0,
+        -8127.77978515625
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stgF30:00:224:0",
+      "id_offset": 30102,
+      "mission": "stgF30",
+      "world": "Game Land 2",
+      "stage": "Game Land 2-3",
+      "layer": "00",
+      "object_id": 224,
+      "instance": 0,
+      "position": [
+        -2250.0,
+        -70.0,
+        -9700.0
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stgF30:00:316:0",
+      "id_offset": 30103,
+      "mission": "stgF30",
+      "world": "Game Land 2",
+      "stage": "Game Land 2-3",
+      "layer": "00",
+      "object_id": 316,
+      "instance": 0,
+      "position": [
+        380.0,
+        120.0,
+        -7660.0
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stgG10:00:82:0",
+      "id_offset": 30104,
+      "mission": "stgG10",
+      "world": "Game Land 3",
+      "stage": "Game Land 3-1",
+      "layer": "00",
+      "object_id": 82,
+      "instance": 0,
+      "position": [
+        -2370.0,
+        280.0,
+        -2090.0
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stgG10:00:102:0",
+      "id_offset": 30105,
+      "mission": "stgG10",
+      "world": "Game Land 3",
+      "stage": "Game Land 3-1",
+      "layer": "00",
+      "object_id": 102,
+      "instance": 0,
+      "position": [
+        -2640.0,
+        40.0,
+        -6900.0
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stgG10:00:196:0",
+      "id_offset": 30106,
+      "mission": "stgG10",
+      "world": "Game Land 3",
+      "stage": "Game Land 3-1",
+      "layer": "00",
+      "object_id": 196,
+      "instance": 0,
+      "position": [
+        -5450.0,
+        180.0,
+        -8510.0
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stgG30:00:235:0",
+      "id_offset": 30107,
+      "mission": "stgG30",
+      "world": "Game Land 3",
+      "stage": "Game Land 3-2",
+      "layer": "00",
+      "object_id": 235,
+      "instance": 0,
+      "position": [
+        0.0,
+        -160.0,
+        -1350.0
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stgG30:00:236:0",
+      "id_offset": 30108,
+      "mission": "stgG30",
+      "world": "Game Land 3",
+      "stage": "Game Land 3-2",
+      "layer": "00",
+      "object_id": 236,
+      "instance": 0,
+      "position": [
+        0.0,
+        -310.0,
+        -1350.0
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stgG30:00:237:0",
+      "id_offset": 30109,
+      "mission": "stgG30",
+      "world": "Game Land 3",
+      "stage": "Game Land 3-2",
+      "layer": "00",
+      "object_id": 237,
+      "instance": 0,
+      "position": [
+        0.0,
+        -230.0,
+        -2550.0
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stgG30:00:238:0",
+      "id_offset": 30110,
+      "mission": "stgG30",
+      "world": "Game Land 3",
+      "stage": "Game Land 3-2",
+      "layer": "00",
+      "object_id": 238,
+      "instance": 0,
+      "position": [
+        0.0,
+        20.051300048828125,
+        -2570.0
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stgG30:00:239:0",
+      "id_offset": 30111,
+      "mission": "stgG30",
+      "world": "Game Land 3",
+      "stage": "Game Land 3-2",
+      "layer": "00",
+      "object_id": 239,
+      "instance": 0,
+      "position": [
+        0.0,
+        100.00700378417969,
+        -3490.0
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stgG30:00:240:0",
+      "id_offset": 30112,
+      "mission": "stgG30",
+      "world": "Game Land 3",
+      "stage": "Game Land 3-2",
+      "layer": "00",
+      "object_id": 240,
+      "instance": 0,
+      "position": [
+        0.0,
+        -90.0,
+        -3370.0
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stgA10:00:154:0",
+      "id_offset": 30113,
+      "mission": "stgA10",
+      "world": "Game Land 3",
+      "stage": "Game Land 3-3",
+      "layer": "00",
+      "object_id": 154,
+      "instance": 0,
+      "position": [
+        -210.0,
+        -120.0,
+        -1890.0
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stgA10:00:269:0",
+      "id_offset": 30114,
+      "mission": "stgA10",
+      "world": "Game Land 3",
+      "stage": "Game Land 3-3",
+      "layer": "00",
+      "object_id": 269,
+      "instance": 0,
+      "position": [
+        -1900.0,
+        240.0,
+        -2920.0
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    },
+    {
+      "key": "stgA10:00:270:0",
+      "id_offset": 30115,
+      "mission": "stgA10",
+      "world": "Game Land 3",
+      "stage": "Game Land 3-3",
+      "layer": "00",
+      "object_id": 270,
+      "instance": 0,
+      "position": [
+        -3810.0,
+        310.0,
+        -3350.0
+      ],
+      "normal": null,
+      "movement": null,
+      "advanced_normal": [],
+      "advanced_movement": [],
+      "notes": ""
+    }
+  ]
+}
