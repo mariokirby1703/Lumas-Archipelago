@@ -9,8 +9,9 @@ HOOK = 0x8026ADE4
 ORIGINAL = 0x3FE08077
 
 
-def payload():
+def payload(terminal_paths=False):
     a = PPC()
+    cache_node_fix = None
     a.d(37, 1, 1, -0x30)
     a.d(36, 3, 1, 8); a.d(36, 4, 1, 12)
     a.emit(0x7C0802A6); a.d(36, 0, 1, 20)
@@ -27,15 +28,30 @@ def payload():
     a.d(14, 8, 0, 0); a.branch('same_actor', 0x41820000)
     a.d(14, 8, 0, 1)
     a.label('same_actor')
-    # Seven exact comparisons; no hash collisions and no guessed UI offsets.
-    for i in range(7):
-        a.d(32, 5, 3, 0x1f8+i*0x9c)
+    # Terminal Velocity has three nodes, not seven. Its unused records are
+    # zero; treating them as locked-node statuses aborts every refresh.
+    if terminal_paths:
+        a.d(32,5,3,0xa8);a.d(11,0,5,6);a.d(14,9,0,7)
+        a.branch('node_count',0x40820000);a.d(14,9,0,3)
+        a.label('node_count');a.d(14,7,0,0)
+        a.label('node_loop');a.d(7,10,7,0x9c);a.emit(0x7D435214)
+        a.d(32,5,10,0x1f8)
         a.d(11, 0, 5, 1); a.branch('end', 0x41800000)
         a.d(11, 0, 5, 4); a.branch('end', 0x41810000)
-        a.d(32, 6, 31, 4+i*4)
-        a.emit(0x7C053000); a.branch(f'equal{i}', 0x41820000)
-        a.d(14, 8, 0, 1)
-        a.label(f'equal{i}')
+        a.emit(0x54EA103A);a.emit(0x7D5F5214)
+        cache_node_fix=len(a.words);a.d(32,6,10,4)
+        a.emit(0x7C053000);a.branch('node_equal',0x41820000);a.d(14,8,0,1)
+        a.label('node_equal');a.d(14,7,7,1);a.emit(0x7C074800)
+        a.branch('node_loop',0x41800000)
+    else:
+        for i in range(7):
+            a.d(32, 5, 3, 0x1f8+i*0x9c)
+            a.d(11, 0, 5, 1); a.branch('end', 0x41800000)
+            a.d(11, 0, 5, 4); a.branch('end', 0x41810000)
+            a.d(32, 6, 31, 4+i*4)
+            a.emit(0x7C053000); a.branch(f'equal{i}', 0x41820000)
+            a.d(14, 8, 0, 1)
+            a.label(f'equal{i}')
     a.d(11, 0, 8, 0); a.branch('end', 0x41820000)
     a.d(36, 3, 31, 0)
     for i in range(7):
@@ -68,6 +84,8 @@ def payload():
     a.d(32, 3, 1, 8); a.d(32, 4, 1, 12)
     a.d(14, 1, 1, 0x30); a.emit(ORIGINAL); a.branch('return')
     offset = len(a.words)*4
+    if cache_node_fix is not None:
+        a.words[cache_node_fix]=(a.words[cache_node_fix]&0xffff0000)|(4+offset-base)
     for i, w in enumerate(a.words):
         if w >> 26 in (32, 36) and (w >> 16)&31 == 31:
             a.words[i] = (w & 0xffff0000) | ((w & 0xffff)+offset-base)

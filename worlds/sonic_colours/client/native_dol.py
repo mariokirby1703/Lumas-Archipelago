@@ -57,7 +57,7 @@ class Dol:
         self.sections.append((slot,offset,address,len(blob)))
 
 @lru_cache(maxsize=128)
-def plan(include_ring_materials=True,include_ring_spawn=True,include_boot_guards=True,include_accessible_colors=True,include_sixty_fps=False,include_luma_colors=False,legacy_fps_word_write=False,legacy_wisp_slots=False,include_physical_restore=True,include_score_reset=True,include_super_guard=True,include_spring_guard=True,include_super_permission=True,include_fps_control=True,correct_fps_setter=True,native_fps_switch=True,quick_step_forward=True,quick_step_edges=True,force_reset=True,deathlink_states=True,checkpoints=False,checkpoint_check_lock=False,ring_pickup_latch=False,early_ring_restore=False):
+def plan(include_ring_materials=True,include_ring_spawn=True,include_boot_guards=True,include_accessible_colors=True,include_sixty_fps=False,include_luma_colors=False,legacy_fps_word_write=False,legacy_wisp_slots=False,include_physical_restore=True,include_score_reset=True,include_super_guard=True,include_spring_guard=True,include_super_permission=True,include_fps_control=True,correct_fps_setter=True,native_fps_switch=True,quick_step_forward=True,quick_step_edges=True,force_reset=True,deathlink_states=True,checkpoints=False,checkpoint_check_lock=False,ring_pickup_latch=False,early_ring_restore=False,terminal_map_refresh=False):
     """Rebuild every C2 payload as initialized native code, without C2 headers."""
     include_score_reset=bool(include_score_reset and include_physical_restore)
     include_super_guard=bool(include_super_guard and include_score_reset)
@@ -106,7 +106,7 @@ def plan(include_ring_materials=True,include_ring_spawn=True,include_boot_guards
     hooks.append({'hook':capsule_capture.HOOK,'target':cursor,'size':len(blob),'return':capsule_capture.HOOK+4})
     payload.extend(blob);cursor+=len(blob)
     from . import area_map_refresh
-    words=area_map_refresh.payload()
+    words=area_map_refresh.payload(terminal_paths=terminal_map_refresh)
     words[-1]=branch(cursor+len(words)*4-4,area_map_refresh.HOOK+4)
     blob=struct.pack('>'+'I'*len(words),*words)
     patches.append((area_map_refresh.HOOK,area_map_refresh.ORIGINAL.to_bytes(4,'big'),branch(area_map_refresh.HOOK,cursor).to_bytes(4,'big')))
@@ -219,12 +219,12 @@ def plan(include_ring_materials=True,include_ring_spawn=True,include_boot_guards
         if any(address<end and start<address+len(new) for start,end in ownership):raise ValueError(f'native hook collision at {address:#x}')
         ownership.append((address,address+len(new)))
     digest=hashlib.sha256(bytes(payload)+b''.join(struct.pack('>I',a)+n for a,o,n in patches)).digest()
-    _PLAN_FEATURES[digest.hex()]={'physical_ring_restore':include_physical_restore,'native_score_reset':include_score_reset,'super_sonic_guard':include_super_guard,'spring_retrigger_guard':include_spring_guard,'super_permission_reader':include_super_permission,'fps_control':include_fps_control,'oneup_capture':include_super_permission,'correct_fps_setter':correct_fps_setter,'native_fps_switch':native_fps_switch,'quick_step_forward':quick_step_forward,'quick_step_edges':quick_step_edges,'force_reset':force_reset,'deathlink_states':deathlink_states,'checkpoints':checkpoints,'checkpoint_check_lock':checkpoint_check_lock,'ring_pickup_latch':ring_pickup_latch,'early_ring_restore':early_ring_restore}
+    _PLAN_FEATURES[digest.hex()]={'physical_ring_restore':include_physical_restore,'native_score_reset':include_score_reset,'super_sonic_guard':include_super_guard,'spring_retrigger_guard':include_spring_guard,'super_permission_reader':include_super_permission,'fps_control':include_fps_control,'oneup_capture':include_super_permission,'correct_fps_setter':correct_fps_setter,'native_fps_switch':native_fps_switch,'quick_step_forward':quick_step_forward,'quick_step_edges':quick_step_edges,'force_reset':force_reset,'deathlink_states':deathlink_states,'checkpoints':checkpoints,'checkpoint_check_lock':checkpoint_check_lock,'ring_pickup_latch':ring_pickup_latch,'early_ring_restore':early_ring_restore,'terminal_map_refresh':terminal_map_refresh}
     return patches,bytes(payload),digest,hooks
 
 def patch_dol(original,seed,ring_colors=None,options=None,initial_items=()):
     if hashlib.sha256(original).hexdigest()!=PAL_DOL_SHA256:raise ValueError('unsupported original main.dol SHA256')
-    image=Dol(original);patches,payload,digest,hooks=plan(ring_pickup_latch=options is not None,early_ring_restore=options is not None,include_sixty_fps=bool((options or {}).get('sixty_fps',0)),include_luma_colors=bool((options or {}).get('luma',0)),checkpoints=bool((options or {}).get('checkpoint_checks',0) or (options or {}).get('checkpoint_unlocks',0)),checkpoint_check_lock=bool((options or {}).get('checkpoint_checks',0) and (options or {}).get('checkpoint_check_lock',0)));registry=[]
+    image=Dol(original);patches,payload,digest,hooks=plan(ring_pickup_latch=options is not None,early_ring_restore=options is not None,terminal_map_refresh=options is not None,include_sixty_fps=bool((options or {}).get('sixty_fps',0)),include_luma_colors=bool((options or {}).get('luma',0)),checkpoints=bool((options or {}).get('checkpoint_checks',0) or (options or {}).get('checkpoint_unlocks',0)),checkpoint_check_lock=bool((options or {}).get('checkpoint_checks',0) and (options or {}).get('checkpoint_check_lock',0)));registry=[]
     from .red_ring_spawn import validate_colors,prefill
     validate_colors(ring_colors,luma=bool((options or {}).get('luma',0)))
     for address,old,new in patches:
@@ -248,6 +248,12 @@ def patch_dol(original,seed,ring_colors=None,options=None,initial_items=()):
 @lru_cache(maxsize=64)
 def plan_for_digest(digest):
     if not isinstance(digest,str):raise ValueError('incompatible native AP hook ABI/signature')
+    for checkpoint,lock in ((False,False),(True,False),(True,True)):
+        for fps,luma in ((False,False),(False,True),(True,False),(True,True)):
+            candidate=plan(include_sixty_fps=fps,include_luma_colors=luma,checkpoints=checkpoint,
+                           checkpoint_check_lock=lock,ring_pickup_latch=True,early_ring_restore=True,
+                           terminal_map_refresh=True)
+            if candidate[2].hex()==digest:return candidate
     for checkpoint,lock in ((False,False),(True,False),(True,True)):
         for fps,luma in ((False,False),(False,True),(True,False),(True,True)):
             candidate=plan(include_sixty_fps=fps,include_luma_colors=luma,checkpoints=checkpoint,

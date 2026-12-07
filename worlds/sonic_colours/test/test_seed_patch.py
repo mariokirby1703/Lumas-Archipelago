@@ -153,7 +153,7 @@ def test_verified_iso_cache_and_tamper_refusal(tmp_path,previous_resources,monke
     seed_data.update(boot_permissions_version=VERSION,initial_items=[])
     record={'identity':hashlib.sha256(json.dumps(seed_data,sort_keys=True).encode()).hexdigest(),
             'source_iso_sha256':hashlib.sha256(source.read_bytes()).hexdigest(),
-            'native_component_sha256':plan(ring_pickup_latch=True,early_ring_restore=True)[2].hex(),'pipeline_version':1,
+            'native_component_sha256':plan(ring_pickup_latch=True,early_ring_restore=True,terminal_map_refresh=True)[2].hex(),'pipeline_version':1,
             'resource_component_sha256':resource_component_id(),
             'output_iso_sha256':hashlib.sha256(target.read_bytes()).hexdigest()}
     if previous_resources:

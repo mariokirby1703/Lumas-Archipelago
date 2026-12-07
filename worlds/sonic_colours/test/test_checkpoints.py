@@ -55,7 +55,7 @@ def test_permissions_cover_global_per_world_and_game_land():
 
 @pytest.mark.parametrize('fps,luma',[(0,0),(0,1),(1,0),(1,1)])
 def test_plan_fits_and_exact_original_bytes_are_validated(pal_dol_bytes,fps,luma):
-    patches,payload,digest,_=plan(include_sixty_fps=fps,include_luma_colors=luma,checkpoints=True,ring_pickup_latch=True,early_ring_restore=True)
+    patches,payload,digest,_=plan(include_sixty_fps=fps,include_luma_colors=luma,checkpoints=True,ring_pickup_latch=True,early_ring_restore=True,terminal_map_refresh=True)
     assert ARENA+len(payload)<=SIGNATURE-4
     image=Dol(pal_dol_bytes)
     for address,old,new in patches:
@@ -336,7 +336,7 @@ def test_check_lock_without_checkpoint_checks_keeps_respawn_item_useful():
 def test_check_lock_native_plan_and_boot_policy(pal_dol_bytes,fps,luma):
     options={'checkpoint_checks':1,'checkpoint_unlocks':2,'checkpoint_check_lock':1,'sixty_fps':fps,'luma':luma}
     image,receipt=patch_dol(pal_dol_bytes,'CheckLockBoot',options=options)
-    _,payload,digest,hooks=plan(checkpoints=True,checkpoint_check_lock=True,include_sixty_fps=fps,include_luma_colors=luma,ring_pickup_latch=True,early_ring_restore=True)
+    _,payload,digest,hooks=plan(checkpoints=True,checkpoint_check_lock=True,include_sixty_fps=fps,include_luma_colors=luma,ring_pickup_latch=True,early_ring_restore=True,terminal_map_refresh=True)
     assert ARENA+len(payload)<=SIGNATURE-4 and receipt['native_sha256']==digest.hex()
     assert plan_for_digest(digest.hex())[2]==digest
     hook=next(row for row in hooks if row['hook']==capture.HOOK)

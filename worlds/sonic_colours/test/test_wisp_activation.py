@@ -53,6 +53,15 @@ def test_late_item_receipt_immediately_changes_native_query(monkeypatch):
     m.put(prog+8,2);m.r[3]=model;m.run();assert m.r[3]==1
 
 
+@pytest.mark.parametrize('index',range(6))
+@pytest.mark.parametrize('mask',[0,127])
+def test_final_color_blaster_bypasses_ordinary_wisp_ownership(monkeypatch,index,mask):
+    m,cap,prog,model=setup_machine(monkeypatch,10,mask,index)
+    m.run()
+    assert m.r[3]==10
+    assert m.get(model+0x18)==10 and not m.b.writes and not m.calls
+
+
 def test_original_hook_and_padding_proof(pal_dol_bytes):
     from ..tools.private_assets import reference_root
     from ..world_constants import load_data

@@ -137,7 +137,7 @@ def find_generated_iso(patch,source=None,target=None,progress=None,cancel=None):
     resources=resource_component_id()
     compatible={resources}
     if resources==EQUIVALENT_RESOURCE_TARGET:compatible.update(EQUIVALENT_RESOURCES)
-    native=plan(ring_pickup_latch=True,early_ring_restore=True,include_sixty_fps=bool(patch.slot_data.get('options',{}).get('sixty_fps',0)),
+    native=plan(ring_pickup_latch=True,early_ring_restore=True,terminal_map_refresh=True,include_sixty_fps=bool(patch.slot_data.get('options',{}).get('sixty_fps',0)),
                 include_luma_colors=bool(patch.slot_data.get('options',{}).get('luma',0)),
                 checkpoints=bool(patch.slot_data.get('options',{}).get('checkpoint_checks',0) or patch.slot_data.get('options',{}).get('checkpoint_unlocks',0)),checkpoint_check_lock=bool(patch.slot_data.get('options',{}).get('checkpoint_checks',0) and patch.slot_data.get('options',{}).get('checkpoint_check_lock',0)))[2].hex()
     return generated.find(patch,source,target,native,compatible,
@@ -189,7 +189,7 @@ def _install(patch,source=None,target=None,wit=None,progress=None,cancel=None,ca
     seed_data['initial_items']=getattr(patch,'initial_items',[])
     if getattr(patch,'ring_colors',None) is not None:seed_data['ring_colors']=patch.ring_colors
     identity=hashlib.sha256(json.dumps(seed_data,sort_keys=True).encode()).hexdigest()
-    native_component=plan(ring_pickup_latch=True,early_ring_restore=True,include_sixty_fps=bool(patch.slot_data.get('options',{}).get('sixty_fps',0)),
+    native_component=plan(ring_pickup_latch=True,early_ring_restore=True,terminal_map_refresh=True,include_sixty_fps=bool(patch.slot_data.get('options',{}).get('sixty_fps',0)),
                           include_luma_colors=bool(patch.slot_data.get('options',{}).get('luma',0)),
                 checkpoints=bool(patch.slot_data.get('options',{}).get('checkpoint_checks',0) or patch.slot_data.get('options',{}).get('checkpoint_unlocks',0)),checkpoint_check_lock=bool(patch.slot_data.get('options',{}).get('checkpoint_checks',0) and patch.slot_data.get('options',{}).get('checkpoint_check_lock',0)))[2].hex()
     resources=resource_component_id()

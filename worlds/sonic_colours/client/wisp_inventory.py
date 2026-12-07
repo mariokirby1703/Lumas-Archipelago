@@ -30,7 +30,9 @@ def owner(memory,snapshot,guard):
             or memory.read_u32(stats)!=0x8075E088 or memory.read_u32(stats+0x24)!=0
             or memory.read_ptr_checked(stats+0x30,0x64)!=model):
         raise MemoryUnavailable('Wisp inventory owner changed')
-    ordinary=lambda state:state in range(64) and state not in (24,25,26)
+    # 56 is CStateFinalAttackCatch (registered at 80034E94), not ordinary
+    # movement. Its scripted Wisp hand-off must survive inventory cleanup.
+    ordinary=lambda state:state in range(64) and state not in (24,25,26,56)
     # PAL underwater state 97 can retain the exit icon after the main slot
     # has already been cleared. Permit only this inert HUD residue here:
     # both usable slots empty, zero active time, and fresh underwater proof.

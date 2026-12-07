@@ -106,6 +106,32 @@ def test_replaced_model_and_assist_are_not_written(setup):
     assert not b.writes
 
 
+@pytest.mark.parametrize('current,requested',[(56,-1),(0,56),(56,56)])
+def test_final_attack_handoff_is_not_an_ordinary_inventory_clear(setup,current,requested):
+    m,b,snap,guard,state,player,model,put=setup
+    state.update(current_id=current,requested_id=requested)
+    before=m.read_bytes(model,0x64)
+    with pytest.raises(MemoryUnavailable,match='ordinary Sonic state'):
+        w.apply(m,snap,guard,{'counts':Counter()},{'options':{}})
+    assert m.read_bytes(model,0x64)==before and not b.writes
+
+
+def test_final_color_blaster_token_is_never_cleared_as_an_unowned_colour(setup):
+    m,b,snap,guard,state,player,model,put=setup
+    put(model+0x18,10)
+    before=m.read_bytes(model,0x64)
+    with pytest.raises(MemoryUnavailable,match='Unknown held/pending/display Wisp colour'):
+        w.apply(m,snap,guard,{'counts':Counter()},{'options':{}})
+    assert m.read_bytes(model,0x64)==before and not b.writes
+
+
+def test_final_attack_state_id_matches_native_registration(pal_dol_bytes):
+    from ..client.native_dol import Dol
+    image=Dol(pal_dol_bytes)
+    assert image.read(0x80034e90,4)==bytes.fromhex('38800038')  # li r4,56
+    assert image.read(0x80762e78,23)==b'CStateFinalAttackCatch\0'
+
+
 @pytest.mark.parametrize('colour',range(7))
 @pytest.mark.parametrize('state_id',[0,97])
 def test_empty_main_slot_still_clears_unowned_hud_residue(setup,colour,state_id):

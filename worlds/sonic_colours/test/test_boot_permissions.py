@@ -162,7 +162,7 @@ def test_boost_is_denied_before_host_has_seen_the_gauge(kind,locked,known_gauge)
     assert machine.reg_read(r.UC_PPC_REG_1)==original[r.UC_PPC_REG_1]
 
 
-@pytest.mark.parametrize('state_id,bit',[(8,0),(13,2),(39,3),(41,4),(44,6),(29,9),(30,10),(110,12)])
+@pytest.mark.parametrize('state_id,bit',[(8,0),(13,2),(39,3),(41,4),(44,6),(29,9),(30,10),(110,12),(56,None)])
 def test_move_cannot_start_until_the_permission_word_is_updated(state_id,bit):
     uc=pytest.importorskip('unicorn')
     from unicorn import ppc_const as r
@@ -180,6 +180,10 @@ def test_move_cannot_start_until_the_permission_word_is_updated(state_id,bit):
         machine.reg_write(r.UC_PPC_REG_4,state_id)
         machine.emu_start(movement_gate.HOOK,0,count=4000)
         return machine.reg_read(r.UC_PPC_REG_PC)
+    if bit is None:
+        # Scripted final-boss hand-off remains native even with every move locked.
+        assert run()==stops[1]
+        return
     assert run()==stops[1 if state_id==41 else 0]
     if state_id==41:assert machine.reg_read(r.UC_PPC_REG_4)==3
     address,_=controls(payload,hooks,movement_gate,8,movement_gate.payload(gecko=True)[2])
