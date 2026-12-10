@@ -101,6 +101,16 @@ class SonicCommands(ClientCommandProcessor):
             return
         log_diagnostic(overlay.describe(original))
 
+    @mark_raw
+    def _cmd_give(self, raw=''):
+        """Locally grant an ability or group: /give crouch 2, /give worlds, /give bosses."""
+        self._change_test_ability('give', raw)
+
+    @mark_raw
+    def _cmd_remove(self, raw=''):
+        """Locally remove an ability or group. Use /testitems reset to restore AP ownership."""
+        self._change_test_ability('remove', raw)
+
     def _change_test_ability(self, action, raw):
         """One short result line; detailed ownership remains in /testitems."""
         refresh=False
@@ -129,6 +139,7 @@ class SonicCommands(ClientCommandProcessor):
                 refresh=True
                 label = ('all Wisps' if group == 'wisps' else
                          'all World Shuttles' if group == 'worlds' else
+                         'all Checkpoints' if group == 'checkpoints' else
                          'all Movement abilities (max level)' if action == 'give'
                          else 'all Movement abilities')
                 if any(result['before'] != result['effective'] for result in results):
@@ -150,7 +161,10 @@ class SonicCommands(ClientCommandProcessor):
         except ValueError as error:
             logger.warning('%s failed: %s', 'Give' if action == 'give' else 'Remove', error)
         finally:
-            if refresh:self.ctx.refresh_movement_permissions()
+            if refresh:
+                self.ctx.refresh_movement_permissions()
+                wakeup=getattr(self.ctx,'sync_wakeup',None)
+                if wakeup is not None:wakeup.set()
 
     @mark_raw
     def _cmd_sonicringcolors(self, raw=''):

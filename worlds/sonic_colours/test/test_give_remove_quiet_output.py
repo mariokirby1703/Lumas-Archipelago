@@ -31,6 +31,8 @@ def environment(monkeypatch):
                          'Starlight Carnival Shuttle', 'Planet Wisp Shuttle',
                          'Aquarium Park Shuttle', 'Asteroid Coaster Shuttle')
     items.EMERALDS = ('Green Chaos Emerald',)
+    items.CHECKPOINT_ITEMS = ('Checkpoints',) + tuple(
+        name.removesuffix(' Shuttle')+' Checkpoints' for name in items.WORLD_ITEMS) + ('Game Land Checkpoints',)
     items.GAME_LAND_SPEED = 'Progressive Game Land Speed'
     items.RANDOM_CAPSULES = 'Random Capsules'
     items.RING_VALUES = {'Red Ring': 1}

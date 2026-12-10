@@ -11,20 +11,21 @@ import shlex
 
 from ..Items import (MOVEMENT_ITEMS, ALL_WISP_ITEMS as WISP_ITEMS,
                      WORLD_ITEMS, EMERALDS, GAME_LAND_SPEED, RANDOM_CAPSULES,
-                     RING_VALUES)
+                     RING_VALUES, CHECKPOINT_ITEMS)
 
 # Tropical Resort is the always-open starter world in native progression.
 # A client-side Shuttle override cannot deny that world's access.
 WORLD_UNLOCK_ITEMS = tuple(WORLD_ITEMS[1:])
 TESTABLE = tuple(dict.fromkeys((*MOVEMENT_ITEMS, 'Breath', *WISP_ITEMS,
                                 GAME_LAND_SPEED, RANDOM_CAPSULES,
-                                *WORLD_UNLOCK_ITEMS, *EMERALDS)))
+                                *WORLD_UNLOCK_ITEMS, *EMERALDS, *CHECKPOINT_ITEMS)))
 ABILITY_SET = tuple(dict.fromkeys((*MOVEMENT_ITEMS, 'Breath', *WISP_ITEMS)))
 # The current progressive oxygen item is included; retired one-off Breath is
 # NOT given by the movement group (it would override the 60-second tier).
 ABILITY_GROUPS = {'wisps': tuple(WISP_ITEMS),
                   'movements': tuple(MOVEMENT_ITEMS),
-                  'worlds': WORLD_UNLOCK_ITEMS}
+                  'worlds': WORLD_UNLOCK_ITEMS,
+                  'checkpoints': CHECKPOINT_ITEMS}
 
 
 def resolve_ability_group(raw):
@@ -40,7 +41,9 @@ def resolve_ability_group(raw):
               'world': 'worlds', 'worlds': 'worlds',
               'allworld': 'worlds', 'allworlds': 'worlds',
               'worldaccess': 'worlds', 'allworldaccess': 'worlds',
-              'shuttles': 'worlds', 'allshuttles': 'worlds'}
+              'shuttles': 'worlds', 'allshuttles': 'worlds',
+              'checkpoint':'checkpoints','checkpoints':'checkpoints',
+              'allcheckpoints':'checkpoints'}
     return groups.get(key)
 MAXIMUM = {'Progressive Pink Spikes Wisp':2, 'Progressive Green Hover Wisp':2, 'Progressive Yellow Drill Wisp':2, 'Progressive Skydiving':2, 'Progressive Rail':2, 'Progressive Stunts':5, 'Progressive Crouch': 2, 'Progressive Breathing': 5,
            GAME_LAND_SPEED: 4}
@@ -68,6 +71,15 @@ for item in WORLD_UNLOCK_ITEMS:
     for alias in (world, short, 'world ' + world, 'world ' + short,
                   world + ' access', 'access ' + world, 'shuttle ' + world):
         _ALIAS.setdefault(_key(alias), item)
+
+for item in CHECKPOINT_ITEMS:
+    if item == 'Checkpoints':
+        _ALIAS['globalcheckpoints'] = item
+        continue
+    world = item.removesuffix(' Checkpoints')
+    for zone in (world, world.split()[0]):
+        for alias in (zone+' checkpoints', zone+' checkpoint', 'checkpoints '+zone):
+            _ALIAS[_key(alias)] = item
 
 for item in TESTABLE:
     if item.endswith(' Wisp'):
