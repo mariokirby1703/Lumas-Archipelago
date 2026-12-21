@@ -38,12 +38,36 @@ def release_file(relative):
 
 def public_content(relative, content):
     name=relative.as_posix()
+    if (name in {'world.py','Options.py','client/client.py','client/runtime.py','client/native_dol.py'}
+            or name.startswith(('docs/','examples/'))):
+        content=content.replace(b'\r\n',b'\n')
     if name=='world.py':
         text=content.decode()
+        text=text.replace('item_name_to_id = Items.ITEM_TABLE',
+                          'item_name_to_id = {n: code for n, code in Items.ITEM_TABLE.items() if n not in Items.CHECKPOINT_ITEMS}')
         text=text.replace('location_name_to_id = {n: d.code for n, d in Locations.LOCATION_TABLE.items()}',
                           "location_name_to_id = {n: d.code for n, d in Locations.LOCATION_TABLE.items() if d.kind not in ('checkpoint','capsule')}")
         needle='        validate_for_generation(self.options)'
         text=text.replace(needle,"        if any(int(getattr(self.options,n)) for n in ('checkpoint_checks','checkpoint_unlocks','checkpoint_check_lock','wisp_capsules')):\n            raise ValueError('Checkpoint and capsule checks are not available in this release.')\n"+needle)
+        text=text.replace("'options': self.options.as_dict(*OPTION_NAMES)",
+            "'options': {**self.options.as_dict(*[n for n in OPTION_NAMES if n in SonicColoursOptions.type_hints]), 'checkpoint_checks': 0, 'checkpoint_unlocks': 0, 'checkpoint_check_lock': 0}")
+        return text.encode()
+    if name=='client/runtime.py':
+        text=content.decode().replace('from ..Options import SonicColoursOptions, OPTION_NAMES',
+            'from ..Options import SonicColoursOptions, OPTION_NAMES, CheckpointChecks, CheckpointUnlocks, CheckpointCheckLock')
+        text=text.replace('cls = SonicColoursOptions.type_hints[name]',
+            "cls = {**SonicColoursOptions.type_hints, 'checkpoint_checks': CheckpointChecks, 'checkpoint_unlocks': CheckpointUnlocks, 'checkpoint_check_lock': CheckpointCheckLock}[name]")
+        text=text.replace('    resolved = {}',
+            "    if any(options[n] for n in ('checkpoint_checks','checkpoint_unlocks','checkpoint_check_lock')):\n        raise ValueError('Experimental checkpoint seeds require the development APWorld.')\n    resolved = {}")
+        return text.encode()
+    if name=='client/native_dol.py':
+        text=content.decode().replace('    include_score_reset=bool(include_score_reset and include_physical_restore)',
+            "    if checkpoints or checkpoint_check_lock:\n        raise ValueError('Experimental checkpoint hooks are not available in the public build.')\n    include_score_reset=bool(include_score_reset and include_physical_restore)")
+        text=text.replace('for checkpoint,lock in ((False,False),(True,False),(True,True)):',
+                          'for checkpoint,lock in ((False,False),):')
+        start=text.index('    for lock in (False,True):',text.index('def plan_for_digest'))
+        end=text.index('    before_deathlink =',start)
+        text=text[:start]+text[end:]
         return text.encode()
     if name=='client/client.py':
         tree=ast.parse(content);lines=content.decode().splitlines(keepends=True)
@@ -58,15 +82,22 @@ def public_content(relative, content):
         for cls in ('CheckpointChecks','CheckpointCheckLock','CheckpointUnlocks'):
             tree=ast.parse(text);node=next(n for n in tree.body if isinstance(n,ast.ClassDef) and n.name==cls)
             lines=text.splitlines(keepends=True);lines.insert(node.end_lineno,'    visibility = Visibility.none\n');text=''.join(lines)
+        for field in ('checkpoint_checks: CheckpointChecks','checkpoint_unlocks: CheckpointUnlocks','checkpoint_check_lock: CheckpointCheckLock'):
+            text=text.replace('    '+field+'\n','')
+        text=text.replace('OPTION_NAMES = tuple(',
+            'SonicColoursOptions.checkpoint_checks = 0\nSonicColoursOptions.checkpoint_unlocks = 0\nSonicColoursOptions.checkpoint_check_lock = 0\n\nOPTION_NAMES = tuple(')
+        text=text.replace('OPTION_NAMES = tuple(SonicColoursOptions.__annotations__)',
+            "OPTION_NAMES = tuple(SonicColoursOptions.__annotations__) + ('checkpoint_checks','checkpoint_unlocks','checkpoint_check_lock')")
         text='\n'.join(line for line in text.split('\n') if "OptionGroup('Checkpoints'" not in line)
         return text.encode()
     if name.startswith('examples/'):
         text=content.decode();import re
         text=re.sub(r'(?m)^  checkpoint_(?:checks|unlocks|check_lock):.*?(?=^  [a-z_]+:|\Z)','',text,flags=re.S)
+        text=text.replace("  # Checkpoints use their stage's Clear requirements.\n",'')
         return text.encode()
     if name.startswith('docs/'):
         text=content.decode();import re
-        text=re.sub(r'(?ms)^## Checkpoints\b.*?(?=^## |\Z)','',text)
+        text=re.sub(r'(?ms)^###? Checkpoints\b.*?(?=^## |\Z)','',text)
         return text.encode()
     return content
 

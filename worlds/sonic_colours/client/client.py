@@ -537,7 +537,12 @@ class SonicContext(CommonContext):
     command_processor = SonicCommands
 
     def __init__(self, address=None, password=None, patch_file=None, journal_directory=None, music_resource_manifest=None):
-        super().__init__(address, password)
+        from types import SimpleNamespace
+        from .launch import connection_credentials
+        endpoint=SimpleNamespace(connect=address,name=None,password=password)
+        connection_credentials(endpoint)
+        super().__init__(endpoint.connect, endpoint.password)
+        if endpoint.name:self.username=endpoint.name
         self.runtime = None
         self.deathlink = None
         self.memory = None
@@ -571,6 +576,15 @@ class SonicContext(CommonContext):
             self.expected_seed = self.expected_slot_data['seed_name']
             self.auth = patch.player_name
             self.expected_player = patch.player
+
+    async def connect(self, address=None):
+        from types import SimpleNamespace
+        from .launch import connection_credentials
+        endpoint=SimpleNamespace(connect=address or self.server_address,name=None,password=None)
+        connection_credentials(endpoint)
+        if endpoint.name:self.username=endpoint.name
+        if endpoint.password is not None:self.password=endpoint.password
+        await super().connect(endpoint.connect)
 
     async def server_auth(self, password_requested=False):
         if password_requested and not self.password:

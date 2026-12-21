@@ -60,6 +60,8 @@ def test_item_hud_changes_only_the_item_color(flags,own):
 def test_existing_seed_identity_and_palette_are_preserved(revision):
     old=deepcopy(generate({'red_ring_item_colors':False}).worlds[1].fill_slot_data())
     old['options_revision']=revision
+    for key in ('checkpoint_checks','checkpoint_unlocks','checkpoint_check_lock','force_reset_trap_weight'):
+        old['options'].pop(key,None)
     legacy_rank_slot(old)
     old['options'].pop('colorblind_mode')
     old['options'].pop('sixty_fps')

@@ -38,14 +38,22 @@ def test_previous_control_payloads_remain_exactly_recognizable():
         assert installed(memory, kind) == base + row['offset']
 
 
-def test_old_native_iso_is_rejected_with_repatch_instructions():
+@pytest.mark.parametrize('digest',[
+    '032d23d9e9395d2fe9e53e3c9139bc0fd8c42e2cf71adc124088f78969240081',
+    '131e58fb3e7f593daa983f66d61251ee417080c88dfe5646f7e7aa04514642b5',
+])
+def test_old_native_iso_is_rejected_with_repatch_instructions(monkeypatch,digest):
+    from ..client import native_dol
     from ..client.native_dol import ABI, MAGIC, SIGNATURE, handshake
     from ..client.memory import SonicMemory, MemoryUnavailable
     from .test_memory import FakeBackend
 
     backend = FakeBackend()
+    def unexpected(value):
+        raise AssertionError('unsafe ISO must be rejected before historical plan search')
+    monkeypatch.setattr(native_dol,'plan_for_digest',unexpected)
     backend.put(SIGNATURE, MAGIC + struct.pack('>II', ABI, 0x1778)
-                + bytes.fromhex('032d23d9e9395d2fe9e53e3c9139bc0fd8c42e2cf71adc124088f78969240081')
+                + bytes.fromhex(digest)
                 + bytes(16))
     with pytest.raises(MemoryUnavailable, match='repatch the original ISO'):
         handshake(SonicMemory(backend))

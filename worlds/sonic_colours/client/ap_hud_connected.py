@@ -173,7 +173,7 @@ def payloads(owner,events,metrics,music=None,colorblind=False,luma=False):
         white,white_width=fit(before or after)
         title,title_width=fit(item,580.-white_width)
         messages.append({'prefix':(white,title_width if after else 0.,False),
-                         'title':(title,white_width if before else 0.,True),
+                         'title':(title,white_width if before else 0.,bool(item)),
                          'subtitle':(fit(second)[0],0.,coloured)})
     result={}
     for name,(record,box) in owner['boxes'].items():

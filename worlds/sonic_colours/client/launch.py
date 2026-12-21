@@ -19,7 +19,10 @@ def select_player_patch(parsed):
 def patch_server_address(patch,explicit=None,gui=True):
     """Never silently fall back to another room when a download lacks a port."""
     from .generated_iso import server
-    address=explicit or patch.server or server(patch)
+    saved=server(patch,metadata=True) or {}
+    saved_override=saved.get('override',True)
+    address=explicit or (saved.get('server') if saved_override else None) or patch.server or saved.get('server')
+    manual=bool(explicit)
     if not address and gui:
         import tkinter as tk
         from tkinter.simpledialog import askstring
@@ -28,6 +31,7 @@ def patch_server_address(patch,explicit=None,gui=True):
             address=askstring('Archipelago room address',
                 'This patch has no room address. Start the room on the website, then enter its address and port (host:port).',
                 parent=root)
+            manual=bool(address)
         finally:root.destroy()
     if not address:
         raise ValueError('Player patch has no server address. Supply --connect HOST:PORT or download it again after the room has started.')
@@ -39,7 +43,7 @@ def patch_server_address(patch,explicit=None,gui=True):
     if (endpoint.scheme not in ('ws','wss') or not endpoint.hostname or endpoint.port is None or endpoint.port<1
             or endpoint.path not in ('','/') or endpoint.query or endpoint.fragment):
         raise ValueError('Use an Archipelago host and explicit port, for example archipelago.gg:38281.')
-    server(patch,address)
+    server(patch,address,override=manual or bool(saved_override and address==saved.get('server')))
     return address
 
 

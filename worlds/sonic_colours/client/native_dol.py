@@ -18,6 +18,7 @@ ARENA_PREFIX_SIZE=32
 SIGNATURE=0x80002fc0
 ABI=2
 _PLAN_FEATURES={}
+_PLANS_BY_DIGEST={}
 MAGIC=b'SCAPNAT1'
 
 def branch(source,target):
@@ -220,7 +221,11 @@ def plan(include_ring_materials=True,include_ring_spawn=True,include_boot_guards
         ownership.append((address,address+len(new)))
     digest=hashlib.sha256(bytes(payload)+b''.join(struct.pack('>I',a)+n for a,o,n in patches)).digest()
     _PLAN_FEATURES[digest.hex()]={'physical_ring_restore':include_physical_restore,'native_score_reset':include_score_reset,'super_sonic_guard':include_super_guard,'spring_retrigger_guard':include_spring_guard,'super_permission_reader':include_super_permission,'fps_control':include_fps_control,'oneup_capture':include_super_permission,'correct_fps_setter':correct_fps_setter,'native_fps_switch':native_fps_switch,'quick_step_forward':quick_step_forward,'quick_step_edges':quick_step_edges,'force_reset':force_reset,'deathlink_states':deathlink_states,'checkpoints':checkpoints,'checkpoint_check_lock':checkpoint_check_lock,'ring_pickup_latch':ring_pickup_latch,'early_ring_restore':early_ring_restore,'terminal_map_refresh':terminal_map_refresh}
-    return patches,bytes(payload),digest,hooks
+    result=patches,bytes(payload),digest,hooks
+    if len(_PLANS_BY_DIGEST)>=512:
+        _PLANS_BY_DIGEST.pop(next(iter(_PLANS_BY_DIGEST)))
+    _PLANS_BY_DIGEST[digest.hex()]=result
+    return result
 
 def patch_dol(original,seed,ring_colors=None,options=None,initial_items=()):
     if hashlib.sha256(original).hexdigest()!=PAL_DOL_SHA256:raise ValueError('unsupported original main.dol SHA256')
@@ -247,7 +252,19 @@ def patch_dol(original,seed,ring_colors=None,options=None,initial_items=()):
 
 @lru_cache(maxsize=64)
 def plan_for_digest(digest):
-    if not isinstance(digest,str):raise ValueError('incompatible native AP hook ABI/signature')
+    if (not isinstance(digest,str) or len(digest)!=64
+            or any(c not in '0123456789abcdef' for c in digest) or digest=='0'*64):
+        raise ValueError('incompatible native AP hook ABI/signature')
+    if digest in _PLANS_BY_DIGEST:
+        return _PLANS_BY_DIGEST[digest]
+    # Check current and standard older images before rebuilding all historical
+    # hook combinations on the first connection to an existing ISO.
+    for current in (True,False):
+        for fps,luma in ((False,False),(False,True),(True,False),(True,True)):
+            candidate=plan(include_sixty_fps=fps,include_luma_colors=luma,
+                           ring_pickup_latch=current,early_ring_restore=current,
+                           terminal_map_refresh=current)
+            if candidate[2].hex()==digest:return candidate
     for checkpoint,lock in ((False,False),(True,False),(True,True)):
         for fps,luma in ((False,False),(False,True),(True,False),(True,True)):
             candidate=plan(include_sixty_fps=fps,include_luma_colors=luma,checkpoints=checkpoint,
@@ -365,12 +382,12 @@ def plan_for_digest(digest):
 def handshake(memory):
     raw=memory.read_bytes(SIGNATURE,64)
     if raw[:8]!=MAGIC:return None
+    if raw[16:48].hex() in {'032d23d9e9395d2fe9e53e3c9139bc0fd8c42e2cf71adc124088f78969240081',
+                            '131e58fb3e7f593daa983f66d61251ee417080c88dfe5646f7e7aa04514642b5'}:
+        raise memory.error('Older native ISO lacks arena-entry protection; repatch the original ISO with this APWorld and your existing player patch')
     try:patches,payload,digest,hooks=plan_for_digest(raw[16:48].hex())
     except ValueError:patches,payload,digest,hooks=plan()
     if raw[8:48]!=struct.pack('>II',ABI,len(payload))+digest:
-        if raw[16:48].hex() in {'032d23d9e9395d2fe9e53e3c9139bc0fd8c42e2cf71adc124088f78969240081',
-                                '131e58fb3e7f593daa983f66d61251ee417080c88dfe5646f7e7aa04514642b5'}:
-            raise memory.error('Older native ISO lacks arena-entry protection; repatch the original ISO with this APWorld and your existing player patch')
         raise memory.error('incompatible native AP hook ABI/signature')
     from .red_ring_spawn import normalized,HOOK as SPAWN_HOOK
     has_spawn=any(a==SPAWN_HOOK for a,o,n in patches)

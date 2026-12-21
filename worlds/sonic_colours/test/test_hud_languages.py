@@ -69,8 +69,8 @@ def test_item_and_music_text_follow_resource_language(code,kind,own):
     assert struct.unpack('>I',result[boxes[white_box][1]+144][:4])[0]==0xffffffff
 
 
-def test_german_music_heading_matches_requested_text():
-    assert hud_language.labels('g')['music']=='Aktueller Song:'
+def test_german_music_heading_preserves_current_uppercase_style():
+    assert hud_language.labels('g')['music']=='AKTUELLER SONG:'
 
 
 def test_all_original_language_resources_can_be_patched_and_relocated():

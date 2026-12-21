@@ -228,8 +228,9 @@ def find(patch, source, target, native, resources, hash_file, header, log):
     return None
 
 
-def server(patch, value=None):
+def server(patch, value=None, *, override=True, metadata=False):
     path = root() / 'servers' / (seed_identity(seed_data(patch)) + '.json')
     if value is not None:
-        write(path, {'server': value})
-    return read(path).get('server')
+        write(path, {'server': value, 'override': bool(override)})
+    record=read(path)
+    return record if metadata else record.get('server')
