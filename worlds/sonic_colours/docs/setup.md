@@ -55,6 +55,10 @@ Custom rooms support `HOST:PORT`, `ws://HOST:PORT`, `wss://HOST:PORT` and
 `archipelago://HOST:PORT`. URLs may contain a player name and room password;
 the launcher passes these separately to the client so its connection log does
 not include the credentials. A saved room-address override is reused on later launches.
+Only the room endpoint and override setting are saved in the local server cache;
+URL usernames and passwords are not stored there. Older cache entries are cleaned
+when they are next used. If a password is not supplied again by your patch or URL,
+the client asks for the room password when needed.
 
 If checks stop because the client missed the initial New Game setup, keep your
 save. Complete both introductory Acts, save, and stay on the World or Area Map.

@@ -4,6 +4,67 @@ from ..build_apworld import public_content
 
 ROOT=Path(__file__).parents[1]
 
+
+@pytest.mark.parametrize('name,before,after',[
+    ('world.py','item_name_to_id = Items.ITEM_TABLE','item_name_to_id = dict(Items.ITEM_TABLE)'),
+    ('world.py','location_name_to_id = {n: d.code for n, d in Locations.LOCATION_TABLE.items()}',
+     'location_name_to_id = dict()'),
+    ('world.py','validate_for_generation(self.options)','validate_checkpoint_options(self.options)'),
+    ('world.py','self.options.as_dict(*OPTION_NAMES)','self.options.as_dict(*list(OPTION_NAMES))'),
+    ('client/runtime.py','SonicColoursOptions, OPTION_NAMES','SonicColoursOptions, OPTION_NAMES as SLOT_OPTIONS'),
+    ('client/runtime.py','cls = SonicColoursOptions.type_hints[name]','cls = SonicColoursOptions.type_hints.get(name)'),
+    ('client/runtime.py','    resolved = {}','    resolved = dict()'),
+    ('client/native_dol.py','include_score_reset=bool(','include_score_reset = bool('),
+    ('client/native_dol.py','((False,False),(True,False),(True,True))','((False,False), (True,False),(True,True))'),
+    ('client/native_dol.py','for lock in (False,True):','for lock in (False, True):'),
+    ('client/client.py','class SonicCommands(','class RenamedCommands('),
+    ('client/client.py','def _cmd_give(','def _cmd_grant('),
+    ('client/client.py','def _cmd_remove(','def _cmd_revoke('),
+    ('Options.py','class CheckpointChecks(','class RenamedCheckpointChecks('),
+    ('Options.py','checkpoint_checks: CheckpointChecks','checkpoint_checks:  CheckpointChecks'),
+    ('Options.py','checkpoint_unlocks: CheckpointUnlocks','checkpoint_unlocks:  CheckpointUnlocks'),
+    ('Options.py','checkpoint_check_lock: CheckpointCheckLock','checkpoint_check_lock:  CheckpointCheckLock'),
+    ('Options.py','OPTION_NAMES = tuple(SonicColoursOptions.__annotations__)','OPTION_NAMES = tuple([])'),
+    ('Options.py',"OptionGroup('Checkpoints'","OptionGroup('Experimental Checkpoints'"),
+    ('examples/SonicColours.yaml','checkpoint_unlocks:','renamed_checkpoint_unlocks:'),
+    ('examples/SonicColours_Template.yaml','checkpoint_check_lock:','renamed_checkpoint_check_lock:'),
+    ('docs/sonic_colours.md','### Checkpoints','### Experimental Checkpoints'),
+])
+def test_public_transform_refuses_source_drift(name,before,after):
+    from ..build_apworld import PublicBuildError
+    raw=(ROOT/name).read_text(encoding='utf-8')
+    assert before in raw
+    with pytest.raises(PublicBuildError,match=name):
+        public_content(Path(name),raw.replace(before,after,1).encode())
+
+
+def test_public_transform_refuses_duplicate_matches():
+    from ..build_apworld import PublicBuildError
+    raw=(ROOT/'world.py').read_text(encoding='utf-8')
+    raw+='\nitem_name_to_id = Items.ITEM_TABLE\n'
+    with pytest.raises(PublicBuildError,match='found 2'):
+        public_content(Path('world.py'),raw.encode())
+
+
+@pytest.mark.parametrize('missing_file',[False,True])
+def test_failed_public_build_preserves_existing_artifact(tmp_path,monkeypatch,missing_file):
+    from .. import build_apworld as builder
+    target=tmp_path/'sonic_colours_wii.apworld';target.write_bytes(b'previous verified artifact')
+    if missing_file:
+        original=builder.release_file
+        monkeypatch.setattr(builder,'release_file',lambda path:path.as_posix()!='world.py' and original(path))
+    else:
+        original=builder.public_content
+        def changed(path,content):
+            if path.as_posix()=='world.py':
+                content=content.replace(b'item_name_to_id = Items.ITEM_TABLE',b'item_name_to_id = dict(Items.ITEM_TABLE)')
+            return original(path,content)
+        monkeypatch.setattr(builder,'public_content',changed)
+    with pytest.raises(builder.PublicBuildError):
+        builder.build(target,public_release=True)
+    assert target.read_bytes()==b'previous verified artifact'
+    assert not target.with_suffix('.tmp').exists()
+
 def test_public_options_remove_checkpoint_fields_for_lf_and_crlf():
     import ast
     for newline in (b'\n',b'\r\n'):

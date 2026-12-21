@@ -228,9 +228,34 @@ def find(patch, source, target, native, resources, hash_file, header, log):
     return None
 
 
+def server_endpoint(value):
+    """Keep the room endpoint, never URL userinfo, in the local registry."""
+    from urllib.parse import urlsplit, urlunsplit
+    if not isinstance(value,str) or not value.strip():return None
+    value=value.strip()
+    if any(ord(c)<32 for c in value):return None
+    has_scheme='://' in value
+    try:
+        parsed=urlsplit(value if has_scheme else 'ws://'+value)
+        if (parsed.scheme not in ('ws','wss','archipelago') or not parsed.hostname
+                or parsed.port is None or parsed.port<1
+                or parsed.path not in ('','/') or parsed.query or parsed.fragment):
+            return None
+    except ValueError:
+        return None
+    clean=urlunsplit(parsed._replace(netloc=parsed.netloc.rsplit('@',1)[-1]))
+    return clean if has_scheme else clean[len('ws://'):]
+
+
 def server(patch, value=None, *, override=True, metadata=False):
-    path = root() / 'servers' / (seed_identity(seed_data(patch)) + '.json')
-    if value is not None:
-        write(path, {'server': value, 'override': bool(override)})
-    record=read(path)
+    key=seed_identity(seed_data(patch))
+    path = root() / 'servers' / (key + '.json')
+    with lock('server-'+key):
+        old=read(path)
+        record={'server':server_endpoint(value if value is not None else old.get('server')),
+                'override':bool(override if value is not None else old.get('override',True))}
+        # Also remove credentials from old records on their next use. Only
+        # these two public fields are retained, including in temporary files.
+        if (value is not None or old or path.exists()) and record!=old:
+            write(path,record)
     return record if metadata else record.get('server')
