@@ -36,7 +36,42 @@ def release_file(relative):
     return directory in {'client','data','assets'}
 
 
-def build(destination):
+def public_content(relative, content):
+    name=relative.as_posix()
+    if name=='world.py':
+        text=content.decode()
+        text=text.replace('location_name_to_id = {n: d.code for n, d in Locations.LOCATION_TABLE.items()}',
+                          "location_name_to_id = {n: d.code for n, d in Locations.LOCATION_TABLE.items() if d.kind not in ('checkpoint','capsule')}")
+        needle='        validate_for_generation(self.options)'
+        text=text.replace(needle,"        if any(int(getattr(self.options,n)) for n in ('checkpoint_checks','checkpoint_unlocks','checkpoint_check_lock','wisp_capsules')):\n            raise ValueError('Checkpoint and capsule checks are not available in this release.')\n"+needle)
+        return text.encode()
+    if name=='client/client.py':
+        tree=ast.parse(content);lines=content.decode().splitlines(keepends=True)
+        methods=[n for c in tree.body if isinstance(c,ast.ClassDef) and c.name=='SonicCommands'
+                 for n in c.body if isinstance(n,ast.FunctionDef) and n.name in ('_cmd_give','_cmd_remove')]
+        for node in sorted(methods,key=lambda n:n.lineno,reverse=True):
+            start=min([node.lineno]+[d.lineno for d in node.decorator_list])-1
+            del lines[start:node.end_lineno]
+        return ''.join(lines).encode()
+    if name=='Options.py':
+        text=content.decode()
+        for cls in ('CheckpointChecks','CheckpointCheckLock','CheckpointUnlocks'):
+            tree=ast.parse(text);node=next(n for n in tree.body if isinstance(n,ast.ClassDef) and n.name==cls)
+            lines=text.splitlines(keepends=True);lines.insert(node.end_lineno,'    visibility = Visibility.none\n');text=''.join(lines)
+        text='\n'.join(line for line in text.split('\n') if "OptionGroup('Checkpoints'" not in line)
+        return text.encode()
+    if name.startswith('examples/'):
+        text=content.decode();import re
+        text=re.sub(r'(?m)^  checkpoint_(?:checks|unlocks|check_lock):.*?(?=^  [a-z_]+:|\Z)','',text,flags=re.S)
+        return text.encode()
+    if name.startswith('docs/'):
+        text=content.decode();import re
+        text=re.sub(r'(?ms)^## Checkpoints\b.*?(?=^## |\Z)','',text)
+        return text.encode()
+    return content
+
+
+def build(destination, public_release=False):
     root = Path(__file__).resolve().parent
     destination = Path(destination).resolve()
     destination.parent.mkdir(parents=True, exist_ok=True)
@@ -49,6 +84,7 @@ def build(destination):
                 if not path.is_file() or not release_file(relative):
                     continue
                 content = path.read_bytes()
+                if public_release:content=public_content(relative,content)
                 if path.suffix == '.py':
                     ast.parse(content, filename=str(relative))
                 if relative.as_posix() == 'archipelago.json':
@@ -61,6 +97,7 @@ def build(destination):
             # Source has two maintained guides. Stock WebHost requires this
             # third filename for /games/Sonic Colours (Wii)/info/en.
             overview=(root/'docs/sonic_colours.md').read_bytes()
+            if public_release:overview=public_content(Path('docs/sonic_colours.md'),overview)
             alias='docs/'+WEB_GAME_INFO
             info=zipfile.ZipInfo('sonic_colours_wii/'+alias,(2026,10,9,0,0,0))
             info.compress_type=zipfile.ZIP_DEFLATED
@@ -96,6 +133,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, default=Path(__file__).resolve().parents[2] /
                         'build/apworlds/sonic_colours_wii.apworld')
+    parser.add_argument('--public-release',action='store_true')
     args = parser.parse_args()
-    path = build(args.output)
+    path = build(args.output,args.public_release)
     print(f'{path}\nSHA256: {hashlib.sha256(path.read_bytes()).hexdigest()}')

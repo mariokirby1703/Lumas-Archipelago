@@ -51,9 +51,38 @@ def test_patch_endpoint_is_used_and_missing_address_never_reuses_last_room():
             player_name='Test',slot_data={'seed_name':'different-room'}),gui=False)
 
 
-@pytest.mark.parametrize('address',['archipelago.gg','http://example.org:80','host:0/no','user:password@host:38281'])
+@pytest.mark.parametrize('address',['archipelago.gg','http://example.org:80','host:0/no','ws://host:70000'])
 def test_patch_requires_an_explicit_room_endpoint(address):
     with pytest.raises(ValueError):patch_server_address(SimpleNamespace(server=address),gui=False)
+
+
+@pytest.mark.parametrize('address',[
+    'wss://Player:test-password@custom.example:55218',
+    'ws://Player:test-password@127.0.0.1:38281',
+    'Player:test-password@custom.example:55218',
+    'wss://Player:test-password@[::1]:55218',
+    'archipelago://Player:test-password@custom.example:55218',
+])
+def test_custom_servers_accept_embedded_credentials(monkeypatch,address):
+    from ..client import generated_iso
+    from ..client.launch import connection_credentials
+    monkeypatch.setattr(generated_iso,'server',lambda *args:None)
+    endpoint=patch_server_address(SimpleNamespace(server=address),gui=False)
+    parsed=SimpleNamespace(connect=endpoint,name=None,password=None)
+    connection_credentials(parsed)
+    assert parsed.name=='Player' and parsed.password=='test-password'
+    assert '@' not in parsed.connect and 'test-password' not in parsed.connect
+    assert parsed.connect.startswith(('ws://','wss://'))
+
+
+def test_encoded_url_credentials_and_explicit_cli_overrides():
+    from ..client.launch import connection_credentials
+    parsed=SimpleNamespace(connect='wss://Test%20Player:p%40ss%3Aword@custom.example:1234',name=None,password=None)
+    connection_credentials(parsed)
+    assert (parsed.name,parsed.password,parsed.connect)==('Test Player','p@ss:word','wss://custom.example:1234')
+    parsed=SimpleNamespace(connect='wss://URL:secret@custom.example:1234',name='Explicit',password='chosen')
+    connection_credentials(parsed)
+    assert (parsed.name,parsed.password)==('Explicit','chosen')
 
 
 @pytest.mark.parametrize('nogui',[False,True])

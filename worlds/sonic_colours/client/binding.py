@@ -13,6 +13,43 @@ from .memory import SAVE_SLOT_COUNT
 INTRO = ('stg110', 'stg130')
 
 
+def recover_selected_save(runtime, memory):
+    import hashlib
+    import uuid
+    from .memory import MemoryUnavailable
+    from .native_read import read_saved_progress
+    journal=runtime.journal
+    if journal.data.get('save_identity') or journal.data.get('native_binding') or journal.data.get('bootstrap'):
+        raise MemoryUnavailable('Recovery requires an unbound save without an active intro.')
+    previous=runtime.snapshot
+    if memory is None or previous is None or previous.stable_polls<3:
+        raise MemoryUnavailable('Wait for a stable loaded save before recovery.')
+    current=runtime.hooks.snapshot(memory)
+    expected=hashlib.sha256(str(journal.identity['seed']).encode()).digest()[:16].hex()
+    if not getattr(memory,'native_patch',None) or memory.native_patch.get('seed_digest')!=expected:
+        raise MemoryUnavailable('Recovery requires the verified native ISO for this seed.')
+    if (not current.scene_verified or not current.progress_verified
+            or current.scene not in ('world_map','global_map')
+            or current.session!=previous.session or current.stage_epoch!=previous.stage_epoch
+            or current.evidence.get('chain')!=previous.evidence.get('chain')):
+        raise MemoryUnavailable('Save your game and stay on the World or Area Map before recovery.')
+    saved=read_saved_progress(memory,runtime.hooks.progress_rows)
+    if saved['chain']!=current.evidence.get('chain'):
+        raise MemoryUnavailable('Selected save changed during recovery.')
+    records=anchors(saved)
+    if (not 0<=saved['chain'][2]<SAVE_SLOT_COUNT or not saved.get('profile_hex')
+            or not set(INTRO)<=current.persisted_clears
+            or any(not 0<=record['raw_rank']<=4 or record['time_raw']<=0 for record in records.values())):
+        raise MemoryUnavailable('Recovery needs a saved playthrough with both intro Acts completed.')
+    identity=uuid.uuid4().hex
+    binding={'kind':'operator_selected_save_v1','id':identity,'bootstrap_epoch':identity,'selected_index':saved['chain'][2],
+             'profile_hex':saved['profile_hex'],'intro_record_witnesses':[records]}
+    journal.data.update(native_binding=binding,save_identity=identity,
+                        native_monotonic_clears=sorted(current.persisted_clears))
+    journal.save()
+    return saved['chain'][2]+1
+
+
 def anchors(saved):
     return {mission: {key: saved['rank_records'][mission][key]
                       for key in ('raw_rank', 'score', 'time_raw')} for mission in INTRO}

@@ -49,3 +49,40 @@ def test_bound_resume_accepts_monotonic_record_improvements(change):
     snap=snapshot(progress_verified=True,persisted_clears=frozenset(['stg110'] if change=='rollback' else ['stg110','stg130']))
     result=SaveBinding(journal).attribute(snap,saved)
     assert result.save_identity_verified==(change in ('score_up','rank','time_better','rollback'))
+
+@pytest.mark.parametrize('failure',[None,'wrong_seed','scene','session','chain','records','unsettled','bound','bootstrap'])
+def test_explicit_selected_save_recovery_is_scoped_and_preserves_receipts(monkeypatch,failure):
+    import hashlib
+    from copy import deepcopy
+    from .test_runtime import snapshot
+    from ..client import binding,native_read
+    from ..client.state import SaveGuard
+    from ..client.memory import MemoryUnavailable
+    chain=[1,2,1,3,4]
+    records={m:dict(raw_rank=2,score=100,time_raw=120) for m in binding.INTRO}
+    saved=dict(profile_hex='verified-profile',chain=chain,rank_records=records)
+    current=snapshot(scene='world_map',scene_verified=True,progress_verified=True,
+        persisted_clears=frozenset(binding.INTRO),evidence={'chain':chain},stable_polls=5)
+    previous=current
+    if failure=='scene':current=__import__('dataclasses').replace(current,scene='unclassified')
+    if failure=='session':current=__import__('dataclasses').replace(current,session='other')
+    if failure=='chain':saved['chain']=[1,2,2,3,4]
+    if failure=='records':records['stg110']['raw_rank']=255
+    if failure=='unsettled':previous=__import__('dataclasses').replace(previous,stable_polls=0)
+    data=dict(save_identity='already-bound' if failure=='bound' else None,receipts=[123],checks=[],effects={})
+    if failure=='bootstrap':data['bootstrap']={'epoch':'intro'}
+    before=deepcopy(data)
+    journal=SimpleNamespace(identity={'seed':'test-seed'},data=data,save=lambda:None)
+    hooks=SimpleNamespace(snapshot=lambda m:current,progress_rows=[])
+    runtime=SimpleNamespace(journal=journal,hooks=hooks,snapshot=previous)
+    memory=SimpleNamespace(native_patch={'seed_digest':hashlib.sha256(b'other' if failure=='wrong_seed' else b'test-seed').digest()[:16].hex()})
+    monkeypatch.setattr(native_read,'read_saved_progress',lambda m,rows:saved)
+    if failure:
+        with pytest.raises(MemoryUnavailable):binding.recover_selected_save(runtime,memory)
+        assert data==before
+    else:
+        assert binding.recover_selected_save(runtime,memory)==2
+        assert data['receipts']==[123] and data['checks']==[] and data['effects']=={}
+        attributed=binding.SaveBinding(journal).attribute(current,saved)
+        guard=SaveGuard(journal);guard.observe(attributed)
+        assert attributed.save_identity_verified and guard.armed

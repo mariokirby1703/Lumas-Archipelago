@@ -225,3 +225,23 @@ def test_reconnecting_adopts_retained_pickups_without_rewriting_guest_mask(tmp_p
         observe_retained(r,m)
         assert LOCATION_TABLE['Tropical Resort Act 1 - Red Ring 2'].code in j.data['checks']
         assert len(b.writes)==before
+
+def test_operator_recovered_save_restores_witnessed_rings_without_original_intro_epoch():
+    from types import SimpleNamespace
+    from ..client.physical_rings import witnessed
+    journal=SimpleNamespace(data={'save_identity':'recovered',
+        'native_binding':{'kind':'operator_selected_save_v1','id':'recovered'},
+        'pickup_events':[{'kind':'red_ring','mission':'stg110','ring':3,'playthrough_epoch':None}]})
+    assert witnessed(journal)=={'stg110':4}
+    journal.data['save_identity']='different'
+    assert witnessed(journal)=={}
+
+def test_server_collected_ring_restored_without_local_pickup():
+    from types import SimpleNamespace
+    from ..Locations import LOCATION_TABLE
+    from ..client.physical_rings import witnessed
+    ring=next(r for r in LOCATION_TABLE.values() if r.kind=='ring' and r.mission=='stg110' and r.index==2)
+    journal=SimpleNamespace(data={'server_checked_locations':[ring.code],'pickup_events':[]})
+    assert witnessed(journal)=={'stg110':2}
+    journal.data['server_checked_locations']=[]
+    assert witnessed(journal)=={}

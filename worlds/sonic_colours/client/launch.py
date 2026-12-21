@@ -33,12 +33,28 @@ def patch_server_address(patch,explicit=None,gui=True):
         raise ValueError('Player patch has no server address. Supply --connect HOST:PORT or download it again after the room has started.')
     from urllib.parse import urlsplit
     address=address.strip()
+    if address.startswith('archipelago://'):
+        address='ws://'+address[len('archipelago://'):]
     endpoint=urlsplit(address if '://' in address else 'ws://'+address)
     if (endpoint.scheme not in ('ws','wss') or not endpoint.hostname or endpoint.port is None or endpoint.port<1
-            or endpoint.username or endpoint.password or endpoint.path not in ('','/') or endpoint.query or endpoint.fragment):
+            or endpoint.path not in ('','/') or endpoint.query or endpoint.fragment):
         raise ValueError('Use an Archipelago host and explicit port, for example archipelago.gg:38281.')
     server(patch,address)
     return address
+
+
+def connection_credentials(parsed):
+    """Pass URL credentials separately so CommonClient does not log them."""
+    from urllib.parse import urlsplit, urlunsplit, unquote
+    address=parsed.connect
+    if not address:return
+    endpoint=urlsplit(address if '://' in address else 'ws://'+address)
+    if endpoint.username is None and endpoint.password is None:return
+    if endpoint.username and not parsed.name:
+        parsed.name=unquote(endpoint.username)
+    if endpoint.password is not None and not parsed.password:
+        parsed.password=unquote(endpoint.password)
+    parsed.connect=urlunsplit(endpoint._replace(netloc=endpoint.netloc.rsplit('@',1)[-1]))
 
 
 def launch_client(*args):
@@ -176,6 +192,7 @@ def launch_client(*args):
                     Utils.messagebox('Dolphin startup',str(error),error=True)
         if parsed.patch_only:return
     elif parsed.patch_only:parser.error('--patch-only requires a player patch')
+    connection_credentials(parsed)
     asyncio.run(main(parsed))
 
 

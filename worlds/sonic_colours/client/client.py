@@ -320,12 +320,29 @@ class SonicCommands(ClientCommandProcessor):
             except MemoryUnavailable as error:result['native_probe_reason']=str(error)
         log_diagnostic(result)
 
-    def _cmd_sonicbinding(self):
+    def _cmd_sonicbinding(self, action=''):
         """Explain why the current AP save has or has not been attributed."""
         if not self.ctx.runtime:
             logger.info('Connect to a Sonic slot first.')
             return
         runtime=self.ctx.runtime;snap=runtime.snapshot
+        if action:
+            if action.lower()!='recover':
+                logger.info('Usage: /sonicbinding [recover]')
+                return
+            identity=runtime.journal.identity
+            if self.ctx.authenticated_identity!=(identity['team'],identity['slot'],identity['seed']):
+                logger.info('Connect to your authenticated AP slot before recovery.')
+                return
+            try:
+                from .binding import recover_selected_save
+                selected=recover_selected_save(runtime,self.ctx.memory)
+            except (MemoryUnavailable,ValueError,OSError) as error:
+                logger.warning('Save recovery deferred: %s',error)
+                return
+            self.ctx.sync_wakeup.set()
+            logger.info('Selected save slot %s bound to this AP player. Synchronization will resume.',selected)
+            return
         journal=runtime.journal.data
         log_diagnostic({'playthrough':runtime.guard.state.value, 'save_armed':runtime.guard.armed,
                         'reason':runtime.guard.reason,
@@ -728,6 +745,10 @@ class SonicContext(CommonContext):
                 quiet_logging.record('location', 'Location acknowledged: %s', sorted(newly_checked))
             if self.runtime:
                 self.runtime.journal.acknowledge(self.checked_locations)
+                confirmed=sorted(set(self.checked_locations)&set(self.runtime.slot_data['locations'].values()))
+                if self.runtime.journal.data.get('server_checked_locations')!=confirmed:
+                    self.runtime.journal.data['server_checked_locations']=confirmed
+                    self.runtime.journal.save()
             self.last_observed_checked = set(self.checked_locations)
 
     async def scout_red_rings(self, identity, colors, message):

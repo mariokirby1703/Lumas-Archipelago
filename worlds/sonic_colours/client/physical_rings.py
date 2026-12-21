@@ -11,6 +11,9 @@ from .memory import MemoryUnavailable
 def witnessed(journal):
     binding=journal.data.get('native_binding') or {}
     epoch = journal.data.get('bootstrap', {}).get('epoch') or binding.get('bootstrap_epoch')
+    operator_recovery=(binding.get('kind')=='operator_selected_save_v1'
+                       and journal.data.get('save_identity')==binding.get('id'))
+    if operator_recovery and epoch is None:epoch=binding['id']
     recovered=(journal.data.get('binding_recovery')=='exact native witness from prior slot-data digest'
                and journal.data.get('save_identity')==binding.get('id') and epoch is not None)
     # Only epochs explicitly recorded by this authenticated seed's journal.
@@ -20,13 +23,11 @@ def witnessed(journal):
     epochs.update(p.get('bootstrap',{}).get('epoch') for p in journal.data.get('prior_playthroughs',())
                   if p.get('bootstrap',{}).get('epoch'))
     masks = {}
-    if not epochs:
-        return masks
     for event in journal.data.get('pickup_events', ()):
         event_epoch=event.get('playthrough_epoch')
         # The initial recovery build recorded witnessed pickups without the
         # restored bootstrap epoch. Only that exact bound recovery can repair them.
-        if event_epoch is None and recovered:event_epoch=epoch
+        if event_epoch is None and (recovered or operator_recovery):event_epoch=epoch
         if event.get('kind') != 'red_ring' or event_epoch not in epochs:
             continue
         mission, ring = event.get('mission'), event.get('ring')
@@ -34,6 +35,13 @@ def witnessed(journal):
         if not stage.get('normal') or type(ring) is not int or not 1 <= ring <= 5:
             continue
         masks[mission] = masks.get(mission, 0) | (1 << (ring-1))
+    # Collect/auto-collect updates our checked locations even if we never
+    # touched the ring. A remote player's goal/release alone proves nothing.
+    from ..Locations import LOCATION_TABLE
+    confirmed=set(journal.data.get('server_checked_locations',()))
+    for row in LOCATION_TABLE.values():
+        if row.code not in confirmed or row.kind not in ('ring','rings'):continue
+        masks[row.mission]=masks.get(row.mission,0)|(31 if row.kind=='rings' else 1<<(row.index-1))
     return masks
 
 
@@ -121,16 +129,19 @@ def publish_restore(runtime,memory):
     import struct
     owner=restore_owner(memory,runtime.snapshot,runtime.guard);base=restore_base(memory)
     current=struct.unpack('>3I',memory.read_bytes(base,12))
-    if (getattr(runtime,'_physical_ring_owner',None)==owner and current[:2]==owner[4:]
+    requested=witnessed(runtime.journal).get(owner[3],0)
+    complete=(current[2]&requested)==requested
+    if (getattr(runtime,'_physical_ring_owner',None)==owner and complete and current[:2]==owner[4:]
             and current[2]&~31==mission_tag(owner[3])):
         return {'status':'game-thread restore active'}
     if ((getattr(memory,'native_patch',None) or {}).get('ring_pickup_latch')
-            and current[:2]==owner[4:] and current[2]&~31==mission_tag(owner[3])):
+            and complete and current[:2]==owner[4:] and current[2]&~31==mission_tag(owner[3])):
         if memory.read_bytes(base,12)!=struct.pack('>3I',*current):
             raise MemoryUnavailable('Red Ring pickup changed during owner recovery')
         runtime._physical_ring_owner=owner
         return {'status':'game-thread restore owner resumed without replacing retained pickups'}
-    mask=witnessed(runtime.journal).get(owner[3],0)
+    mask=requested
+    if current[:2]==owner[4:] and current[2]&~31==mission_tag(owner[3]):mask|=current[2]&31
     desired=(owner[4],owner[5],mission_tag(owner[3])|mask)
     if current[0]:memory.write_u32(base,0,expected=current[0],operation='physical_ring_restore')
     for offset,value in ((4,desired[1]),(8,desired[2]),(0,desired[0])):
