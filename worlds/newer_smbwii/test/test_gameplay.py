@@ -8,7 +8,7 @@ from unittest.mock import AsyncMock
 
 from test.bases import WorldTestBase
 from ..Items import GAME, UNLOCKS, unlock_mask
-from ..Locations import GAMEPLAY_LOCATIONS, GAMEPLAY_BASE, LOCATION_INDEX, RED_RINGS
+from ..Locations import GAMEPLAY_LOCATIONS, GAMEPLAY_BASE, LOCATION_INDEX, RED_RINGS, locations_for_slot
 from ..Patch import validate_manifest, read_patch
 from ..protocol import config_bytes
 from ..client.memory import GameMemory
@@ -21,8 +21,8 @@ from ..Items import EXTRA_LIFE_ID
 
 def manifest():
     data = game_manifest()
-    data["slot_data"].update(mode="gameplay", gameplay_unlocks=1, location_schema=1,
-                             diagnostic_checks=len(GAMEPLAY_LOCATIONS))
+    data["slot_data"].update(mode="gameplay", gameplay_unlocks=1, location_schema=2,
+                             diagnostic_checks=len(locations_for_slot({})))
     return data
 
 
@@ -31,14 +31,15 @@ class GameplayWorldTest(WorldTestBase):
     options = {"test_mode": "gameplay", "accessibility": "minimal"}
 
     def test_pool_and_schema(self):
-        self.assertEqual(len(self.multiworld.get_locations(self.player)), len(GAMEPLAY_LOCATIONS))
-        self.assertEqual(len(self.multiworld.itempool), len(GAMEPLAY_LOCATIONS))
+        self.assertEqual(sum(loc.address is not None for loc in self.multiworld.get_locations(self.player)), len(locations_for_slot({})))
+        self.assertEqual(len(self.multiworld.itempool), len(locations_for_slot({})))
         for name in UNLOCKS:
             self.assertEqual(sum(item.name == name for item in self.multiworld.itempool), 1)
         self.assertEqual(len(UNLOCKS), 36)
+        self.assertEqual(sum(item.name == "Star Coin" for item in self.multiworld.itempool), 210)
         self.assertEqual(self.world.fill_slot_data()["mode"], "gameplay")
         self.assertFalse(self.multiworld.completion_condition[self.player](self.multiworld.state))
-        self.collect_by_name(UNLOCKS)
+        self.multiworld.state.collect(self.get_item_by_name("Victory"))
         self.assertTrue(self.multiworld.completion_condition[self.player](self.multiworld.state))
 
     def test_output_roundtrip(self):
@@ -55,8 +56,8 @@ class GameplayEngine(FakeEngine):
         super().__init__()
         self.manifest = manifest()
         self.data = mailbox(self.manifest, checked=0)
-        struct.pack_into(">II", self.data, 88, self.event_address, 4112)
-        self.events = bytearray(struct.pack(">8sII", b"NSMWAPE1", 1, 4112) + b"\0" * 4096)
+        struct.pack_into(">II", self.data, 88, self.event_address, 4152)
+        self.events = bytearray(struct.pack(">8sII", b"NSMWAPE1", 2, 4152) + b"\0" * 4136)
 
     def read_bytes(self, address, size):
         if address == self.event_address and size == len(self.events):
@@ -65,6 +66,9 @@ class GameplayEngine(FakeEngine):
 
     def write_bytes(self, address, data):
         offset = address - self.address
+        if self.event_address + 4112 <= address and address + len(data) <= self.event_address + 4132:
+            self.events[address-self.event_address:address-self.event_address+len(data)] = data
+            return
         assert 96 <= offset and offset + len(data) <= 120
         self.writes.append((offset, bytes(data)))
         self.data[offset:offset + len(data)] = data
@@ -175,10 +179,46 @@ class StageExtractionTest(unittest.TestCase):
 
 
 class GameplayWatcherTest(unittest.IsolatedAsyncioTestCase):
+    async def test_only_confirmed_bowser_defeat_goals_not_unlock_ownership(self):
+        from ..client.client import NewerContext
+        from ..Locations import BOWSER_LOCATION
+        with TemporaryDirectory() as directory:
+            data = manifest()
+            ctx = NewerContext(manifest=data, cache_root=directory)
+            ctx.journal = Journal(Path(directory) / 'journal.json', data)
+            ctx.send_msgs = AsyncMock()
+            ctx.binding_valid = True
+            ctx.slot = 1
+            try:
+                ctx.items_received = [NetworkItem(code, -1, 1, 1) for code in UNLOCKS.values()]
+                ctx.maybe_goal()
+                self.assertFalse(ctx.finished_game)
+                ctx.checked_locations = {BOWSER_LOCATION}
+                ctx.maybe_goal()  # A server-side release alone is not a native defeat.
+                self.assertFalse(ctx.finished_game)
+                ctx.journal.data['locations'] = [BOWSER_LOCATION]
+                ctx.journal.save()
+                ctx.journal = Journal(ctx.journal.path, data)
+                ctx.checked_locations = set()
+                ctx.items_received = []
+                ctx.maybe_goal()  # Wait for the real check to be registered.
+                self.assertFalse(ctx.finished_game)
+                ctx.checked_locations.add(BOWSER_LOCATION)
+                ctx.maybe_goal()
+                await asyncio.sleep(0)
+                self.assertTrue(ctx.finished_game)
+                ctx.send_msgs.assert_awaited_once()
+                self.assertEqual(ctx.send_msgs.await_args.args[0][0]['cmd'], 'StatusUpdate')
+                ctx.maybe_goal()
+                await asyncio.sleep(0)
+                ctx.send_msgs.assert_awaited_once()
+            finally:
+                await ctx.shutdown()
+
     async def exercise(self, connected):
         from ..client.client import NewerContext
         engine = GameplayEngine()
-        struct.pack_into(">I", engine.data, 60, 2)
+        struct.pack_into(">I", engine.data, 60, 1)
         engine.check(0)
         original_write = engine.write_bytes
 
@@ -200,7 +240,7 @@ class GameplayWatcherTest(unittest.IsolatedAsyncioTestCase):
             mask = 1 << 35
             if connected:
                 # The unlock is behind a held consumable in AP history. It must still apply in-stage.
-                ctx.items_received = [NetworkItem(EXTRA_LIFE_ID, 1, 1, 0),
+                ctx.items_received = [NetworkItem(0x4E530010, 1, 1, 0),
                                       NetworkItem(UNLOCKS["Red Rings Unlock"], 2, 1, 1)]
             else:
                 ctx.journal.remember_unlocks(mask)
@@ -223,7 +263,7 @@ class GameplayWatcherTest(unittest.IsolatedAsyncioTestCase):
                 await asyncio.gather(watcher, return_exceptions=True)
                 await ctx.shutdown()
 
-    async def test_stage_unlock_ignores_held_consumable_queue(self):
+    async def test_unlock_sync_ignores_queued_stage_only_trap(self):
         await self.exercise(True)
 
     async def test_cached_unlocks_reapply_while_offline(self):

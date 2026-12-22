@@ -1,0 +1,435 @@
+{
+  "native": [
+    {
+      "name": "STRM_BGM_YUKI",
+      "channels": 4,
+      "files": [
+        2,
+        3
+      ]
+    },
+    {
+      "name": "STRM_BGM_SELECT_W1",
+      "channels": 2,
+      "files": [
+        0
+      ]
+    },
+    {
+      "name": "STRM_BGM_SELECT_W2",
+      "channels": 2,
+      "files": [
+        9
+      ]
+    },
+    {
+      "name": "STRM_BGM_SELECT_W3",
+      "channels": 2,
+      "files": [
+        10
+      ]
+    },
+    {
+      "name": "STRM_BGM_SELECT_W4",
+      "channels": 2,
+      "files": [
+        11
+      ]
+    },
+    {
+      "name": "STRM_BGM_SELECT_W5",
+      "channels": 2,
+      "files": [
+        12
+      ]
+    },
+    {
+      "name": "STRM_BGM_SELECT_W6",
+      "channels": 2,
+      "files": [
+        13
+      ]
+    },
+    {
+      "name": "STRM_BGM_SELECT_W7",
+      "channels": 2,
+      "files": [
+        14
+      ]
+    },
+    {
+      "name": "STRM_BGM_SELECT_W8",
+      "channels": 2,
+      "files": [
+        15
+      ]
+    },
+    {
+      "name": "STRM_BGM_SELECT_W9",
+      "channels": 2,
+      "files": [
+        16
+      ]
+    },
+    {
+      "name": "STRM_BGM_TITLE",
+      "channels": 2,
+      "files": [
+        17
+      ]
+    },
+    {
+      "name": "STRM_BGM_MENU",
+      "channels": 8,
+      "files": [
+        18
+      ]
+    },
+    {
+      "name": "STRM_BGM_SWITCH",
+      "channels": 1,
+      "files": [
+        19
+      ]
+    },
+    {
+      "name": "STRM_BGM_COURSE_OUT_ALL_BUBBLE",
+      "channels": 2,
+      "files": [
+        20
+      ]
+    },
+    {
+      "name": "STRM_BGM_DEMO_ED",
+      "channels": 2,
+      "files": [
+        21
+      ]
+    },
+    {
+      "name": "STRM_BGM_DEMO_OMAKE",
+      "channels": 2,
+      "files": [
+        22
+      ],
+      "aliases": [
+        "STRM_BGM_STAFF_CREDIT"
+      ]
+    },
+    {
+      "name": "STRM_BGM_DOWN",
+      "channels": 2,
+      "files": [
+        23
+      ]
+    },
+    {
+      "name": "STRM_BGM_GAMEOVER",
+      "channels": 2,
+      "files": [
+        24
+      ]
+    },
+    {
+      "name": "STRM_BGM_COURSE_CLEAR",
+      "channels": 2,
+      "files": [
+        25
+      ]
+    },
+    {
+      "name": "STRM_BGM_COURSE_CLEAR_ZORO",
+      "channels": 2,
+      "files": [
+        26
+      ]
+    },
+    {
+      "name": "STRM_BGM_KAZAN",
+      "channels": 2,
+      "files": [
+        27,
+        28
+      ]
+    },
+    {
+      "name": "STRM_BGM_KAZAN_TIKA",
+      "channels": 2,
+      "files": [
+        29,
+        30
+      ]
+    },
+    {
+      "name": "STRM_BGM_TORIDE",
+      "channels": 2,
+      "files": [
+        31,
+        32
+      ]
+    },
+    {
+      "name": "STRM_BGM_SHIRO_BOSS",
+      "channels": 2,
+      "files": [
+        33,
+        34
+      ]
+    },
+    {
+      "name": "STRM_BGM_SHIRO_BOSS_CLEAR",
+      "channels": 2,
+      "files": [
+        35
+      ]
+    },
+    {
+      "name": "STRM_BGM_HIKOUSEN",
+      "channels": 2,
+      "files": [
+        36,
+        37
+      ]
+    },
+    {
+      "name": "STRM_BGM_HIKOUSENBOSS_CREAR",
+      "channels": 2,
+      "files": [
+        38
+      ]
+    },
+    {
+      "name": "STRM_BGM_MINIGAME",
+      "channels": 4,
+      "files": [
+        39
+      ]
+    },
+    {
+      "name": "STRM_BGM_MINIGAME_FANFARE_BAD",
+      "channels": 2,
+      "files": [
+        40
+      ]
+    },
+    {
+      "name": "STRM_BGM_MINIGAME_FANFARE_GOOD",
+      "channels": 2,
+      "files": [
+        41
+      ],
+      "aliases": [
+        "STRM_BGM_MG_BTL_END"
+      ]
+    },
+    {
+      "name": "STRM_BGM_OBAKE",
+      "channels": 2,
+      "files": [
+        42,
+        43
+      ]
+    },
+    {
+      "name": "STRM_BGM_SABAKU",
+      "channels": 4,
+      "files": [
+        44,
+        45
+      ]
+    },
+    {
+      "name": "STRM_BGM_STAR",
+      "channels": 4,
+      "files": [
+        48,
+        49
+      ]
+    },
+    {
+      "name": "STRM_BGM_TORIDE_BOSS",
+      "channels": 2,
+      "files": [
+        50,
+        51
+      ]
+    },
+    {
+      "name": "STRM_BGM_LAST_CASTLE_APPEAR",
+      "channels": 2,
+      "files": [
+        52
+      ]
+    },
+    {
+      "name": "STRM_BGM_ROAD_TO_LAST",
+      "channels": 2,
+      "files": [
+        53,
+        54
+      ]
+    },
+    {
+      "name": "STRM_BGM_LAST_BOSS",
+      "channels": 2,
+      "files": [
+        55,
+        56
+      ]
+    },
+    {
+      "name": "STRM_BGM_LAST_BOSS_CLEAR",
+      "channels": 2,
+      "files": [
+        57
+      ]
+    },
+    {
+      "name": "STRM_BGM_LAST_BOSS_HARP",
+      "channels": 2,
+      "files": [
+        58
+      ]
+    },
+    {
+      "name": "STRM_BGM_LAST_BOSS2",
+      "channels": 4,
+      "files": [
+        59,
+        60
+      ]
+    },
+    {
+      "name": "STRM_BGM_LAST_BOSS2_CLEAR",
+      "channels": 2,
+      "files": [
+        61
+      ]
+    },
+    {
+      "name": "STRM_BGM_LAST_BOSS2_HARP",
+      "channels": 2,
+      "files": [
+        62
+      ]
+    },
+    {
+      "name": "STRM_BGM_TORIDEBOSS_CREAR",
+      "channels": 2,
+      "files": [
+        63
+      ]
+    },
+    {
+      "name": "STRM_BGM_WATER",
+      "channels": 2,
+      "files": [
+        64,
+        65
+      ]
+    },
+    {
+      "name": "STRM_BGM_HIKOUSEN_BOSS",
+      "channels": 2,
+      "files": [
+        66,
+        67
+      ]
+    },
+    {
+      "name": "STRM_BGM_MORI",
+      "channels": 2,
+      "files": [
+        68,
+        69
+      ]
+    },
+    {
+      "name": "STRM_BGM_SANBASHI",
+      "channels": 4,
+      "files": [
+        70,
+        71
+      ]
+    },
+    {
+      "name": "STRM_BGM_MG_BTL",
+      "channels": 2,
+      "files": [
+        72
+      ]
+    },
+    {
+      "name": "STRM_BGM_STAR_COIN_CMPLT_ALL",
+      "channels": 2,
+      "files": [
+        73
+      ]
+    },
+    {
+      "name": "STRM_BGM_STAR_COIN_CMPLT_WORLD",
+      "channels": 2,
+      "files": [
+        74
+      ]
+    },
+    {
+      "name": "STRM_BGM_ALL_CMPLT_5STARS",
+      "channels": 2,
+      "files": [
+        75
+      ]
+    },
+    {
+      "name": "STRM_BGM_PEACH_CASTLE",
+      "channels": 2,
+      "files": [
+        76
+      ]
+    },
+    {
+      "name": "STRM_BGM_BONUS",
+      "channels": 4,
+      "files": [
+        77,
+        78
+      ]
+    },
+    {
+      "name": "STRM_BGM_MULTI_FAIL",
+      "channels": 2,
+      "files": [
+        79
+      ]
+    },
+    {
+      "name": "STRM_BGM_MULTI_RESULT",
+      "channels": 2,
+      "files": [
+        80
+      ]
+    },
+    {
+      "name": "STRM_BGM_MG_BTL_END2",
+      "channels": 2,
+      "files": [
+        81
+      ]
+    },
+    {
+      "name": "STRM_BGM_DEMO_OP",
+      "channels": 2,
+      "files": [
+        82
+      ]
+    },
+    {
+      "name": "STRM_BGM_HIKOUSEN_ROUKA",
+      "channels": 2,
+      "files": [
+        83,
+        84
+      ]
+    }
+  ]
+}

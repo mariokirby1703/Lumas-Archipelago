@@ -184,6 +184,8 @@ def install(manifest, game_file, newer_zip=None, *, cache_root, cached_resources
     overlay = directory / "overlay/NewerRes"
     overlay.mkdir(parents=True, exist_ok=True)
     (overlay / "APConfig.bin").write_bytes(config_bytes(manifest))
+    from .protocol import settings_bytes
+    (overlay / "APSettings.bin").write_bytes(settings_bytes(manifest))
     root = ET.fromstring((resources / "riivolution/NewerSMBW.xml").read_bytes())
     root.set("root", "/" + resources.relative_to(cache_root).as_posix() + "/NewerSMBW")
     choice = root.find("options/section/option[@id='newercore']/choice")
@@ -197,6 +199,11 @@ def install(manifest, game_file, newer_zip=None, *, cache_root, cached_resources
     for folder in (code / "NewerRes", overlay):
         ET.SubElement(ap, "folder", {"external": "/" + folder.relative_to(cache_root).as_posix(),
                                      "disc": "/NewerRes", "create": "true"})
+    if manifest["slot_data"].get("music_shuffle"):
+        from .music import prepare_music
+        for disc, external in prepare_music(resources, directory, manifest["slot_data"]["seed_name"]):
+            ET.SubElement(ap, "file", {"external": "/" + external.relative_to(cache_root).as_posix(),
+                                      "disc": disc, "create": "true"})
     (cache_root / "saves" / key).mkdir(parents=True, exist_ok=True)
     ET.SubElement(ap, "savegame", {"external": f"/saves/{key}", "clone": "false"})
     ET.indent(root)

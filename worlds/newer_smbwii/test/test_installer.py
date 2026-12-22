@@ -50,10 +50,11 @@ class InstallerTest(unittest.TestCase):
 
     def test_compatible_upgrade_keeps_seed_save_and_journal_paths(self):
         data = game_manifest()
-        data["slot_data"]["game_build"] = "87287ee39519d30d0bc4472ee793cfc1"
+        data["slot_data"].update(world_version="0.3.0", game_build="d11b2f9261138471ed05e9a441e08619",
+                                 mode="gameplay", gameplay_unlocks=1, location_schema=2, diagnostic_checks=788)
         first = install(data, self.game, self.zip_path, cache_root=self.cache)
         directory = Path(first["seed_directory"])
-        self.assertTrue(directory.name.endswith("-87287ee3"))
+        self.assertTrue(directory.name.endswith("-d11b2f92"))
         journal = Path(first["journal"])
         journal.write_text("existing journal")
         save = self.cache / "saves" / directory.name / "progress.bin"

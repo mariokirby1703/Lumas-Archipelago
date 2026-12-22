@@ -15,13 +15,31 @@ struct APEvents {
     char magic[8];
     u32 version, size;
     u32 bits[1024];
+    u32 requestPathsLow, requestPathsHigh, requestStars, requestBoughtLow, requestBoughtHigh;
+    u32 walletTotal, walletSpent, inverseFrames, pathsLow, pathsHigh;
 };
-static volatile APEvents events = {{'N','S','M','W','A','P','E','1'}, 1, sizeof(APEvents)};
+static volatile APEvents events = {{'N','S','M','W','A','P','E','1'}, 2, sizeof(APEvents)};
 static u32 unlocks[2] = {0, 0};
 static int activeRings[16];
 static void *lastStage = 0;
 static int lastArea = -1;
 static int lastCourse = -1;
+static bool coinSavePending = false;
+
+void APFlushCoinSave() {
+    if (!configured || !coinSavePending) return;
+    SaveFile *file = GetSaveFile();
+    if (!file || file->header.current_file != 0 || file->CheckIfWriting()) return;
+    // Same native asynchronous save API used by Newer's in-level Palace Dude.
+    // A pickup during another write remains queued for the next available tick.
+    coinSavePending = false;
+    SaveGame(0, false);
+}
+
+void APRequestNativeSave() {
+    coinSavePending = true;
+    APFlushCoinSave();
+}
 
 void APInitGameplay() {
     gAPMailbox.reserved[0] = (u32)&events;
@@ -43,6 +61,7 @@ void APReadUnlocks() {
         // Absolute effective state: the client combines AP ownership with local debug overrides.
         unlocks[0] = low;
         unlocks[1] = high;
+        APExpansionSync();
         gAPMailbox.spare[3] = commit;
         gAPMailbox.spare[4] = 1;
     }
@@ -101,8 +120,14 @@ void APObserveSave(SaveBlock *save) {
     }
 }
 
-void APRecordShop(int shop, int purchase) {
-    if (shop >= 0 && shop < 10 && purchase >= 0 && purchase < 6) APMark(30000 + shop * 6 + purchase);
+extern "C" void APRecordBowserDefeated() {
+    if (!APInCourse() || APStartInfo[12] != AP_BOWSER_WORLD || APStartInfo[13] != AP_BOWSER_LEVEL) return;
+    APMark(AP_BOWSER_CLEAR_INDEX);
+    SaveBlock *save = GetSaveFile()->GetBlock(0);
+    if (save && !(save->GetLevelCondition(AP_BOWSER_WORLD, AP_BOWSER_LEVEL) & COND_NORMAL)) {
+        save->SetLevelCondition(AP_BOWSER_WORLD, AP_BOWSER_LEVEL, COND_NORMAL);
+        APRequestNativeSave();
+    }
 }
 
 void APRecordHouse() {
@@ -115,6 +140,12 @@ void APRecordHouse() {
 extern "C" void APStarCoin(int coin, int player) {
     if (APInCourse() && coin >= 0 && coin < 3 && player >= 0 && player < 4) {
         APMark((APStartInfo[12] * 42 + APStartInfo[13]) * 64 + coin);
+        SaveBlock *save = GetSaveFile()->GetBlock(0);
+        if (save && !(save->GetLevelCondition(APStartInfo[12], APStartInfo[13]) & (1U << coin))) {
+            // Persist only this coin; never invent a course clear or secret exit.
+            save->SetLevelCondition(APStartInfo[12], APStartInfo[13], 1U << coin);
+            APRequestNativeSave();
+        }
         if (!gameplay && APStartInfo[12] == 0 && APStartInfo[13] == 0) {
             ++gAPMailbox.sequence;
             barrier();
@@ -127,6 +158,7 @@ extern "C" void APStarCoin(int coin, int player) {
 }
 
 static void APStageTick() {
+    APFlushCoinSave();
     if (!configured || !APInCourse()) return;
     int course = APStartInfo[12] * 42 + APStartInfo[13], area = GetAreaNum();
     if (StagePtr != lastStage || area != lastArea || course != lastCourse) {
@@ -136,8 +168,10 @@ static void APStageTick() {
     ++gAPMailbox.sequence;
     barrier();
     ++gAPMailbox.heartbeat;
-    gAPMailbox.state = 2; // Unlocks may arrive in stages; consumables remain map-only.
+    gAPMailbox.state = 2;
     APReadUnlocks();
+    APHandleInbox(true, true);
+    APStageExtras();
     barrier();
     ++gAPMailbox.sequence;
 }
@@ -159,18 +193,9 @@ extern "C" bool APPickupLocked(void *item) {
     return bit >= 0 && !APAllowed(bit);
 }
 
-static bool APWaterKey(void *key) {
-    // Match actual player managers; never infer an owner by subtracting an address from arbitrary keys.
-    for (int i = 0; i < 4; ++i) {
-        void *player = GetSpecificPlayerActor(i);
-        if (player && (u8*)player + 0xEA4 == key)
-            return (*(u32*)((u8*)player + 0x10D4) & 0x1C000) != 0;
-    }
-    return false;
-}
-
 // Generated entry gates restore the original arguments and replay the displaced instruction.
 extern "C" bool APGate(int gate, void *arg) {
+    if (gate == 254) return true;
     if (gate == 255) { APStageTick(); return true; }
     if (gate == 108) { // Stock selection is a map operation, not a stage action.
         static const int bits[8] = {0, 1, 4, 2, 3, 5, 6, 7};
@@ -191,7 +216,6 @@ extern "C" bool APGate(int gate, void *arg) {
         }
         return false; // The generated gate returns; do not increment twice.
     }
-    if (gate == 102) return APAllowed(21) || !APWaterKey(arg);
     if (gate == 103) { // Used only by the flutter test in calcYoshiJump, not by normal Yoshi jumps.
         return APAllowed(23);
     }
@@ -234,67 +258,6 @@ extern "C" bool APGate(int gate, void *arg) {
 // Unlock only hub access paths, stopping at level and other map-change nodes.
 void APOpenWarpPaths(dKPLayer_s *layer, u8 *availability, bool hub) {
     if (!layer || layer->nodeCount > 4096 || layer->pathCount > 8192) return;
-    if (!hub) {
-        // Find only the connector from each blue pipe to the nearest level node.
-        // Do not open unrelated branches off a STOP junction or another map change.
-        int *parent = new int[layer->nodeCount];
-        int *via = new int[layer->nodeCount];
-        int *queue = new int[layer->nodeCount];
-        for (int root = 0; root < layer->nodeCount; ++root) {
-            dKPNode_s *node = layer->nodes[root];
-            if (node->type != dKPNode_s::CHANGE || strcmp(node->destMap, "/Maps/WSEL.kpbin")) continue;
-            for (int i = 0; i < layer->nodeCount; ++i) parent[i] = -1;
-            parent[root] = root;
-            int head = 0, tail = 1, target = -1;
-            queue[0] = root;
-            while (head < tail && target < 0) {
-                int current = queue[head++];
-                for (int p = 0; p < layer->pathCount; ++p) {
-                    dKPPath_s *path = layer->paths[p];
-                    int other = -1;
-                    if (path->start == layer->nodes[current]) other = layer->findNodeID(path->end);
-                    else if (path->end == layer->nodes[current]) other = layer->findNodeID(path->start);
-                    if (other < 0 || parent[other] >= 0) continue;
-                    int type = layer->nodes[other]->type;
-                    if (type != dKPNode_s::LEVEL && type != dKPNode_s::PASS_THROUGH && type != dKPNode_s::STOP) continue;
-                    parent[other] = current; via[other] = p;
-                    if (type == dKPNode_s::LEVEL) { target = other; break; }
-                    queue[tail++] = other;
-                }
-            }
-            while (target >= 0 && target != root) {
-                int p = via[target];
-                layer->paths[p]->isAvailable = dKPPath_s::ALWAYS_AVAILABLE;
-                availability[p] = dKPPath_s::ALWAYS_AVAILABLE;
-                layer->paths[p]->setLayerAlpha(255);
-                target = parent[target];
-            }
-        }
-        delete[] parent; delete[] via; delete[] queue;
-        return;
-    }
-    bool *seen = new bool[layer->nodeCount];
-    for (int i = 0; i < layer->nodeCount; ++i) seen[i] = false;
-    for (int i = 0; i < layer->nodeCount; ++i) {
-        dKPNode_s *node = layer->nodes[i];
-        if (node->type == dKPNode_s::CHANGE && (hub || !strcmp(node->destMap, "/Maps/WSEL.kpbin"))) seen[i] = true;
-    }
-    bool changed = true;
-    while (changed) {
-        changed = false;
-        for (int p = 0; p < layer->pathCount; ++p) {
-            dKPPath_s *path = layer->paths[p];
-            int a = layer->findNodeID(path->start), b = layer->findNodeID(path->end);
-            if (a < 0 || b < 0 || (!seen[a] && !seen[b])) continue;
-            path->isAvailable = dKPPath_s::ALWAYS_AVAILABLE;
-            availability[p] = dKPPath_s::ALWAYS_AVAILABLE;
-            path->setLayerAlpha(255);
-            int other = seen[a] ? b : a;
-            dKPNode_s *node = layer->nodes[other];
-            if (!seen[other] && (node->type == dKPNode_s::PASS_THROUGH || node->type == dKPNode_s::STOP)) {
-                seen[other] = true; changed = true;
-            }
-        }
-    }
-    delete[] seen;
+    APApplyPathRights(layer, availability);
+
 }

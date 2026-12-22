@@ -27,17 +27,17 @@ static const u8 buildIdentity[16] = AP_BUILD_BYTES;
 
 static void barrier() { asm { sync } }
 
-void APMapTick(bool canApplyItems) {
+bool APEnsureConfigured() {
     if (!configured) {
         u8 *config = (u8*)configLoader.load("/NewerRes/APConfig.bin");
-        if (!config) return;
+        if (!config) return false;
         if (configLoader.size != 64 || strncmp((const char*)config, "NSMWAPC1", 8) != 0
             || ((u32*)config)[2] != 1 || ((u32*)config)[3] != 64) {
             gAPMailbox.error = 1;
-            return;
+            return false;
         }
         for (int i = 0; i < 16; ++i) {
-            if (config[36+i] != buildIdentity[i]) { gAPMailbox.error = 2; return; }
+            if (config[36+i] != buildIdentity[i]) { gAPMailbox.error = 2; return false; }
             gAPMailbox.build[i] = buildIdentity[i];
             gAPMailbox.seed[i] = config[16+i];
         }
@@ -49,6 +49,12 @@ void APMapTick(bool canApplyItems) {
         configured = true;
         APInitGameplay();
     }
+    return true;
+}
+
+void APMapTick(bool canApplyItems) {
+    if (!APEnsureConfigured()) return;
+    APFlushCoinSave();
     ++gAPMailbox.sequence;
     barrier();
     ++gAPMailbox.heartbeat;
@@ -66,22 +72,8 @@ void APMapTick(bool canApplyItems) {
                 // Palm Beach is worldSlot 0, levelSlot 0 in verified LevelInfo.bin.
                 // Commit checks from the game's saved flags, never synthetic pickups.
                 gAPMailbox.checked |= save->GetLevelCondition(0, 0) & 7;
-                u32 commit = gAPMailbox.commit;
-                barrier();
-                u32 index = gAPMailbox.inboxIndex;
-                u32 item = gAPMailbox.inboxItem;
-                barrier();
-                if (canApplyItems && commit && commit != handledCommit && commit == gAPMailbox.commit) {
-                    int player = Player_ID[0];
-                    if (index > gAPMailbox.applied && item == 0x4E530002 && player >= 0 && player < 4) {
-                        if (Player_Lives[player] >= 0 && Player_Lives[player] < 99) ++Player_Lives[player];
-                        save->player_lives[player] = (u8)Player_Lives[player];
-                        gAPMailbox.applied = index;
-                    } else if (index > gAPMailbox.applied) {
-                        gAPMailbox.error = 3;
-                    }
-                    handledCommit = commit;
-                }
+                APHandleInbox(canApplyItems, false);
+                if (canApplyItems) APRefreshMapRights();
             }
         }
     }
@@ -90,3 +82,5 @@ void APMapTick(bool canApplyItems) {
 }
 
 #include "archipelago/ap_gameplay.cpp"
+
+#include "archipelago/ap_expansion.cpp"

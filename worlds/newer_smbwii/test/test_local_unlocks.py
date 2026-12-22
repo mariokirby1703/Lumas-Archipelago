@@ -26,10 +26,11 @@ class LocalUnlockNamesTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 parse_unlocks(name)
 
-    def test_020_seed_is_explicitly_compatible(self):
+    def test_020_seed_requires_major_upgrade(self):
         data = manifest()
         data["slot_data"].update(world_version="0.2.0", game_build="87287ee39519d30d0bc4472ee793cfc1")
-        validate_manifest(data)
+        with self.assertRaises(ValueError):
+            validate_manifest(data)
         data["slot_data"]["game_build"] = "0" * 32
         with self.assertRaises(ValueError):
             validate_manifest(data)

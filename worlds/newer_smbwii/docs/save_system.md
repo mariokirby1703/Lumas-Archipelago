@@ -1,3 +1,24 @@
+# Star Coin persistence (0.3.1)
+
+Actual pickups immediately set their native SaveBlock coin bit and start a normal
+native asynchronous save through Newer's save API. No clear, exit or manual save
+is required. If a write is already active, the request waits for the next available
+stage/map tick. Multiple pickups during a write trigger a follow-up save. Only
+coin bits are set; this never manufactures a level clear or secret exit.
+
+The native save remains seed-isolated. The client also persists each observed
+check through flush/fsync and atomic replacement before sending it to AP, so
+server connectivity is not required for retaining observed checks. Give a native
+save write time to finish before terminating Dolphin. An abrupt kill during a
+write is not a guaranteed durable save.
+
+Consumable item recovery still follows the intent/ack journal described below;
+this pickup fix does not add crash-safe replay of previously acknowledged filler.
+
+---
+
+## Historical save and recovery notes
+
 # Prototype saves and item recovery
 
 Version 0.1.2 additionally journals verified live PAL revision 2 Palm Beach pickup

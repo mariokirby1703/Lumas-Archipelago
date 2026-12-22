@@ -1,0 +1,1318 @@
+{
+  "maps": [
+    {
+      "id": 0,
+      "name": "/Maps/YoshiIsland.kpbin"
+    },
+    {
+      "id": 1,
+      "name": "/Maps/Fullmap.kpbin"
+    },
+    {
+      "id": 2,
+      "name": "/Maps/Sewer.kpbin"
+    },
+    {
+      "id": 3,
+      "name": "/Maps/MountainBackside.kpbin"
+    },
+    {
+      "id": 4,
+      "name": "/Maps/Flamesinside.kpbin"
+    },
+    {
+      "id": 5,
+      "name": "/Maps/StarrySky.kpbin"
+    },
+    {
+      "id": 6,
+      "name": "/Maps/KoopaPlanet.kpbin"
+    },
+    {
+      "id": 7,
+      "name": "/Maps/KoopaPlanetUnd.kpbin"
+    },
+    {
+      "id": 8,
+      "name": "/Maps/Goldwood.kpbin"
+    },
+    {
+      "id": 9,
+      "name": "/Maps/Minimega.kpbin"
+    },
+    {
+      "id": 10,
+      "name": "/Maps/CrystalCaverns.kpbin"
+    },
+    {
+      "id": 11,
+      "name": "/Maps/SkyCity.kpbin"
+    },
+    {
+      "id": 12,
+      "name": "/Maps/Bonus.kpbin"
+    },
+    {
+      "id": 13,
+      "name": "/Maps/WSEL.kpbin"
+    }
+  ],
+  "rights": [
+    {
+      "name": "World 1 Access",
+      "kind": "world",
+      "world": 1
+    },
+    {
+      "name": "World 2 Access",
+      "kind": "world",
+      "world": 2
+    },
+    {
+      "name": "World 3 Access",
+      "kind": "world",
+      "world": 3
+    },
+    {
+      "name": "World 4 Access",
+      "kind": "world",
+      "world": 4
+    },
+    {
+      "name": "World 5 Access",
+      "kind": "world",
+      "world": 5
+    },
+    {
+      "name": "World 6 Access",
+      "kind": "world",
+      "world": 6
+    },
+    {
+      "name": "World 7 Access",
+      "kind": "world",
+      "world": 7
+    },
+    {
+      "name": "World 8 Access",
+      "kind": "world",
+      "world": 8
+    },
+    {
+      "name": "World 9 Access",
+      "kind": "world",
+      "world": 9
+    },
+    {
+      "name": "1 Timber Tower - Tower Path",
+      "kind": "tower",
+      "world": 0,
+      "level": 14
+    },
+    {
+      "name": "1 Rainshed Pond - Secret Exit Path",
+      "kind": "secret",
+      "world": 0,
+      "level": 5
+    },
+    {
+      "name": "1 Switch Shift Grove - Secret Exit Path",
+      "kind": "secret",
+      "world": 0,
+      "level": 7
+    },
+    {
+      "name": "2 Pipeline Tower - Tower Path",
+      "kind": "tower",
+      "world": 1,
+      "level": 14
+    },
+    {
+      "name": "2 Barrelband Wilds - Secret Exit Path",
+      "kind": "secret",
+      "world": 1,
+      "level": 4
+    },
+    {
+      "name": "6 Fog Cemetery - Secret Exit Path",
+      "kind": "secret",
+      "world": 5,
+      "level": 2
+    },
+    {
+      "name": "3 Burnblaze Tower - Tower Path",
+      "kind": "tower",
+      "world": 2,
+      "level": 14
+    },
+    {
+      "name": "3 Butterwood Crossing - Secret Exit Path",
+      "kind": "secret",
+      "world": 2,
+      "level": 1
+    },
+    {
+      "name": "C Clockwork Tower - Tower Path",
+      "kind": "tower",
+      "world": 9,
+      "level": 24
+    },
+    {
+      "name": "2 Pillar Pass - Secret Exit Path",
+      "kind": "secret",
+      "world": 1,
+      "level": 8
+    },
+    {
+      "name": "6 Cawcaw Treeway - Secret Exit Path",
+      "kind": "secret",
+      "world": 5,
+      "level": 5
+    },
+    {
+      "name": "7 Shy Guy Peaks - Secret Exit Path",
+      "kind": "secret",
+      "world": 6,
+      "level": 0
+    },
+    {
+      "name": "6 Spookloft Tower - Tower Path",
+      "kind": "tower",
+      "world": 5,
+      "level": 14
+    },
+    {
+      "name": "4 Blossom Tower - Tower Path",
+      "kind": "tower",
+      "world": 3,
+      "level": 14
+    },
+    {
+      "name": "5 Snowfall Peak - Secret Exit Path",
+      "kind": "secret",
+      "world": 4,
+      "level": 4
+    },
+    {
+      "name": "5 Crystalfrost Tower - Tower Path",
+      "kind": "tower",
+      "world": 4,
+      "level": 14
+    },
+    {
+      "name": "4 Hilltop Town - Secret Exit Path",
+      "kind": "secret",
+      "world": 3,
+      "level": 5
+    },
+    {
+      "name": "4 Petal Lake - Secret Exit Path",
+      "kind": "secret",
+      "world": 3,
+      "level": 3
+    },
+    {
+      "name": "5 Magma Iceburrow - Secret Exit Path",
+      "kind": "secret",
+      "world": 4,
+      "level": 8
+    },
+    {
+      "name": "7 Asteroid Belt - Secret Exit Path",
+      "kind": "secret",
+      "world": 6,
+      "level": 4
+    },
+    {
+      "name": "7 Electron Tower - Tower Path",
+      "kind": "tower",
+      "world": 6,
+      "level": 14
+    },
+    {
+      "name": "8 Factory Tower - Tower Path",
+      "kind": "tower",
+      "world": 7,
+      "level": 14
+    },
+    {
+      "name": "8 Pendulum Tower - Tower Path",
+      "kind": "tower",
+      "world": 7,
+      "level": 15
+    },
+    {
+      "name": "A Appletree Woods - Secret Exit Path",
+      "kind": "secret",
+      "world": 9,
+      "level": 1
+    },
+    {
+      "name": "A Goldbuzz Forest - Secret Exit Path",
+      "kind": "secret",
+      "world": 9,
+      "level": 3
+    },
+    {
+      "name": "B Pintsized Plains - Secret Exit Path",
+      "kind": "secret",
+      "world": 9,
+      "level": 6
+    },
+    {
+      "name": "D Toxic Wigglershaft - Secret Exit Path",
+      "kind": "secret",
+      "world": 9,
+      "level": 11
+    }
+  ],
+  "paths": [
+    {
+      "map": 0,
+      "path": 25,
+      "bit": 9
+    },
+    {
+      "map": 0,
+      "path": 41,
+      "bit": 10
+    },
+    {
+      "map": 0,
+      "path": 42,
+      "bit": 10
+    },
+    {
+      "map": 0,
+      "path": 43,
+      "bit": 10
+    },
+    {
+      "map": 0,
+      "path": 44,
+      "bit": 10
+    },
+    {
+      "map": 0,
+      "path": 45,
+      "bit": 10
+    },
+    {
+      "map": 0,
+      "path": 46,
+      "bit": 10
+    },
+    {
+      "map": 0,
+      "path": 47,
+      "bit": 11
+    },
+    {
+      "map": 0,
+      "path": 48,
+      "bit": 11
+    },
+    {
+      "map": 0,
+      "path": 56,
+      "bit": 10
+    },
+    {
+      "map": 0,
+      "path": 57,
+      "bit": 10
+    },
+    {
+      "map": 0,
+      "path": 63,
+      "bit": 8
+    },
+    {
+      "map": 0,
+      "path": 69,
+      "bit": 10
+    },
+    {
+      "map": 0,
+      "path": 70,
+      "bit": 10
+    },
+    {
+      "map": 0,
+      "path": 77,
+      "bit": 11
+    },
+    {
+      "map": 0,
+      "path": 78,
+      "bit": 11
+    },
+    {
+      "map": 0,
+      "path": 81,
+      "bit": 0
+    },
+    {
+      "map": 0,
+      "path": 82,
+      "bit": 0
+    },
+    {
+      "map": 0,
+      "path": 87,
+      "bit": 10
+    },
+    {
+      "map": 0,
+      "path": 88,
+      "bit": 10
+    },
+    {
+      "map": 0,
+      "path": 89,
+      "bit": 8
+    },
+    {
+      "map": 1,
+      "path": 7,
+      "bit": 12
+    },
+    {
+      "map": 1,
+      "path": 8,
+      "bit": 13
+    },
+    {
+      "map": 1,
+      "path": 9,
+      "bit": 13
+    },
+    {
+      "map": 1,
+      "path": 29,
+      "bit": 18
+    },
+    {
+      "map": 1,
+      "path": 30,
+      "bit": 18
+    },
+    {
+      "map": 1,
+      "path": 37,
+      "bit": 10
+    },
+    {
+      "map": 1,
+      "path": 38,
+      "bit": 10
+    },
+    {
+      "map": 1,
+      "path": 54,
+      "bit": 16
+    },
+    {
+      "map": 1,
+      "path": 55,
+      "bit": 16
+    },
+    {
+      "map": 1,
+      "path": 58,
+      "bit": 15
+    },
+    {
+      "map": 1,
+      "path": 59,
+      "bit": 15
+    },
+    {
+      "map": 1,
+      "path": 60,
+      "bit": 15
+    },
+    {
+      "map": 1,
+      "path": 61,
+      "bit": 15
+    },
+    {
+      "map": 1,
+      "path": 62,
+      "bit": 16
+    },
+    {
+      "map": 1,
+      "path": 64,
+      "bit": 15
+    },
+    {
+      "map": 1,
+      "path": 65,
+      "bit": 15
+    },
+    {
+      "map": 1,
+      "path": 66,
+      "bit": 15
+    },
+    {
+      "map": 1,
+      "path": 67,
+      "bit": 15
+    },
+    {
+      "map": 1,
+      "path": 68,
+      "bit": 15
+    },
+    {
+      "map": 1,
+      "path": 69,
+      "bit": 15
+    },
+    {
+      "map": 1,
+      "path": 88,
+      "bit": 14
+    },
+    {
+      "map": 1,
+      "path": 92,
+      "bit": 21
+    },
+    {
+      "map": 1,
+      "path": 94,
+      "bit": 19
+    },
+    {
+      "map": 1,
+      "path": 95,
+      "bit": 19
+    },
+    {
+      "map": 1,
+      "path": 109,
+      "bit": 20
+    },
+    {
+      "map": 1,
+      "path": 110,
+      "bit": 20
+    },
+    {
+      "map": 1,
+      "path": 111,
+      "bit": 20
+    },
+    {
+      "map": 1,
+      "path": 120,
+      "bit": 20
+    },
+    {
+      "map": 1,
+      "path": 142,
+      "bit": 15
+    },
+    {
+      "map": 1,
+      "path": 146,
+      "bit": 15
+    },
+    {
+      "map": 1,
+      "path": 147,
+      "bit": 15
+    },
+    {
+      "map": 1,
+      "path": 148,
+      "bit": 20
+    },
+    {
+      "map": 1,
+      "path": 154,
+      "bit": 19
+    },
+    {
+      "map": 1,
+      "path": 160,
+      "bit": 21
+    },
+    {
+      "map": 1,
+      "path": 161,
+      "bit": 21
+    },
+    {
+      "map": 1,
+      "path": 173,
+      "bit": 12
+    },
+    {
+      "map": 1,
+      "path": 198,
+      "bit": 10
+    },
+    {
+      "map": 1,
+      "path": 213,
+      "bit": 12
+    },
+    {
+      "map": 1,
+      "path": 219,
+      "bit": 9
+    },
+    {
+      "map": 1,
+      "path": 237,
+      "bit": 12
+    },
+    {
+      "map": 1,
+      "path": 244,
+      "bit": 20
+    },
+    {
+      "map": 1,
+      "path": 245,
+      "bit": 20
+    },
+    {
+      "map": 1,
+      "path": 252,
+      "bit": 1
+    },
+    {
+      "map": 1,
+      "path": 253,
+      "bit": 1
+    },
+    {
+      "map": 1,
+      "path": 257,
+      "bit": 2
+    },
+    {
+      "map": 1,
+      "path": 260,
+      "bit": 5
+    },
+    {
+      "map": 1,
+      "path": 263,
+      "bit": 11
+    },
+    {
+      "map": 1,
+      "path": 264,
+      "bit": 10
+    },
+    {
+      "map": 1,
+      "path": 265,
+      "bit": 10
+    },
+    {
+      "map": 1,
+      "path": 266,
+      "bit": 10
+    },
+    {
+      "map": 1,
+      "path": 269,
+      "bit": 2
+    },
+    {
+      "map": 1,
+      "path": 273,
+      "bit": 5
+    },
+    {
+      "map": 1,
+      "path": 275,
+      "bit": 10
+    },
+    {
+      "map": 1,
+      "path": 276,
+      "bit": 10
+    },
+    {
+      "map": 1,
+      "path": 277,
+      "bit": 10
+    },
+    {
+      "map": 1,
+      "path": 281,
+      "bit": 17
+    },
+    {
+      "map": 1,
+      "path": 282,
+      "bit": 17
+    },
+    {
+      "map": 1,
+      "path": 283,
+      "bit": 17
+    },
+    {
+      "map": 1,
+      "path": 284,
+      "bit": 17
+    },
+    {
+      "map": 1,
+      "path": 285,
+      "bit": 17
+    },
+    {
+      "map": 1,
+      "path": 286,
+      "bit": 17
+    },
+    {
+      "map": 1,
+      "path": 287,
+      "bit": 17
+    },
+    {
+      "map": 1,
+      "path": 288,
+      "bit": 17
+    },
+    {
+      "map": 1,
+      "path": 289,
+      "bit": 17
+    },
+    {
+      "map": 2,
+      "path": 22,
+      "bit": 12
+    },
+    {
+      "map": 3,
+      "path": 15,
+      "bit": 26
+    },
+    {
+      "map": 3,
+      "path": 16,
+      "bit": 26
+    },
+    {
+      "map": 3,
+      "path": 22,
+      "bit": 22
+    },
+    {
+      "map": 3,
+      "path": 23,
+      "bit": 22
+    },
+    {
+      "map": 3,
+      "path": 43,
+      "bit": 17
+    },
+    {
+      "map": 3,
+      "path": 44,
+      "bit": 17
+    },
+    {
+      "map": 3,
+      "path": 84,
+      "bit": 23
+    },
+    {
+      "map": 3,
+      "path": 86,
+      "bit": 24
+    },
+    {
+      "map": 3,
+      "path": 87,
+      "bit": 24
+    },
+    {
+      "map": 3,
+      "path": 117,
+      "bit": 3
+    },
+    {
+      "map": 3,
+      "path": 118,
+      "bit": 3
+    },
+    {
+      "map": 3,
+      "path": 122,
+      "bit": 4
+    },
+    {
+      "map": 3,
+      "path": 123,
+      "bit": 4
+    },
+    {
+      "map": 3,
+      "path": 127,
+      "bit": 25
+    },
+    {
+      "map": 3,
+      "path": 128,
+      "bit": 25
+    },
+    {
+      "map": 3,
+      "path": 129,
+      "bit": 25
+    },
+    {
+      "map": 3,
+      "path": 130,
+      "bit": 25
+    },
+    {
+      "map": 3,
+      "path": 131,
+      "bit": 25
+    },
+    {
+      "map": 3,
+      "path": 132,
+      "bit": 25
+    },
+    {
+      "map": 3,
+      "path": 133,
+      "bit": 25
+    },
+    {
+      "map": 3,
+      "path": 134,
+      "bit": 25
+    },
+    {
+      "map": 3,
+      "path": 135,
+      "bit": 25
+    },
+    {
+      "map": 3,
+      "path": 136,
+      "bit": 25
+    },
+    {
+      "map": 3,
+      "path": 137,
+      "bit": 25
+    },
+    {
+      "map": 3,
+      "path": 138,
+      "bit": 25
+    },
+    {
+      "map": 4,
+      "path": 30,
+      "bit": 27
+    },
+    {
+      "map": 4,
+      "path": 31,
+      "bit": 27
+    },
+    {
+      "map": 4,
+      "path": 32,
+      "bit": 27
+    },
+    {
+      "map": 4,
+      "path": 33,
+      "bit": 27
+    },
+    {
+      "map": 4,
+      "path": 38,
+      "bit": 27
+    },
+    {
+      "map": 5,
+      "path": 6,
+      "bit": 29
+    },
+    {
+      "map": 5,
+      "path": 7,
+      "bit": 29
+    },
+    {
+      "map": 5,
+      "path": 8,
+      "bit": 29
+    },
+    {
+      "map": 5,
+      "path": 9,
+      "bit": 29
+    },
+    {
+      "map": 5,
+      "path": 10,
+      "bit": 29
+    },
+    {
+      "map": 5,
+      "path": 11,
+      "bit": 29
+    },
+    {
+      "map": 5,
+      "path": 12,
+      "bit": 29
+    },
+    {
+      "map": 5,
+      "path": 13,
+      "bit": 29
+    },
+    {
+      "map": 5,
+      "path": 14,
+      "bit": 29
+    },
+    {
+      "map": 5,
+      "path": 15,
+      "bit": 28
+    },
+    {
+      "map": 5,
+      "path": 41,
+      "bit": 28
+    },
+    {
+      "map": 5,
+      "path": 42,
+      "bit": 28
+    },
+    {
+      "map": 5,
+      "path": 51,
+      "bit": 29
+    },
+    {
+      "map": 5,
+      "path": 53,
+      "bit": 29
+    },
+    {
+      "map": 5,
+      "path": 67,
+      "bit": 6
+    },
+    {
+      "map": 5,
+      "path": 72,
+      "bit": 6
+    },
+    {
+      "map": 6,
+      "path": 14,
+      "bit": 30
+    },
+    {
+      "map": 6,
+      "path": 15,
+      "bit": 30
+    },
+    {
+      "map": 6,
+      "path": 24,
+      "bit": 7
+    },
+    {
+      "map": 6,
+      "path": 25,
+      "bit": 7
+    },
+    {
+      "map": 7,
+      "path": 17,
+      "bit": 31
+    },
+    {
+      "map": 7,
+      "path": 18,
+      "bit": 31
+    },
+    {
+      "map": 7,
+      "path": 19,
+      "bit": 31
+    },
+    {
+      "map": 7,
+      "path": 20,
+      "bit": 31
+    },
+    {
+      "map": 7,
+      "path": 21,
+      "bit": 31
+    },
+    {
+      "map": 7,
+      "path": 22,
+      "bit": 31
+    },
+    {
+      "map": 7,
+      "path": 23,
+      "bit": 31
+    },
+    {
+      "map": 7,
+      "path": 24,
+      "bit": 31
+    },
+    {
+      "map": 7,
+      "path": 56,
+      "bit": 31
+    },
+    {
+      "map": 8,
+      "path": 0,
+      "bit": 10
+    },
+    {
+      "map": 8,
+      "path": 1,
+      "bit": 10
+    },
+    {
+      "map": 8,
+      "path": 9,
+      "bit": 32
+    },
+    {
+      "map": 8,
+      "path": 10,
+      "bit": 33
+    },
+    {
+      "map": 8,
+      "path": 11,
+      "bit": 33
+    },
+    {
+      "map": 8,
+      "path": 24,
+      "bit": 10
+    },
+    {
+      "map": 8,
+      "path": 26,
+      "bit": 10
+    },
+    {
+      "map": 8,
+      "path": 28,
+      "bit": 10
+    },
+    {
+      "map": 8,
+      "path": 29,
+      "bit": 10
+    },
+    {
+      "map": 8,
+      "path": 30,
+      "bit": 10
+    },
+    {
+      "map": 8,
+      "path": 31,
+      "bit": 10
+    },
+    {
+      "map": 8,
+      "path": 32,
+      "bit": 10
+    },
+    {
+      "map": 9,
+      "path": 4,
+      "bit": 34
+    },
+    {
+      "map": 9,
+      "path": 5,
+      "bit": 34
+    },
+    {
+      "map": 9,
+      "path": 7,
+      "bit": 34
+    },
+    {
+      "map": 10,
+      "path": 0,
+      "bit": 23
+    },
+    {
+      "map": 10,
+      "path": 1,
+      "bit": 23
+    },
+    {
+      "map": 10,
+      "path": 2,
+      "bit": 27
+    },
+    {
+      "map": 10,
+      "path": 10,
+      "bit": 35
+    },
+    {
+      "map": 10,
+      "path": 11,
+      "bit": 35
+    },
+    {
+      "map": 10,
+      "path": 16,
+      "bit": 35
+    },
+    {
+      "map": 11,
+      "path": 15,
+      "bit": 25
+    },
+    {
+      "map": 11,
+      "path": 16,
+      "bit": 25
+    },
+    {
+      "map": 11,
+      "path": 22,
+      "bit": 17
+    },
+    {
+      "map": 11,
+      "path": 26,
+      "bit": 17
+    },
+    {
+      "map": 11,
+      "path": 27,
+      "bit": 17
+    },
+    {
+      "map": 11,
+      "path": 28,
+      "bit": 17
+    },
+    {
+      "map": 11,
+      "path": 29,
+      "bit": 17
+    },
+    {
+      "map": 11,
+      "path": 31,
+      "bit": 25
+    },
+    {
+      "map": 11,
+      "path": 32,
+      "bit": 25
+    },
+    {
+      "map": 11,
+      "path": 33,
+      "bit": 25
+    },
+    {
+      "map": 11,
+      "path": 34,
+      "bit": 17
+    },
+    {
+      "map": 11,
+      "path": 35,
+      "bit": 17
+    },
+    {
+      "map": 11,
+      "path": 36,
+      "bit": 17
+    },
+    {
+      "map": 13,
+      "path": 23,
+      "bit": 7
+    },
+    {
+      "map": 13,
+      "path": 24,
+      "bit": 6
+    },
+    {
+      "map": 13,
+      "path": 25,
+      "bit": 5
+    },
+    {
+      "map": 13,
+      "path": 26,
+      "bit": 4
+    },
+    {
+      "map": 13,
+      "path": 27,
+      "bit": 3
+    },
+    {
+      "map": 13,
+      "path": 28,
+      "bit": 2
+    },
+    {
+      "map": 13,
+      "path": 29,
+      "bit": 1
+    },
+    {
+      "map": 13,
+      "path": 30,
+      "bit": 0
+    },
+    {
+      "map": 13,
+      "path": 31,
+      "bit": 0
+    },
+    {
+      "map": 13,
+      "path": 32,
+      "bit": 1
+    },
+    {
+      "map": 13,
+      "path": 33,
+      "bit": 2
+    },
+    {
+      "map": 13,
+      "path": 34,
+      "bit": 3
+    },
+    {
+      "map": 13,
+      "path": 35,
+      "bit": 4
+    },
+    {
+      "map": 13,
+      "path": 36,
+      "bit": 5
+    },
+    {
+      "map": 13,
+      "path": 37,
+      "bit": 6
+    },
+    {
+      "map": 13,
+      "path": 38,
+      "bit": 7
+    }
+  ],
+  "starts": [
+    {
+      "world": 1,
+      "map": 0,
+      "node": 1
+    },
+    {
+      "world": 2,
+      "map": 1,
+      "node": 2
+    },
+    {
+      "world": 3,
+      "map": 1,
+      "node": 41
+    },
+    {
+      "world": 4,
+      "map": 3,
+      "node": 5
+    },
+    {
+      "world": 5,
+      "map": 3,
+      "node": 64
+    },
+    {
+      "world": 6,
+      "map": 1,
+      "node": 105
+    },
+    {
+      "world": 7,
+      "map": 1,
+      "node": 129
+    },
+    {
+      "world": 8,
+      "map": 6,
+      "node": 7
+    },
+    {
+      "world": 9,
+      "map": 12,
+      "node": 2
+    },
+    {
+      "world": 10,
+      "map": 8,
+      "node": 2
+    },
+    {
+      "world": 11,
+      "map": 9,
+      "node": 1
+    },
+    {
+      "world": 12,
+      "map": 11,
+      "node": 17
+    },
+    {
+      "world": 13,
+      "map": 10,
+      "node": 4
+    },
+    {
+      "world": 14,
+      "map": 1,
+      "node": 180
+    }
+  ]
+}

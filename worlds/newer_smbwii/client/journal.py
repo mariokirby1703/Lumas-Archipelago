@@ -11,11 +11,12 @@ class RecoveryRequired(RuntimeError):
 class Journal:
     def __init__(self, path, manifest):
         self.path = Path(path)
+        self.baseline = manifest["slot_data"].get("always_unlocked", 0)
         self.identity = {"seed": manifest["slot_data"]["seed_name"], "player": manifest["player"],
                          "build": manifest["slot_data"]["game_build"]}
         self.data = {"identity": self.identity, "cursor": 0, "checked": 0, "pending": None,
                      "session": None, "native_applied": 0, "locations": [], "unlocks": 0,
-                     "local_grants": 0, "local_removals": 0}
+                     "local_grants": 0, "local_removals": 0, "paths": 0, "stars": 0}
         if self.path.exists():
             data = json.loads(self.path.read_text(encoding="utf-8"))
             if (data.get("identity") != self.identity or type(data.get("cursor")) is not int
@@ -26,12 +27,15 @@ class Journal:
             from ..Locations import GAMEPLAY_LOCATIONS
             locations = data.setdefault("locations", [])
             unlocks = data.setdefault("unlocks", 0)
+            paths = data.setdefault("paths", 0)
+            stars = data.setdefault("stars", 0)
             grants = data.setdefault("local_grants", 0)
             removals = data.setdefault("local_removals", 0)
             if (not isinstance(locations, list) or len(locations) > len(GAMEPLAY_LOCATIONS)
                     or any(type(code) is not int or code not in GAMEPLAY_LOCATIONS.values() for code in locations)
                     or any(type(mask) is not int or mask < 0 or mask >> 36 for mask in (unlocks, grants, removals))
-                    or grants & removals):
+                    or grants & removals or type(paths) is not int or paths < 0 or paths >> 36
+                    or type(stars) is not int or not 0 <= stars <= 100000):
                 raise RecoveryRequired("Invalid gameplay journal.")
             if pending is not None and (not isinstance(pending, dict) or type(pending.get("index")) is not int
                                         or pending["index"] != data["cursor"] + 1
@@ -45,7 +49,7 @@ class Journal:
     def observe(self, snapshot):
         pending = self.data["pending"]
         if pending and pending["session"] != snapshot["session"]:
-            raise RecoveryRequired("A life delivery was interrupted by a game restart. Use /discard_pending only if you accept losing that life.")
+            raise RecoveryRequired("An item delivery was interrupted by a game restart. Use /discard_pending only if you accept losing that item.")
         if self.data["session"] == snapshot["session"] and snapshot["applied"] < self.data["native_applied"]:
             raise RecoveryRequired("Game state moved behind the journal (possibly a savestate). Restart Dolphin and load the native AP save.")
         changed = False
@@ -80,8 +84,14 @@ class Journal:
             self.data["unlocks"] |= mask
             self.save()
 
+    def remember_progression(self, paths, stars):
+        if paths | self.data["paths"] != self.data["paths"] or stars > self.data["stars"]:
+            self.data["paths"] |= paths
+            self.data["stars"] = max(stars, self.data["stars"])
+            self.save()
+
     def effective_unlocks(self):
-        return (self.data["unlocks"] | self.data["local_grants"]) & ~self.data["local_removals"]
+        return (self.baseline | self.data["unlocks"] | self.data["local_grants"]) & ~self.data["local_removals"]
 
     def override_unlocks(self, mask, enabled):
         if type(mask) is not int or mask < 0 or mask >> 36:

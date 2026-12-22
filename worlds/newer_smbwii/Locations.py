@@ -11,9 +11,14 @@ STAR_COIN_LOCATIONS = {f"1-1 Palm Beach - Star Coin {i}": STAR_COIN_BASE + i for
 location_name_to_id.update(STAR_COIN_LOCATIONS)
 GAMEPLAY_BASE = 0x4E540000
 LEVELS = json.loads(pkgutil.get_data(__package__, "data/level_catalogue.json"))
+BOWSER_LEVEL = next(row for row in LEVELS if row["display_world"] == 8 and row["name"] == "Bowser's Castle")
+BOWSER_LOCATION = GAMEPLAY_BASE + (BOWSER_LEVEL["world_slot"] * 42 + BOWSER_LEVEL["level_slot"]) * 64 + 3
+BOWSER_LOCATION_NAME = "8 Bowser's Castle - Level Clear"
 RED_RINGS = json.loads(pkgutil.get_data(__package__, "data/red_rings.json"))
+CHECKPOINTS = json.loads(pkgutil.get_data(__package__, "data/checkpoints.json"))
 GAMEPLAY_LOCATIONS = {}
 LOCATION_INDEX = {}
+CHALLENGE_RED_RING_LOCATIONS = set()
 
 
 def add_location(name, index):
@@ -43,6 +48,21 @@ for row in LEVELS:
     stage_rings = [ring for ring in RED_RINGS if (ring["world"], ring["level"]) == (w, level)]
     for n, ring in enumerate(stage_rings, 1):
         add_location(f"{prefix} - Red Ring {n} (Area {ring['area'] + 1})", ring["index"])
+        if (w, level) == (7, 7):
+            CHALLENGE_RED_RING_LOCATIONS.add(GAMEPLAY_BASE + ring["index"])
+
+for point in CHECKPOINTS:
+    row = next(r for r in LEVELS if (r["world_slot"], r["level_slot"]) == (point["world"], point["level"]))
+    add_location(f"{row['display_world']:X} {row['name']} - Checkpoint {point['index'] - 27999} (Area {point['area'] + 1})", point["index"])
+
+
+def locations_for_slot(slot):
+    return {name: code for name, code in GAMEPLAY_LOCATIONS.items()
+            if (slot.get("challenge_red_ring_sanity", False) if code in CHALLENGE_RED_RING_LOCATIONS else
+                (slot.get("red_ring_sanity", True) or " - Red Ring " not in name))
+            and (slot.get("checkpoint_sanity", True) or " - Checkpoint " not in name)
+            and (slot.get("shop_sanity", True) or " - Purchase " not in name)}
+
 
 location_name_to_id.update(GAMEPLAY_LOCATIONS)
 

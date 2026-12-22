@@ -99,7 +99,8 @@
     "name": "Checkpoints",
     "address": 2155751984,
     "gate": 34,
-    "original": "9421ffe0"
+    "original": "9421ffe0",
+    "after": "APAfterCheckpoint"
   },
   {
     "name": "Spin",
@@ -111,18 +112,6 @@
     "name": "JumpTier",
     "address": 2148693328,
     "gate": 101,
-    "original": "9421fff0"
-  },
-  {
-    "name": "SwimButton",
-    "address": 2147870528,
-    "gate": 102,
-    "original": "a0830012"
-  },
-  {
-    "name": "SwimTrigger",
-    "address": 2147870448,
-    "gate": 102,
     "original": "9421fff0"
   },
   {
@@ -149,5 +138,19 @@
     "address": 2147894256,
     "gate": 106,
     "original": "9421fff0"
+  },
+  {
+    "name": "KeyUpdate",
+    "address": 2147868736,
+    "gate": 254,
+    "original": "9421ffe0",
+    "after": "APAfterKeyUpdate"
+  },
+  {
+    "name": "KeyUpdateEnd",
+    "address": 2147869360,
+    "gate": 254,
+    "original": "80830000",
+    "after": "APAfterKeyUpdate"
   }
 ]

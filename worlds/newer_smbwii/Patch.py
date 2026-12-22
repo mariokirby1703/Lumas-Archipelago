@@ -19,13 +19,23 @@ def validate_manifest(data):
         raise ValueError("Unsupported Newer game protocol.")
     if protocol:
         from .protocol import compatible_seed_builds
-        from .Locations import GAMEPLAY_LOCATIONS
-        expected_count = len(GAMEPLAY_LOCATIONS) if slot["mode"] == "gameplay" else 3
+        from .Locations import locations_for_slot
+        expected_count = len(locations_for_slot(slot)) if slot["mode"] == "gameplay" else 3
         if (slot.get("game_build") not in compatible_seed_builds() or slot.get("native_save_slot") != 0
                 or slot.get("diagnostic_checks") != expected_count):
             raise ValueError("This seed requires a different Newer AP build. Install the matching APWorld.")
-        if slot["mode"] == "gameplay" and (slot.get("gameplay_unlocks") != 1 or slot.get("location_schema") != 1):
+        if slot["mode"] == "gameplay" and (slot.get("gameplay_unlocks") != 1 or slot.get("location_schema") != 2):
             raise ValueError("Unsupported gameplay location schema.")
+        if slot["mode"] == "gameplay":
+            for name in ("always_unlocked", "default_paths"):
+                value = slot.get(name, 0)
+                if type(value) is not int or value < 0 or value >> 36:
+                    raise ValueError(f"Invalid {name} mask.")
+            for name, low, high, default in (("starting_world", 1, 14, 1),
+                                              ("inverse_controls_duration", 5, 120, 30)):
+                value = slot.get(name, default)
+                if type(value) is not int or not low <= value <= high:
+                    raise ValueError(f"Invalid {name}.")
     if type(data.get("player")) is not int or not 1 <= data["player"] <= 65535 or slot.get("player") != data["player"]:
         raise ValueError("Invalid player slot.")
     if type(slot.get("diagnostic_checks")) is not int or not 1 <= slot["diagnostic_checks"] <= 32768:

@@ -5,3 +5,50 @@ Newer Super Mario Bros. Wii:
   test_mode: gameplay
   progression_balancing: 0
   accessibility: minimal
+  # No reachability logic yet; random_world chooses among all 14 worlds.
+  starting_world: random_world
+  # Power-ups and movements are independent selections. Omitted entries start unlocked.
+  powerup_items:
+    - Fire Flower
+    - Ice Flower
+    - Penguin Suit
+    - Propeller Mushroom
+    - Mini Mushroom
+    - Super Star
+    - Hammer Suit
+  movement_items:
+    - Run
+    - Double Jump
+    - Triple Jump
+    - Ground Spin
+    - Midair Spin
+    - Crouch
+    - Slope Slide
+    - Ground Pound
+    - Vine Climb
+    - Wall Jump
+    - Grab
+    - Pickup
+    - Vine Swing
+    - Swim
+    - Yoshi
+    - Yoshi Flutter
+    - Yoshi Tongue
+  randomize_powerups: true
+  # Independent lock for the normal mushroom.
+  lock_super_mushroom: true
+  randomize_interactions: true
+  # Independent entrance/checkpoint locks. false starts the ability unlocked.
+  lock_checkpoints: true
+  entrance_locks: true
+  red_ring_sanity: true
+  # Optional extra: the thirty-ring World 8 challenge level.
+  challenge_red_ring_sanity: false
+  checkpoint_sanity: true
+  shop_sanity: true
+  music_shuffle: true
+  path_unlocks: true
+  world_access: true
+  # 0 = no traps; 100 = all remaining filler slots become traps.
+  trap_percentage: 10
+  inverse_controls_duration: 30

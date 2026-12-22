@@ -9,7 +9,7 @@ import shutil
 from CommonClient import CommonContext, ClientCommandProcessor, server_loop, gui_enabled
 from MultiServer import mark_raw
 from NetUtils import ClientStatus
-from ..Items import GAME, ITEM_ID, EXTRA_LIFE_ID, UNLOCKS, UNLOCK_BITS, unlock_mask
+from ..Items import GAME, ITEM_ID, EXTRA_LIFE_ID, UNLOCKS, UNLOCK_BITS, unlock_mask, PATH_BITS, STAR_COIN_ID, CONSUMABLE_IDS, MAP_ITEMS, progression_snapshot
 from ..Locations import LOCATION_BASE, STAR_COIN_BASE
 from ..Patch import read_patch, validate_manifest
 from ..Installer import install, atomic_json, launch_dolphin
@@ -254,12 +254,11 @@ class NewerContext(CommonContext):
         if not self.binding_valid or not self.slot or self.finished_game:
             return
         if self.mode == "gameplay":
-            if unlock_mask(self.items_received) != (1 << len(UNLOCKS)) - 1:
+            from ..Locations import BOWSER_LOCATION
+            if not self.journal or BOWSER_LOCATION not in self.journal.data["locations"]:
                 return
-            if not self.memory or not self.journal or self.memory.unlock_mask != self.journal.effective_unlocks():
-                return
-            # The acknowledgement is checked by the watcher before calling this method.
-            if not getattr(self, "unlocks_acknowledged", False):
+            # Confirm the real native defeat/clear check reached the bound server.
+            if BOWSER_LOCATION not in self.checked_locations:
                 return
             self.finished_game = True
             asyncio.create_task(self.send_msgs([{"cmd": "StatusUpdate", "status": ClientStatus.CLIENT_GOAL}]))
@@ -321,7 +320,15 @@ class NewerContext(CommonContext):
                     if gameplay:
                         if self.binding_valid and self.slot:
                             self.journal.remember_unlocks(unlock_mask(self.items_received))
-                        self.unlocks_acknowledged = self.memory.sync_unlocks(self.journal.effective_unlocks(), snapshot)
+                            self.journal.remember_progression(*progression_snapshot(self.items_received))
+                        from ..Locations import GAMEPLAY_BASE
+                        purchases = sum(1 << (code - GAMEPLAY_BASE - 30000)
+                                        for code in set(self.journal.data["locations"]) | self.checked_locations
+                                        if 30000 <= code - GAMEPLAY_BASE < 30060)
+                        self.unlocks_acknowledged = self.memory.sync_unlocks(
+                            self.journal.effective_unlocks(), snapshot,
+                            self.journal.data["paths"] | self.manifest["slot_data"].get("default_paths", 0),
+                            self.journal.data["stars"], purchases)
                     if self.binding_valid and self.slot:
                         checks = (self.journal.data["locations"] if gameplay else
                                   [STAR_COIN_BASE + i + 1 for i in range(3) if self.journal.data["checked"] & (1 << i)])
@@ -332,11 +339,11 @@ class NewerContext(CommonContext):
                             raise RecoveryRequired("Server item history is shorter than the journal. Check the seed/slot; do not replay lives.")
                         if cursor < len(self.items_received):
                             item = self.items_received[cursor]
-                            if gameplay and item.item in UNLOCK_BITS:
+                            if gameplay and (item.item in UNLOCK_BITS or item.item in PATH_BITS or item.item == STAR_COIN_ID):
                                 if self.unlocks_acknowledged:
                                     self.journal.acknowledge_unlock(cursor + 1, snapshot)
-                            elif item.item == EXTRA_LIFE_ID:
-                                if snapshot["live"] and snapshot["state"] == 1:
+                            elif item.item in CONSUMABLE_IDS:
+                                if snapshot["live"] and (snapshot["state"] == 2 or (snapshot["state"] == 1 and item.item in MAP_ITEMS)):
                                     pending = self.journal.intent(cursor + 1, item.item, snapshot)
                                     self.memory.deliver(pending, snapshot)
                             else:

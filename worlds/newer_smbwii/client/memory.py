@@ -2,7 +2,7 @@
 import struct
 import time
 
-from ..protocol import MAGIC, SIZE, decode_snapshot
+from ..protocol import MAGIC, SIZE, decode_snapshot, EVENT_SIZE
 
 
 class GameMemory:
@@ -31,16 +31,20 @@ class GameMemory:
             raise ValueError("Game snapshot changed while reading; retrying.")
         if self.manifest["slot_data"]["mode"] == "gameplay":
             pointer, size = snapshot["events_address"], snapshot["events_size"]
-            if size != 4112 or not (0x80000000 <= pointer <= 0x81800000 - size
+            if size != EVENT_SIZE or not (0x80000000 <= pointer <= 0x81800000 - size
                                     or 0x90000000 <= pointer <= 0x94000000 - size) or pointer & 3:
                 raise ValueError("Invalid gameplay event mailbox.")
             events = bytes(self.engine.read_bytes(pointer, size))
-            if events[:16] != struct.pack(">8sII", b"NSMWAPE1", 1, size):
+            if events[:16] != struct.pack(">8sII", b"NSMWAPE1", 2, size):
                 raise ValueError("Invalid gameplay event header.")
-            from ..Locations import GAMEPLAY_BASE, LOCATION_INDEX
+            from ..Locations import GAMEPLAY_BASE, LOCATION_INDEX, locations_for_slot
             words = struct.unpack_from(">1024I", events, 16)
+            enabled = set(locations_for_slot(self.manifest["slot_data"]).values())
             snapshot["locations"] = [GAMEPLAY_BASE + index for index in LOCATION_INDEX
-                                     if words[index >> 5] & 1 << (index & 31)]
+                                     if GAMEPLAY_BASE + index in enabled and words[index >> 5] & 1 << (index & 31)]
+            stars, spent, inverse, paths_low, paths_high = struct.unpack_from(">5I", events, 4132)
+            snapshot.update(star_coins=stars, spent_star_coins=spent, inverse_frames=inverse,
+                            path_unlocks=paths_low | paths_high << 32)
             if bytes(self.engine.read_bytes(address + 52, 4)) != sequence:
                 raise ValueError("Game events changed while reading; retrying.")
         return snapshot
@@ -107,28 +111,37 @@ class GameMemory:
             snapshot["live"] = False  # Item application remains native/map-only.
         return snapshot
 
-    def sync_unlocks(self, mask, snapshot):
+    def sync_unlocks(self, mask, snapshot, paths=0, stars=0, purchases=0):
         if type(mask) is not int or mask < 0 or mask >> 36:
             raise ValueError("Invalid unlock mask")
         if self.manifest["slot_data"]["mode"] != "gameplay" or not snapshot["live"]:
             return False
-        if self.unlock_mask != mask or self.unlock_session != snapshot["session"]:
+        request = (mask, paths, stars, purchases)
+        if paths < 0 or paths >> 64 or not 0 <= stars <= 100000 or purchases < 0 or purchases >> 60:
+            raise ValueError("Invalid progression snapshot")
+        if getattr(self, "progression_request", None) != request or self.unlock_session != snapshot["session"]:
             current = self.read_at(self.address)
             if current["session"] != snapshot["session"] or current["save_slot"] != 0:
                 raise ValueError("Game session changed before unlock delivery.")
             self.unlock_commit = (max(self.unlock_commit, current["unlock_ack"]) + 1) & 0xFFFFFFFF or 1
             self.engine.write_bytes(self.address + 116, b"\0" * 4)
+            pointer = current["events_address"]
+            self.engine.write_bytes(pointer + 4112, struct.pack(">5I", paths & 0xFFFFFFFF, paths >> 32, stars,
+                                                                 purchases & 0xFFFFFFFF, purchases >> 32))
             self.engine.write_bytes(self.address + 108, struct.pack(">II", mask & 0xFFFFFFFF, mask >> 32))
             self.engine.write_bytes(self.address + 116, struct.pack(">I", self.unlock_commit))
             self.unlock_mask, self.unlock_session = mask, snapshot["session"]
+            self.progression_request = request
             return False
         return bool(snapshot["unlock_ready"] and snapshot["unlock_ack"] == self.unlock_commit)
 
     def deliver(self, pending, snapshot):
-        if self.address is None or not snapshot["live"] or snapshot["state"] != 1 or snapshot["save_slot"] != 0:
+        from ..Items import MAP_ITEMS
+        allowed = (1, 2) if pending["item"] in MAP_ITEMS else (2,)
+        if self.address is None or not snapshot["live"] or snapshot["state"] not in allowed or snapshot["save_slot"] != 0:
             return
         current = self.read_at(self.address)
-        if current["session"] != pending["session"] or current["state"] != 1 or current["save_slot"] != 0:
+        if current["session"] != pending["session"] or current["state"] not in allowed or current["save_slot"] != 0:
             raise ValueError("Game session/save changed before item delivery.")
         # Payload first, commit last. These are the only Dolphin writes.
         self.engine.write_bytes(self.address + 100, struct.pack(">II", pending["index"], pending["item"]))

@@ -1,3 +1,18 @@
+# Current roadmap
+
+- Implement reachability logic for abilities, selected starting world, shop currency,
+  secret exits, tower paths and world access. Current seeds deliberately omit logic.
+- Playtest 0.3.0 checkpoint, shop, trap, music and all fourteen world starts in Dolphin.
+- Level randomization: shuffle which course each map level launches, e.g. Palm Beach
+  can launch Dragonride Firesea. Preserve course-specific checks, exits, checkpoints,
+  music and save identity, and integrate the shuffled assignments into reachability logic.
+  This is a future feature, not part of 0.3.0.
+- Expand non-PAL2 runtime coverage and implement remaining tracker/DeathLink features.
+
+---
+
+## Historical milestones
+
 # Roadmap
 
 1. **Foundation (done):** module layout, ignored local inputs/checkouts,

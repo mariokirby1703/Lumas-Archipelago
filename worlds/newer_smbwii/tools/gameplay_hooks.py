@@ -30,13 +30,20 @@ def generate(root):
         name = "APHook" + row["name"]
         original = int(row["original"], 16)
         # Only non-branch, non-PC-relative load/prologue instructions are displaced.
-        if original >> 26 not in (37, 40, 34):
+        if original >> 26 not in (37, 40, 34, 32):
             raise ValueError(f"Unsupported displaced instruction: {row}")
         continuation = name + "Continue"
         symbols[continuation] = row["address"] + 4
         asm += [f".global {name}", f".extern {continuation}", name + ":"] + save()
         asm += ["mr r4,r3", f"li r3,{row['gate']}", "bl APGate", "cmpwi r3,0", f"beq {name}Blocked"]
-        asm += restore() + [f".long 0x{original:08x}", f"b {continuation}", name + "Blocked:"]
+        if row.get("after"):
+            asm += [f"lwz r{i},{24 + (i - 3) * 4}(r1)" for i in range(3, 11)]
+            asm += [f"bl {name}Original"]
+            asm += [f"lwz r{i},{24 + (i - 3) * 4}(r1)" for i in range(3, 11)]
+            asm += [f".extern {row['after']}", f"bl {row['after']}"] + restore() + ["blr"]
+            asm += [name + "Original:", f".long 0x{original:08x}", f"b {continuation}", name + "Blocked:"]
+        else:
+            asm += restore() + [f".long 0x{original:08x}", f"b {continuation}", name + "Blocked:"]
         blocked = (["li r0,0", "stb r0,0(r5)", "mr r3,r4"] if row.get("blocked") == "current_powerup" else ["li r3,0"])
         asm += restore() + blocked + ["blr"]
         hook(row["name"], row["address"], name)
@@ -44,6 +51,10 @@ def generate(root):
     # This five-instruction setter only stores player into the engine's three-coin array.
     # Its data symbol is mapped separately for each disc variant.
     hook("StarCoin", 0x801020E0, "APStarCoin")
+
+    # Native pause-menu exit eligibility: bypass only the completed-course test.
+    # Keep normal pause/demo/transition safety checks and the native exit path.
+    hooks.append(dict(name="APExitCourseAnytime", type="patch", addr_pal=0x800B4EA8, data="38600301"))
 
     # Item pickup: before the star branch and before all transformation branches.
     # Locked powerups use the very same duplicate score/sound/delete tail as native duplicates.
@@ -80,4 +91,19 @@ def location_header(root):
     text += f"}};\n#define AP_LEVEL_COUNT {len(levels)}\n"
     text += "struct APRing { int world, level, area, x, y, set, index; };\nstatic const APRing apRings[] = {\n"
     text += "".join("{%d,%d,%d,%d,%d,%d,%d},\n" % tuple(r[k] for k in ("world", "level", "area", "x", "y", "set", "index")) for r in rings)
-    return text + f"}};\n#define AP_RING_COUNT {len(rings)}\n"
+    bowser = next(row for row in levels if row["display_world"] == 8 and row["name"] == "Bowser's Castle")
+    w, level = bowser["world_slot"], bowser["level_slot"]
+    return (text + f"}};\n#define AP_RING_COUNT {len(rings)}\n"
+            + f"#define AP_BOWSER_WORLD {w}\n#define AP_BOWSER_LEVEL {level}\n"
+            + f"#define AP_BOWSER_CLEAR_INDEX {(w * 42 + level) * 64 + 3}\n")
+
+
+def expansion_header(root):
+    points = json.loads((root / "data/checkpoints.json").read_text())
+    maps = json.loads((root / "data/map_catalogue.json").read_text(encoding="utf-8"))
+    text = "struct APCheckpoint { int world, level, area, x, y, index; };\nstatic const APCheckpoint apCheckpoints[] = {\n"
+    text += "".join("{%d,%d,%d,%d,%d,%d},\n" % tuple(p[k] for k in ("world", "level", "area", "x", "y", "index")) for p in points)
+    text += f"}};\n#define AP_CHECKPOINT_COUNT {len(points)}\n"
+    text += "struct APPathRule { int map, path, bit; };\nstatic const APPathRule apPathRules[] = {\n"
+    text += "".join("{%d,%d,%d},\n" % (p["map"], p["path"], p["bit"]) for p in maps["paths"])
+    return text + f"}};\n#define AP_PATH_RULE_COUNT {len(maps['paths'])}\n#define AP_PATH_RIGHT_COUNT {len(maps['rights'])}\n"

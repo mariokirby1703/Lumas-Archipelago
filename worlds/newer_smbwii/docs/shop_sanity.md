@@ -1,3 +1,5 @@
+> **0.3.1:** See [current options, items and map behavior](expansion.md). New YAML choices require a new seed; released 0.3.0 seeds can receive the save/swim fixes by preparing them again. Notes below include historical details.
+
 # Deferred ShopSanity
 
 No shops, models, prices or scouting are implemented. The future source entry

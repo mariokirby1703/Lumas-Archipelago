@@ -7,7 +7,7 @@ import subprocess
 import sys
 import zipfile
 import yaml
-from gameplay_hooks import generate, location_header
+from gameplay_hooks import generate, location_header, expansion_header
 
 ROOT = Path(__file__).resolve().parents[1]
 VARIANTS = ("EU_1", "EU_2", "US_1", "US_2", "JP_1", "JP_2", "KR_3", "TW_4")
@@ -26,20 +26,22 @@ def main():
     implementation = (ROOT / "game_patch/ap_main.cpp").read_bytes()
     assembly, hooks, symbols = generate(ROOT)
     locations = location_header(ROOT)
-    gameplay_files = ("ap_gameplay.cpp", "ap_gameplay.h", "hooks.json")
+    expansion = expansion_header(ROOT)
+    gameplay_files = ("ap_gameplay.cpp", "ap_gameplay.h", "hooks.json", "ap_expansion.cpp")
     build_id = hashlib.sha256(expected.encode() + implementation + assembly.encode() + locations.encode()
                               + b"".join((ROOT / "game_patch" / name).read_bytes() for name in gameplay_files)
-                              + Path(__file__).read_bytes()).digest()[:16]
+                              + expansion.encode() + Path(__file__).read_bytes()).digest()[:16]
     work = ROOT / "local" / ("ap-build-" + build_id.hex())
     if not work.exists():
         shutil.copytree(source, work, ignore=shutil.ignore_patterns(".git", "NewerASM", "Build_*", "processed", "tmp"))
     kamek = work / "Kamek"
     (kamek / "src/archipelago").mkdir(exist_ok=True)
     (kamek / "src/archipelago/ap_main.cpp").write_bytes(implementation)
-    for name in gameplay_files[:2]:
+    for name in ("ap_gameplay.cpp", "ap_gameplay.h", "ap_expansion.cpp"):
         shutil.copyfile(ROOT / "game_patch" / name, kamek / "src/archipelago" / name)
     (kamek / "src/archipelago/ap_hooks.S").write_text(assembly)
     (kamek / "src/archipelago/ap_locations.h").write_text(locations)
+    (kamek / "src/archipelago/ap_expansion_data.h").write_text(expansion)
     header = "#define AP_BUILD_BYTES {" + ",".join(str(value) for value in build_id) + "}\n"
     (kamek / "src/archipelago/ap_build.h").write_text(header)
     original = (source / "Kamek/src/koopatlas/core.cpp").read_text()
@@ -54,7 +56,8 @@ def main():
         source_files=["../src/archipelago/ap_main.cpp", "../src/archipelago/ap_hooks.S"], hooks=hooks), sort_keys=False))
     # Add only documented PAL symbols; makeGame's existing address mapper produces all variants.
     symbols.update(APStartInfo=0x80315E90, APStageFlags=0x8042A4E0, APCollectionCoins=0x803744B0,
-                   APPlayerIsStatus=0x80056CF0)
+                   APPlayerIsStatus=0x80056CF0, APSetTimer=0x800E3A00, APIncCoin=0x80060250,
+                   APSetStar=0x80145C90, APEndStar=0x80145D90, APForcedDamage=0x80146310)
     linker = (source / "Kamek/kamek_pal.x").read_text()
     closing = linker.rfind("}")
     linker = linker[:closing] + "\n" + "".join(f"{name} = 0x{value:08X};\n" for name, value in symbols.items()) + linker[closing:]
@@ -66,12 +69,41 @@ def main():
     path_source = 'extern void APOpenWarpPaths(struct dKPLayer_s*, unsigned char*, bool);\n' + path_source.replace(
         marker, marker + "\n\tAPOpenWarpPaths(pathLayer, PathAvailabilityData, dScKoopatlas_c::instance->warpZoneHacks);")
     (kamek / "src/koopatlas/pathmanager.cpp").write_text(path_source)
+    marker = '\tfinalisePathUnlocks();'
+    if path_source.count(marker) != 1:
+        raise RuntimeError("Starting world definition marker changed")
+    (kamek / "src/koopatlas/pathmanager.cpp").write_text('extern void APFinishSeedMap();\n' + path_source.replace(
+        marker, '\tAPFinishSeedMap();\n' + marker))
+    header = (source / "Kamek/src/koopatlas/pathmanager.h").read_text().replace("\tprivate:", "\tpublic:")
+    (kamek / "src/koopatlas/pathmanager.h").write_text(header)
+    core = (kamek / "src/koopatlas/core.cpp").read_text()
+    marker = '\treturn wm->mapListLoader.load("/Maps/List.txt");'
+    if core.count(marker) != 1:
+        raise RuntimeError("Map initialization marker changed")
+    (kamek / "src/koopatlas/core.cpp").write_text('extern bool APInitSeedMap(void*);\n' + core.replace(
+        marker, '\tif (!APInitSeedMap(ptr)) return false;\n' + marker))
+    newer = (source / "Kamek/src/newer.cpp").read_text()
+    marker = "int getUnspentStarCoinCount() {"
+    (kamek / "src/newer.cpp").write_text('extern int APShopCurrency();\n' + newer.replace(
+        marker, marker + "\n\tint apCash = APShopCurrency(); if (apCash >= 0) return apCash;"))
     shop = (source / "Kamek/src/koopatlas/shop.cpp").read_text()
     marker = "\tcoinsRemaining = cost;"
     if shop.count(marker) != 1:
         raise RuntimeError("Shop integration marker changed")
     (kamek / "src/koopatlas/shop.cpp").write_text('extern void APRecordShop(int, int);\n' + shop.replace(
         marker, "\tAPRecordShop(shopKind, item);\n" + marker))
+    shop = (kamek / "src/koopatlas/shop.cpp").read_text()
+    shop = ('extern bool APShopMode();\nextern bool APShopCanBuy(int,int);\n' + shop.replace(
+        'void dWMShop_c::buyItem(int item) {', 'void dWMShop_c::buyItem(int item) {\n\tif (!APShopCanBuy(shopKind, item)) { MapSoundPlayer(SoundRelatedClass, SE_SYS_INVALID, 1); return; }'))
+    shop = shop.replace("\tcoinsRemaining = cost;", "\tcoinsRemaining = cost;\n\tif (APShopMode()) { state.setState(&StateID_CoinCountdown); HideSelectCursor(SelectCursorPointer, 0); return; }")
+    shop = shop.replace("save->spentStarCoins++;", "if (!APShopMode()) save->spentStarCoins++;")
+    (kamek / "src/koopatlas/shop.cpp").write_text(shop)
+    bowser = (source / "Kamek/src/bossCaptainBowser.cpp").read_text()
+    marker = 'void daCaptainBowser::beginState_Outro() {'
+    if bowser.count(marker) != 1:
+        raise RuntimeError("Final Bowser defeat integration marker changed")
+    (kamek / "src/bossCaptainBowser.cpp").write_text('extern "C" void APRecordBowserDefeated();\n' + bowser.replace(
+        marker, marker + '\n\tAPRecordBowserDefeated();'))
     challenge = (source / "Kamek/src/challengeStar.cpp").read_text()
     marker = "\tif (GlobalStarsCollected == 0) {"
     if challenge.count(marker) != 1:
@@ -97,7 +129,10 @@ def main():
     output = kamek / "Build_NewerProject"
     binary_names = [f"{prefix}{variant}.bin" for prefix in ("System", "DLCode", "DLRelocs") for variant in VARIANTS]
     manifest = {"protocol_version": 1, "build_id": build_id.hex(), "upstream_commit": expected,
-                "compatible_seed_builds": ["87287ee39519d30d0bc4472ee793cfc1"],
+                # Schema 2 defaults still expose the same 788 checks. The extra
+                # thirty rings are opt-in, so existing 0.3.0 seeds retain identity.
+                "compatible_seed_builds": ["d11b2f9261138471ed05e9a441e08619", "3c84dc32ac19a2a7ad24ff9bd77d13ca",
+                                           "bcf989a3a1a73c556d55c262ad997667"],
                 "status": "experimental; compiled, not Dolphin validated", "files": {
                     name: hashlib.sha256((output / name).read_bytes()).hexdigest() for name in binary_names}}
     bundle = ROOT / "game_patch/newer_ap_code.zip"

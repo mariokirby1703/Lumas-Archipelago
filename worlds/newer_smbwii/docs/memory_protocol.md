@@ -25,7 +25,7 @@ inbox offset. Protocol 0 remains the separate manual diagnostic mode.
 | 92 | 4 | Game | Event extension size (4112) |
 | 96 | 4 | Client | Inbox commit; written last |
 | 100 | 4 | Client | One-based AP item index |
-| 104 | 4 | Client | Item ID (Extra Life = `0x4E530002`) |
+| 104 | 4 | Client | Item ID (1-Up = `0x4E530002`) |
 | 108 | 8 | Client | Absolute unlock mask, low word then high word |
 | 116 | 4 | Client | Unlock commit (zero while changing payload) |
 | 120 | 4 | Game | Unlock acknowledgement |
@@ -39,24 +39,29 @@ accepted as a connected game.
 The Python reader samples sequence before/after and retries unstable snapshots.
 Native updates use PowerPC `sync` barriers. Before delivery the client validates
 game ID, mailbox signature/version/size/build/seed/slot, session, heartbeat and
-save slot. Only client-owned offsets 96-119 are written; payload precedes commit. The native
+save slot. Only client-owned offsets 96-119 and the extension request are written; payload precedes commit. The native
 map thread applies the item only when `mapIsRunning()` and no save write is active,
 then acknowledges the index. Duplicate indices never grant another life.
 
 During a level, a native player-execution hook maintains the heartbeat and accepts
-absolute unlock masks. Consumables remain map-only. The game replaces the effective unlock snapshot
+absolute unlock masks. 1-Up and Coins work on the map or in a level; other consumables wait for a playable level. The game replaces the effective unlock snapshot
 and acknowledges its commit (0.2.1 supports local removal overrides); repeated snapshots cannot grant
 consumables. The client preserves monotonic AP ownership separately from persistent local
 grant/removal masks. Effective state is `(AP | local_grants) & ~local_removals`,
 independently of the consumable cursor.
 
-The optional event extension is `NSMWAPE1`, version 1, size 4112, followed by
+The optional event extension is `NSMWAPE1`, version 2, size 4152, followed by
 1024 big-endian u32 words (32768 bits). Its pointer, size, header and the main
 mailbox sequence are validated before/after reading. Only catalogue-known bits
 produce locations. Each stage has 64 stable indices: coins 0-2, clear 3, secret 4,
 challenge 5, ring instances 6-63. Stage base is `(world * 42 + level) * 64`.
 Shop indices are `30000 + shop * 6 + purchase`. IDs add `0x4E540000`.
-The extension has no client-owned fields.
+Checkpoint indices are 28000–28129. Client-owned offsets 4112–4131 hold
+path rights (low/high), total AP Star Coins and known shop purchases (low/high).
+Game-owned offsets 4132–4151 report wallet total/spent, inverse-control frames,
+and effective path rights. The main unlock commit/ack covers the extension request.
+APSettings.bin is 64 bytes: APSET001, version/size, option flags, starting world/map/node,
+baseline ability/path words, inverse-control duration in frames and three reserved words.
 
 Native coin/ring/shop/challenge hooks journal actual events; level clears and
 secret exits use native save conditions. See

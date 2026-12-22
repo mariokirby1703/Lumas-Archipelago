@@ -1,3 +1,61 @@
+# Current validation: 0.3.4
+
+51 targeted Python tests and 3,457 subtests pass (output/seed-patch tests excluded).
+The combined module compiles all 24 binaries; 620 compiled PAL2 PowerPC checks
+pass with explicit engine test doubles. New cases cover the actual emitted
+pause-exit instruction, final-Bowser Outro integration, wrong-course/replay
+rejection, native clear persistence, all 60 shop purchases, duplicate debit
+rejection and restored sold-out history. Client tests require a native journal
+fact plus server confirmation for goal, with no unlock collection requirement.
+Entrance locks are combined and trap percentages are checked at 0, 37 and 100.
+No new seed or seed patch was generated, and no new Dolphin playtest was run.
+
+## Previous option validation: 0.3.3
+
+29 targeted option/gameplay tests and 2,676 subtests pass. All 32 combinations of
+the four independent lock toggles and the old group toggles are checked against
+item pool, goal requirements and the native baseline settings. Checkpoint sanity
+is checked independently in both directions. The compiled game module is unchanged.
+No new seed archive or seed-patch artifact was generated for this update.
+
+Seed generation, hosting and seed-patch creation are user-managed. Do not run
+Generate.py or create new playable seed/patch artifacts as routine verification;
+prefer option tests in memory. Package only the APWorld unless explicitly asked otherwise.
+
+## Previous complete validation: 0.3.2
+
+The expansion has 95 passing Python tests and 2,148 subtests covering selected
+movements, sanity filters, all 14 start descriptors, world portal gates, music
+permutation integrity, generation, packaging, persistence and transport.
+The 24 native binaries compile; 306 PAL2 PowerPC checks pass with explicit engine
+test doubles. This is not a full Dolphin playtest of the new expansion.
+
+The new checks include native pickup save requests/retries/deduplication, absence
+of fabricated clear flags, shallow/submerged water cases, forced lava damage,
+independent power-up/movement pools and the optional thirty-ring set.
+Inventory checks cover all eight native slots, receipts on map/in levels,
+duplicate acknowledgement, capacity, native save requests, locked stock-use
+rejection and unchanged Mario forms. Python checks cover filler weights and
+classification, inbox delivery and absence of implicit power-up unlocks.
+The 0.3.0 upgrade test retains the seed directory, journal and native save while
+replacing the code/config. These are automated engine doubles, not Dolphin playtests.
+
+See [expansion.md](expansion.md) for behavior and seed compatibility.
+
+## Commands
+
+```powershell
+$env:AP_TEST_WORLDS = 'newer_smbwii'
+.venv/Scripts/python.exe -m pytest worlds/newer_smbwii/test -q --disable-warnings
+.venv/Scripts/python.exe worlds/newer_smbwii/tools/build_game_patch.py
+.venv/Scripts/python.exe worlds/newer_smbwii/tools/test_native_hooks.py
+.venv/Scripts/python.exe worlds/newer_smbwii/build_apworld.py
+```
+
+---
+
+## Historical validation records
+
 # Current validation: 0.2.0
 
 - 70 Python tests and 738 subtests pass, including gameplay generation, distinct

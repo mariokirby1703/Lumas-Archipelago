@@ -93,7 +93,7 @@ async def exercise_gameplay_model(port, manifest):
             super().__init__()
             self.manifest = manifest
             self.data = mailbox(manifest, checked=0)
-            struct.pack_into(">II", self.data, 88, self.event_address, 4112)
+            struct.pack_into(">II", self.data, 88, self.event_address, 4152)
             struct.pack_into(">I", self.data, 60, 2)
             self.mask = 0
             self.lives = 0
@@ -112,10 +112,11 @@ async def exercise_gameplay_model(port, manifest):
                 struct.pack_into(">II", self.data, 120, int.from_bytes(data, "big"), 1)
             elif address == self.address + 96:
                 index, item = struct.unpack_from(">II", self.data, 100)
-                assert item == EXTRA_LIFE_ID
+                from ..Items import CONSUMABLE_IDS
+                assert item in CONSUMABLE_IDS
                 applied, = struct.unpack_from(">I", self.data, 72)
                 if index > applied:
-                    self.lives += 1
+                    self.lives += int(item == EXTRA_LIFE_ID)
                     struct.pack_into(">I", self.data, 72, index)
 
     engine = Model()
@@ -135,10 +136,16 @@ async def exercise_gameplay_model(port, manifest):
         try:
             await ctx.send_msgs([{"cmd": "Say", "text": "!getitem Run Unlock"}])
             await until(lambda: engine.mask & (1 << 8), "real AP receipt -> stage unlock commit")
+            inventory_test = tuple(map(int, manifest["slot_data"]["world_version"].split("."))) >= (0, 3, 2)
+            if inventory_test:
+                from ..Items import INVENTORY_ITEMS
+                await ctx.send_msgs([{"cmd": "Say", "text": "!getitem Inventory Star"}])
+                await until(lambda: struct.unpack_from(">I", engine.data, 104)[0] == INVENTORY_ITEMS["Inventory Star"]
+                            and ctx.journal.data["cursor"] == len(ctx.items_received),
+                            "real AP inventory receipt -> simulated native inbox acknowledgement")
             engine.check(0)
             await until(lambda: GAMEPLAY_BASE in ctx.checked_locations and len(ctx.items_received) >= 2,
                         "native event -> real server check and returned item")
-            struct.pack_into(">I", engine.data, 60, 1)
             await until(lambda: ctx.journal.data["cursor"] == len(ctx.items_received), "map acknowledgement")
             history = list(ctx.items_received)
             lives = engine.lives
@@ -158,6 +165,7 @@ async def exercise_gameplay_model(port, manifest):
             assert engine.lives == lives
             return {"server": "repository MultiServer.py", "authenticated": True,
                     "gameplay_check_registered": True, "real_unlock_receipt": "Run Unlock",
+                    "inventory_inbox_acknowledged": inventory_test,
                     "in_stage_unlock_acknowledged": True, "reconnect_restored_history": True,
                     "duplicate_check_deduplicated": True, "no_duplicate_life": True,
                     "native_memory": "simulated", "dolphin_tested": False}
@@ -187,7 +195,7 @@ async def exercise_game_model(port, manifest):
                 applied, = struct.unpack_from(">I", self.data, 72)
                 assert commit == index and item == EXTRA_LIFE_ID
                 if index > applied:
-                    self.lives += 1
+                    self.lives += int(item == EXTRA_LIFE_ID)
                     struct.pack_into(">I", self.data, 72, index)
 
     model = Model()

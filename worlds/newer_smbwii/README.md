@@ -1,3 +1,5 @@
+> **0.3.4:** See [current options, items and map behavior](docs/expansion.md). New YAML choices require a new seed; released 0.3.0/0.3.1 seeds can be prepared again without changing their item pools. Notes below include historical details.
+
 # Newer Super Mario Bros. Wii - Archipelago prototype
 
 Version **0.2.1** includes local `/give` and `/remove` commands, intro skipping

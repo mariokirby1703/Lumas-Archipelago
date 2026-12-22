@@ -48,7 +48,7 @@ class StarCoinWorldTest(DiagnosticWorldTest):
     options = {"test_mode": "star_coins"}
 
     def test_native_test_items_and_locations(self):
-        self.assertEqual({item.name for item in self.multiworld.itempool}, {"Extra Life"})
+        self.assertEqual({item.name for item in self.multiworld.itempool}, {"1-Up"})
         self.assertEqual(len(self.multiworld.get_locations(self.player)), 3)
         self.assertTrue(all("Palm Beach" in location.name for location in self.multiworld.get_locations(self.player)))
         self.assertEqual(self.world.fill_slot_data()["protocol_version"], 1)

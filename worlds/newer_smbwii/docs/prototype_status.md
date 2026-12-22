@@ -1,3 +1,5 @@
+> **0.3.1:** See [current options, items and map behavior](expansion.md). New YAML choices require a new seed; released 0.3.0 seeds can receive the save/swim fixes by preparing them again. Notes below include historical details.
+
 # Current update: 0.2.1
 
 Local give/remove overrides, intro skipping and the actual shell pickup gate are

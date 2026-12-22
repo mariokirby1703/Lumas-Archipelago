@@ -11,7 +11,7 @@ class NewerSMBWItem(Item):
     game = GAME
 
 
-item_name_to_id = {"Diagnostic Receipt": ITEM_ID, "Extra Life": EXTRA_LIFE_ID}
+item_name_to_id = {"Diagnostic Receipt": ITEM_ID, "1-Up": EXTRA_LIFE_ID}
 UNLOCKS = {name + " Unlock": code for name, code in
            json.loads(pkgutil.get_data(__package__, "data/unlocks.json")).items()}
 UNLOCK_BITS = {code: bit for bit, code in enumerate(UNLOCKS.values())}
@@ -25,3 +25,32 @@ def unlock_mask(items):
         if code in UNLOCK_BITS:
             mask |= 1 << UNLOCK_BITS[code]
     return mask
+
+COINS_ID = 0x4E530003
+POWERUP_ID = 0x4E530004
+STAR_COIN_ID = 0x4E530005
+TRAPS = {"Time Attack Trap": 0x4E530010, "Inverse Controls Trap": 0x4E530011, "Short Trap": 0x4E530012}
+# IDs follow Newer's eight stock-menu slots, not the player transformation IDs.
+INVENTORY_ITEMS = {"Inventory " + name: 0x4E530020 + slot for slot, name in enumerate(
+    ("Super Mushroom", "Fire Flower", "Propeller Mushroom", "Ice Flower",
+     "Penguin Suit", "Mini Mushroom", "Star", "Hammer Suit"))}
+FILLER_WEIGHTS = {"Coins": 140, "1-Up": 50, "Random Power-up": 2,
+                  **{name: 1 for name in INVENTORY_ITEMS}}
+CONSUMABLE_IDS = {EXTRA_LIFE_ID, COINS_ID, POWERUP_ID, *TRAPS.values(), *INVENTORY_ITEMS.values()}
+MAP_ITEMS = {EXTRA_LIFE_ID, COINS_ID, *INVENTORY_ITEMS.values()}
+MAP_DATA = json.loads(pkgutil.get_data(__package__, "data/map_catalogue.json"))
+PATH_ITEMS = {row["name"]: 0x4E550000 + bit for bit, row in enumerate(MAP_DATA["rights"])}
+PATH_BITS = {code: bit for bit, code in enumerate(PATH_ITEMS.values())}
+item_name_to_id.update({"Coins": COINS_ID, "Random Power-up": POWERUP_ID, "Star Coin": STAR_COIN_ID,
+                        **TRAPS, **PATH_ITEMS, **INVENTORY_ITEMS})
+
+
+def progression_snapshot(items):
+    paths = stars = 0
+    for item in items:
+        code = item.item if hasattr(item, "item") else item
+        if code in PATH_BITS:
+            paths |= 1 << PATH_BITS[code]
+        if code == STAR_COIN_ID:
+            stars += 1
+    return paths, stars

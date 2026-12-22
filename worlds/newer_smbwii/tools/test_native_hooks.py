@@ -198,6 +198,19 @@ def main():
     def checked(index):
         return bool(native.read(events + 16 + (index >> 5) * 4) & 1 << (index & 31))
 
+    # Explicit native save doubles: record flags and asynchronous save scheduling.
+    coin_flags = {}
+    coin_saves = []
+    save_busy = [False]
+    native.intercepts[native.address("GetBlock__8SaveFileFi")] = lambda: 0x81310000
+    native.intercepts[native.address("CheckIfWriting__8SaveFileFv")] = lambda: int(save_busy[0])
+    native.intercepts[native.address("GetLevelCondition__9SaveBlockFii")] = lambda: coin_flags.get(
+        (native.cpu.reg_read(reg.UC_PPC_REG_4), native.cpu.reg_read(reg.UC_PPC_REG_5)), 0)
+    def set_coin_condition():
+        key = (native.cpu.reg_read(reg.UC_PPC_REG_4), native.cpu.reg_read(reg.UC_PPC_REG_5))
+        coin_flags[key] = coin_flags.get(key, 0) | native.cpu.reg_read(reg.UC_PPC_REG_6)
+    native.intercepts[native.address("SetLevelCondition__9SaveBlockFiii")] = set_coin_condition
+    native.intercepts[native.address("SaveGame__FPvb")] = lambda: coin_saves.append(dict(coin_flags))
     # A coin setter reports a collected coin, never the uncollected/player-count sentinel 4.
     native.call("APStarCoin", 1, 4)
     assert not checked(1)
@@ -205,6 +218,20 @@ def main():
     assert checked(1)
     assert native.read(native.address("APCollectionCoins") + 4) == 0
     cases += 2
+    assert coin_flags == {(0, 0): 2} and coin_saves == [{(0, 0): 2}]
+    native.call("APStarCoin", 1, 0)
+    assert len(coin_saves) == 1  # Already persisted; no redundant NAND write.
+    save_busy[0] = True
+    native.call("APStarCoin", 0, 0)
+    assert coin_flags == {(0, 0): 3} and len(coin_saves) == 1
+    native.call("APFlushCoinSave__Fv")
+    assert len(coin_saves) == 1
+    save_busy[0] = False
+    native.call("APFlushCoinSave__Fv")
+    assert coin_saves[-1] == {(0, 0): 3} and len(coin_saves) == 2
+    native.call("APFlushCoinSave__Fv")
+    assert len(coin_saves) == 2
+    cases += 6
     # Start vs completion: the same ring activation creates no check until coin eight.
     native.mask(1 << 35)
     native.write(item + 4, 1)
@@ -252,50 +279,226 @@ def main():
     # Palm Beach has no secret exit in LevelInfo. A forged secret bit cannot invent a location.
     assert not checked(4)
     cases += 3
-    # Execute the real compiled warp connector search on a junction with a secret branch.
-    heap = [0x81200000]
-
-    def allocate():
-        value = heap[0]
-        heap[0] += (native.cpu.reg_read(reg.UC_PPC_REG_3) + 31) & ~31
-        return value
-
-    native.intercepts[native.address("__nwa__FUl")] = allocate
-    native.intercepts[native.address("__dla__FPv")] = lambda: None
-
-    def cstring(address):
-        value = bytearray()
-        while len(value) < 256:
-            byte = bytes(native.cpu.mem_read(address + len(value), 1))
-            if byte == b"\0":
-                return bytes(value)
-            value.extend(byte)
-        raise AssertionError("Unterminated test string")
-
-    native.intercepts[native.address("strcmp")] = lambda: int(
-        cstring(native.cpu.reg_read(reg.UC_PPC_REG_3)) != cstring(native.cpu.reg_read(reg.UC_PPC_REG_4)))
-    layer, node_array, path_array, availability = 0x81100000, 0x81101000, 0x81102000, 0x81103000
-    nodes = [0x81104000 + i * 0x80 for i in range(5)]
-    paths = [0x81105000 + i * 0x40 for i in range(4)]
-    for i, kind in enumerate((3, 1, 2, 2, 3)):  # CHANGE, STOP, LEVEL, secret LEVEL, other CHANGE
-        native.cpu.mem_write(nodes[i], b"\0" * 64)
-        native.cpu.mem_write(nodes[i] + 31, bytes([kind]))
-        native.write(node_array + i * 4, nodes[i])
-    native.cpu.mem_write(0x81106000, b"/Maps/WSEL.kpbin\0")
-    native.cpu.mem_write(0x81106100, b"/Maps/Bonus.kpbin\0")
-    native.write(nodes[0] + 40, 0x81106000)
-    native.write(nodes[4] + 40, 0x81106100)
-    for i, (start, end) in enumerate(((0, 1), (1, 2), (1, 3), (1, 4))):
-        native.cpu.mem_write(paths[i], b"\0" * 32)
-        native.write(paths[i], nodes[start])
-        native.write(paths[i] + 4, nodes[end])
-        native.write(path_array + i * 4, paths[i])
-    native.cpu.mem_write(layer, struct.pack(">6I", 2, 0, len(nodes), node_array, len(paths), path_array))
-    native.call("APOpenWarpPaths__FP10dKPLayer_sPUcb", layer, availability, 0)
-    assert bytes(native.cpu.mem_read(availability, 4)) == b"\x03\x03\0\0"
-    assert bytes(native.cpu.mem_read(paths[2] + 16, 1)) == b"\0"
-    assert bytes(native.cpu.mem_read(paths[3] + 16, 1)) == b"\0"
+    # Apply the real extracted path rules, rather than forcing every warp connector open.
+    data = json.loads((ROOT / "data/map_catalogue.json").read_text(encoding="utf-8"))
+    rules = [row for row in data["paths"] if row["map"] == 0]
+    path_count = max(row["path"] for row in rules) + 1
+    layer, pointers, availability = 0x81100000, 0x81101000, 0x81103000
+    for i in range(path_count):
+        path = 0x81104000 + i * 32
+        native.cpu.mem_write(path, b"\0" * 32)
+        native.write(pointers + i * 4, path)
+    native.cpu.mem_write(layer, struct.pack(">6I", 2, 0, 0, 0, path_count, pointers))
+    selected = rules[0]["bit"]
+    native.write(events + 4144, (1 << selected) & 0xFFFFFFFF)
+    native.write(events + 4148, (1 << selected) >> 32)
+    native.call("APApplyMapRights__FP10dKPLayer_sPUci", layer, availability, 0)
+    for rule in rules:
+        assert bytes(native.cpu.mem_read(availability + rule["path"], 1)) == bytes([3 if rule["bit"] == selected else 0])
+        cases += 1
+    # Currency uses AP-owned Star Coin receipts and known purchases, never raw native pickups.
+    native.write(native.address("apSettings") + 16, 3)
+    native.write(events + 4120, 20)
+    native.write(events + 4124, 1)
+    native.call("APExpansionSync__Fv")
+    assert native.call("APShopCurrency__Fv") == 19
+    assert native.call("APShopCanBuy__Fii", 0, 0) == 0
+    assert native.call("APShopCanBuy__Fii", 0, 1) == 1
     cases += 3
+    # Native item execution: stage-only traps wait on the map, then acknowledge actual application.
+    actor, save, timer = 0x81300000, 0x81310000, 0x81320000
+    native.write(native.address("Player_ID"), 0)
+    native.write(native.address("Player_Lives"), 5)
+    native.write(native.address("GameTimer"), timer)
+    native.intercepts[native.address("GetBlock__8SaveFileFi")] = lambda: save
+    native.intercepts[native.address("GetSpecificPlayerActor")] = lambda: actor
+    timer_values = []
+    native.intercepts[native.address("APSetTimer")] = lambda: timer_values.append(native.cpu.reg_read(reg.UC_PPC_REG_4))
+    native.write(mailbox + 96, 1); native.write(mailbox + 100, 1); native.write(mailbox + 104, 0x4E530010)
+    native.call("APHandleInbox__Fbb", 1, 0)
+    assert native.read(mailbox + 72) == 0
+    native.call("APHandleInbox__Fbb", 1, 1)
+    assert timer_values == [100] and native.read(mailbox + 72) == 1
+    native.call("APHandleInbox__Fbb", 1, 1)
+    assert timer_values == [100]
+    cases += 3
+    native.write(mailbox + 96, 2); native.write(mailbox + 100, 2); native.write(mailbox + 104, 0x4E530011)
+    native.call("APHandleInbox__Fbb", 1, 1)
+    assert native.read(events + 4140) == 1800
+    key = 0x81330000
+    native.cpu.mem_write(key, b"\0" * 64)
+    native.cpu.mem_write(key + 4, struct.pack(">HH", 0x108, 1))
+    native.call("APAfterKeyUpdate", key)
+    assert bytes(native.cpu.mem_read(key + 4, 4)) == struct.pack(">HH", 0x104, 2)
+    cases += 2
+    powers = []
+    def power_change():
+        power = native.cpu.reg_read(reg.UC_PPC_REG_4)
+        native.write(actor + 0x1090, power); powers.append(power)
+        return 1
+    native.intercepts[native.address("dAcPy_c__ChangePowerupWithAnimation")] = power_change
+    native.intercepts[native.address("APEndStar")] = lambda: None
+    native.write(actor + 0x1090, 7)
+    native.write(mailbox + 96, 3); native.write(mailbox + 100, 3); native.write(mailbox + 104, 0x4E530012)
+    native.call("APHandleInbox__Fbb", 1, 1)
+    assert powers == [0] and native.read(actor + 0x1090) == 0
+    cases += 1
+    coins = [10]
+    native.intercepts[native.address("APIncCoin")] = lambda: coins.__setitem__(0, coins[0] + 1)
+    native.write(mailbox + 96, 4); native.write(mailbox + 100, 4); native.write(mailbox + 104, 0x4E530003)
+    native.call("APHandleInbox__Fbb", 1, 1)
+    assert 11 <= coins[0] <= 109
+    count = coins[0]
+    native.call("APHandleInbox__Fbb", 1, 1)
+    assert coins[0] == count
+    cases += 2
+    # Touch the actual Palm Beach checkpoint; reject an unrelated actor and locked ability.
+    physics, other = 0x81340000, 0x81340100
+    native.cpu.mem_write(physics + 4, struct.pack(">I", item))
+    native.cpu.mem_write(other + 4, struct.pack(">I", actor))
+    native.cpu.mem_write(item + 0xAC, struct.pack(">3f", 3416.0, -624.0, 0.0))
+    native.cpu.mem_write(native.address("APStartInfo"), b"\0" * 16)
+    native.mask(0)
+    native.call("APAfterCheckpoint", physics, other)
+    assert not checked(28000)
+    native.mask(1 << 34)
+    native.call("APAfterCheckpoint", physics, other)
+    assert checked(28000)
+    cases += 2
+    # Touch/shallow flags preserve jumping; only head-submerged water invokes forced lava damage.
+    hazards = []
+    native.intercepts[native.address("APForcedDamage")] = lambda: hazards.append(
+        (native.cpu.reg_read(reg.UC_PPC_REG_3), native.cpu.reg_read(reg.UC_PPC_REG_4),
+         native.cpu.reg_read(reg.UC_PPC_REG_5))) or 1
+    for water, mask, fatal in ((0, 0, False), (0x8000, 0, False), (0xC000, 0, False),
+                                (0x10000, 0, True), (0x1C000, 0, True), (0x10000, 1 << 21, False)):
+        native.mask(mask)
+        native.write(actor + 0x10D4, water)
+        before = len(hazards)
+        native.call("APCheckSwimHazard", actor)
+        assert len(hazards) == before + int(fatal)
+        if fatal: assert hazards[-1] == (actor, 0, 7)
+        cases += 1
+    # Global jump entry points are no longer patched by Swim.
+    hook_rows = json.loads((ROOT / "game_patch/hooks.json").read_text())
+    assert not any(row["name"] in ("SwimButton", "SwimTrigger") for row in hook_rows)
+    cases += 1
+    # All eight inventory receipts use Newer's stock slots, even before unlocking.
+    stock = save + 9
+    native.cpu.mem_write(stock, b"\0" * 8 + b"\xA5")
+    native.write(actor + 0x1090, 5)
+    native.mask(0)
+    inventory_saves = []
+    native.intercepts[native.address("SaveGame__FPvb")] = lambda: inventory_saves.append(bytes(native.cpu.mem_read(stock, 8)))
+    for slot, bit in enumerate((0, 1, 4, 2, 3, 5, 6, 7)):
+        index = 10 + slot
+        native.write(mailbox + 96, index); native.write(mailbox + 100, index)
+        native.write(mailbox + 104, 0x4E530020 + slot)
+        native.call("APHandleInbox__Fbb", 1, slot % 2)  # Map and course receipts.
+        expected = b"\x01" * (slot + 1) + b"\0" * (7 - slot)
+        assert bytes(native.cpu.mem_read(stock, 8)) == expected
+        assert native.read(mailbox + 72) == index and native.read(actor + 0x1090) == 5
+        native.call("APHandleInbox__Fbb", 1, slot % 2)
+        assert bytes(native.cpu.mem_read(stock, 8)) == expected
+        native.cpu.mem_write(item, b"\x01")
+        assert native.call("APHookStockPowerup", slot, 5, item) == 5
+        assert bytes(native.cpu.mem_read(item, 1)) == b"\0"
+        assert bytes(native.cpu.mem_read(stock, 8)) == expected  # Rejection cannot consume the stock.
+        native.mask(1 << bit)
+        assert native.call("APGate", 108, slot) == 1
+        native.mask(0)
+        cases += 5
+    assert len(inventory_saves) == 8 and inventory_saves[-1] == b"\x01" * 8
+    assert bytes(native.cpu.mem_read(stock + 8, 1)) == b"\xA5"
+    native.cpu.mem_write(stock + 4, b"\x63")
+    native.write(mailbox + 96, 20); native.write(mailbox + 100, 20); native.write(mailbox + 104, 0x4E530024)
+    save_busy[0] = True
+    native.call("APHandleInbox__Fbb", 1, 0)
+    assert bytes(native.cpu.mem_read(stock + 4, 1)) == b"\x63" and native.read(mailbox + 72) == 20
+    assert len(inventory_saves) == 8
+    save_busy[0] = False
+    native.call("APFlushCoinSave__Fv")
+    assert len(inventory_saves) == 9
+    native.call("APFlushCoinSave__Fv")
+    assert len(inventory_saves) == 9
+    cases += 5
+    # Actual compiled System patch enables native exit eligibility without touching a clear flag.
+    import yaml
+    build = json.loads((ROOT / "data/game_build.json").read_text())["build_id"]
+    work = ROOT / "local" / ("ap-build-" + build) / "Kamek"
+    patch_data = (work / "Build_NewerProject/SystemEU_2.bin").read_bytes()
+    position, patches = 0, {}
+    while True:
+        control, = struct.unpack_from(">I", patch_data, position); position += 4
+        if control == 0xFFFFFFFF: break
+        if control & 0x80000000:
+            address, length = control, 4
+        else:
+            address, = struct.unpack_from(">I", patch_data, position); position += 4
+            length = control * 4
+        assert position + length <= len(patch_data)
+        patches[address] = patch_data[position:position + length]; position += length
+    processed = yaml.safe_load((work / "processed/archipelago.yaml").read_text())
+    exit_hook = next(h for h in processed["hooks"] if h["name"] == "APExitCourseAnytime")
+    exit_address = exit_hook["addr_pal2"]
+    assert patches[exit_address] == bytes.fromhex("38600301")
+    native.cpu.mem_write(exit_address, patches[exit_address] + bytes.fromhex("4e800020"))
+    native.symbols["APTestPauseExitEligibility"] = exit_address
+    assert native.call("APTestPauseExitEligibility") == 0x301
+    cases += 2
+    # The real compiled final-Bowser Outro invokes the event before the cinematic engine calls.
+    outro = next(n for n in native.symbols if n.startswith("beginState_Outro__") and "CaptainBowser" in n)
+    native.call(outro, item, stops=(native.address("APRecordBowserDefeated"),))
+    assert native.stopped == native.address("APRecordBowserDefeated")
+    goal_index = (7 * 42 + 24) * 64 + 3
+    assert not checked(goal_index)
+    native.intercepts[native.address("GetLevelCondition__9SaveBlockFii")] = lambda: coin_flags.get(
+        (native.cpu.reg_read(reg.UC_PPC_REG_4), native.cpu.reg_read(reg.UC_PPC_REG_5)), 0)
+    for world, level, replay in ((6, 24, 0), (7, 23, 0), (7, 24, 1)):
+        info = bytearray(16); info[12] = world; info[13] = level; info[7] = replay
+        native.cpu.mem_write(native.address("APStartInfo"), bytes(info))
+        native.call("APRecordBowserDefeated")
+        assert not checked(goal_index)
+        cases += 1
+    info[7] = 0
+    native.cpu.mem_write(native.address("APStartInfo"), bytes(info))
+    native.call("APRecordBowserDefeated")
+    assert checked(goal_index) and coin_flags[(7, 24)] == 0x10
+    saved = len(inventory_saves)
+    native.call("APRecordBowserDefeated")
+    assert len(inventory_saves) == saved
+    cases += 3
+    # Each AP slot debits once immediately; restored purchase history remains sold out.
+    for index in range(30000, 30060):
+        ptr = events + 16 + (index >> 5) * 4
+        native.write(ptr, native.read(ptr) & ~(1 << (index & 31)))
+    native.write(events + 4120, 210)
+    native.write(events + 4124, 0); native.write(events + 4128, 0)
+    native.call("APExpansionSync__Fv")
+    expected_cash = 210
+    for i in range(60):
+        shop, purchase = divmod(i, 6)
+        assert native.call("APShopCanBuy__Fii", shop, purchase) == 1
+        native.call("APRecordShop__Fii", shop, purchase)
+        expected_cash -= (1, 2, 2, 3, 5, 8)[purchase]
+        assert native.call("APShopCurrency__Fv") == expected_cash
+        assert native.call("APShopCanBuy__Fii", shop, purchase) == 0
+        native.call("APRecordShop__Fii", shop, purchase)
+        assert native.call("APShopCurrency__Fv") == expected_cash
+        native.call("APExpansionSync__Fv")
+        assert native.call("APShopCurrency__Fv") == expected_cash
+        cases += 5
+    for index in range(30000, 30060):
+        ptr = events + 16 + (index >> 5) * 4
+        native.write(ptr, native.read(ptr) & ~(1 << (index & 31)))
+    native.write(events + 4124, 0xFFFFFFFF); native.write(events + 4128, 0xFFFFFFF)
+    native.call("APExpansionSync__Fv")
+    assert native.call("APShopCurrency__Fv") == 0
+    assert all(native.call("APShopCanBuy__Fii", i // 6, i % 6) == 0 for i in range(60))
+    for shop, purchase in ((-1, 0), (10, 0), (0, -1), (0, 6)):
+        assert native.call("APShopCanBuy__Fii", shop, purchase) == 0
+        cases += 1
+    cases += 2
     result = {"build_id": json.loads((ROOT / "data/game_build.json").read_text())["build_id"],
               "ppc_cases_passed": cases, "scope": "compiled PAL2 hooks with explicit engine test doubles; not a full Dolphin playtest"}
     (ROOT / "local/unlocks/native-tests.json").write_text(json.dumps(result, indent=2) + "\n")
