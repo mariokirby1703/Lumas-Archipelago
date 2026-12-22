@@ -1,0 +1,55 @@
+"""The versioned, big-endian mailbox owned by the combined Kamek module."""
+import hashlib
+import json
+import pkgutil
+import struct
+
+MAGIC = b"NSMWAP01"
+SIZE = 128
+INBOX_OFFSET = 96
+
+
+def resource_bytes(name):
+    data = pkgutil.get_data(__package__, name)
+    if data is None:
+        raise RuntimeError(f"Missing Newer AP resource: {name}")
+    return data
+
+
+def build_id():
+    return bytes.fromhex(json.loads(resource_bytes("data/game_build.json"))["build_id"])
+
+
+def compatible_seed_builds():
+    data = json.loads(resource_bytes("data/game_build.json"))
+    return {data["build_id"], *data.get("compatible_seed_builds", [])}
+
+
+def seed_digest(seed):
+    return hashlib.sha256(seed.encode("utf-8")).digest()[:16]
+
+
+def config_bytes(manifest):
+    return (struct.pack(">8sII16sI16s", b"NSMWAPC1", 1, 64,
+                        seed_digest(manifest["slot_data"]["seed_name"]), manifest["player"], build_id())
+            + struct.pack(">III", int(manifest["slot_data"].get("gameplay_unlocks", 0)), 0, 0))
+
+
+def decode_snapshot(data, manifest):
+    if len(data) != SIZE or data[:8] != MAGIC or struct.unpack_from(">II", data, 8) != (1, SIZE):
+        raise ValueError("Waiting for the matching Newer AP game patch.")
+    if data[16:32] != build_id() or data[32:48] != seed_digest(manifest["slot_data"]["seed_name"]):
+        raise ValueError("Incorrect game build or seed. Launch this seed's game descriptor.")
+    slot, sequence, heartbeat, state, save_slot, checked, applied, error, high, low = struct.unpack_from(">10I", data, 48)
+    if slot != manifest["player"]:
+        raise ValueError("Incorrect player slot.")
+    if sequence & 1:
+        raise ValueError("Game snapshot changed while reading; retrying.")
+    if checked & ~7 or state not in (0, 1, 2):
+        raise ValueError("Invalid game mailbox state.")
+    return {"sequence": sequence, "heartbeat": heartbeat, "state": state, "save_slot": save_slot,
+            "checked": checked, "applied": applied, "error": error, "session": f"{high:08x}{low:08x}",
+            "events_address": struct.unpack_from(">I", data, 88)[0],
+            "events_size": struct.unpack_from(">I", data, 92)[0],
+            "unlock_ack": struct.unpack_from(">I", data, 120)[0],
+            "unlock_ready": struct.unpack_from(">I", data, 124)[0]}

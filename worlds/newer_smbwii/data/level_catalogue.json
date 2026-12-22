@@ -1,0 +1,1314 @@
+[
+  {
+    "world_slot": 0,
+    "level_slot": 0,
+    "display_world": 1,
+    "display_level": 1,
+    "name": "Palm Beach",
+    "flags": 18
+  },
+  {
+    "world_slot": 0,
+    "level_slot": 1,
+    "display_world": 1,
+    "display_level": 2,
+    "name": "Yoshi Woods",
+    "flags": 18
+  },
+  {
+    "world_slot": 0,
+    "level_slot": 2,
+    "display_world": 1,
+    "display_level": 3,
+    "name": "Springwater Swamp",
+    "flags": 18
+  },
+  {
+    "world_slot": 0,
+    "level_slot": 3,
+    "display_world": 1,
+    "display_level": 4,
+    "name": "Growing Greenwood",
+    "flags": 18
+  },
+  {
+    "world_slot": 0,
+    "level_slot": 4,
+    "display_world": 1,
+    "display_level": 5,
+    "name": "Fuzzy Canyon",
+    "flags": 18
+  },
+  {
+    "world_slot": 0,
+    "level_slot": 5,
+    "display_world": 1,
+    "display_level": 6,
+    "name": "Rainshed Pond",
+    "flags": 50
+  },
+  {
+    "world_slot": 0,
+    "level_slot": 6,
+    "display_world": 1,
+    "display_level": 7,
+    "name": "Tangle Temple",
+    "flags": 18
+  },
+  {
+    "world_slot": 0,
+    "level_slot": 7,
+    "display_world": 1,
+    "display_level": 8,
+    "name": "Switch Shift Grove",
+    "flags": 50
+  },
+  {
+    "world_slot": 0,
+    "level_slot": 14,
+    "display_world": 1,
+    "display_level": 21,
+    "name": "Timber Tower",
+    "flags": 18
+  },
+  {
+    "world_slot": 0,
+    "level_slot": 24,
+    "display_world": 1,
+    "display_level": 23,
+    "name": "Creepcrack Castle",
+    "flags": 18
+  },
+  {
+    "world_slot": 0,
+    "level_slot": 30,
+    "display_world": 1,
+    "display_level": 41,
+    "name": "Yellow Switch Palace",
+    "flags": 16
+  },
+  {
+    "world_slot": 0,
+    "level_slot": 32,
+    "display_world": 1,
+    "display_level": 38,
+    "name": "Challenge House A",
+    "flags": 0
+  },
+  {
+    "world_slot": 0,
+    "level_slot": 33,
+    "display_world": 1,
+    "display_level": 36,
+    "name": "Yoshi Music House",
+    "flags": 0
+  },
+  {
+    "world_slot": 0,
+    "level_slot": 37,
+    "display_world": 1,
+    "display_level": 27,
+    "name": "Derelict Airship",
+    "flags": 18
+  },
+  {
+    "world_slot": 0,
+    "level_slot": 40,
+    "display_world": 1,
+    "display_level": 29,
+    "name": "Yoshi House",
+    "flags": 0
+  },
+  {
+    "world_slot": 0,
+    "level_slot": 98,
+    "display_world": 1,
+    "display_level": 37,
+    "name": "Island Store",
+    "flags": 0
+  },
+  {
+    "world_slot": 1,
+    "level_slot": 0,
+    "display_world": 2,
+    "display_level": 1,
+    "name": "Cactus Cove",
+    "flags": 18
+  },
+  {
+    "world_slot": 1,
+    "level_slot": 1,
+    "display_world": 2,
+    "display_level": 2,
+    "name": "Gushing Gutter",
+    "flags": 1042
+  },
+  {
+    "world_slot": 1,
+    "level_slot": 2,
+    "display_world": 2,
+    "display_level": 3,
+    "name": "Dripdrop Drains",
+    "flags": 1042
+  },
+  {
+    "world_slot": 1,
+    "level_slot": 3,
+    "display_world": 2,
+    "display_level": 4,
+    "name": "Cascade Chasm",
+    "flags": 1042
+  },
+  {
+    "world_slot": 1,
+    "level_slot": 4,
+    "display_world": 2,
+    "display_level": 5,
+    "name": "Barrelband Wilds",
+    "flags": 50
+  },
+  {
+    "world_slot": 1,
+    "level_slot": 5,
+    "display_world": 2,
+    "display_level": 6,
+    "name": "Urchin Seasands",
+    "flags": 18
+  },
+  {
+    "world_slot": 1,
+    "level_slot": 6,
+    "display_world": 2,
+    "display_level": 7,
+    "name": "Windworn Dunes",
+    "flags": 18
+  },
+  {
+    "world_slot": 1,
+    "level_slot": 7,
+    "display_world": 2,
+    "display_level": 8,
+    "name": "Searing Sands",
+    "flags": 18
+  },
+  {
+    "world_slot": 1,
+    "level_slot": 8,
+    "display_world": 2,
+    "display_level": 9,
+    "name": "Pillar Pass",
+    "flags": 50
+  },
+  {
+    "world_slot": 1,
+    "level_slot": 9,
+    "display_world": 2,
+    "display_level": 20,
+    "name": "Fossil Tunnel",
+    "flags": 18
+  },
+  {
+    "world_slot": 1,
+    "level_slot": 14,
+    "display_world": 2,
+    "display_level": 21,
+    "name": "Pipeline Tower",
+    "flags": 1042
+  },
+  {
+    "world_slot": 1,
+    "level_slot": 24,
+    "display_world": 2,
+    "display_level": 23,
+    "name": "Pyramid Castle",
+    "flags": 18
+  },
+  {
+    "world_slot": 1,
+    "level_slot": 32,
+    "display_world": 2,
+    "display_level": 38,
+    "name": "Challenge House B",
+    "flags": 0
+  },
+  {
+    "world_slot": 1,
+    "level_slot": 33,
+    "display_world": 2,
+    "display_level": 36,
+    "name": "Desert Music House",
+    "flags": 0
+  },
+  {
+    "world_slot": 1,
+    "level_slot": 37,
+    "display_world": 2,
+    "display_level": 27,
+    "name": "Sandship",
+    "flags": 18
+  },
+  {
+    "world_slot": 1,
+    "level_slot": 98,
+    "display_world": 2,
+    "display_level": 37,
+    "name": "Dusty Drugstore",
+    "flags": 0
+  },
+  {
+    "world_slot": 2,
+    "level_slot": 0,
+    "display_world": 3,
+    "display_level": 1,
+    "name": "Chomproller Heights",
+    "flags": 18
+  },
+  {
+    "world_slot": 2,
+    "level_slot": 1,
+    "display_world": 3,
+    "display_level": 3,
+    "name": "Butterwood Crossing",
+    "flags": 50
+  },
+  {
+    "world_slot": 2,
+    "level_slot": 2,
+    "display_world": 3,
+    "display_level": 2,
+    "name": "Grimymole Mine",
+    "flags": 18
+  },
+  {
+    "world_slot": 2,
+    "level_slot": 3,
+    "display_world": 3,
+    "display_level": 4,
+    "name": "Wobbleshroom Bluffs",
+    "flags": 18
+  },
+  {
+    "world_slot": 2,
+    "level_slot": 4,
+    "display_world": 3,
+    "display_level": 5,
+    "name": "Fungi Pit",
+    "flags": 18
+  },
+  {
+    "world_slot": 2,
+    "level_slot": 5,
+    "display_world": 3,
+    "display_level": 6,
+    "name": "Bubble Basin",
+    "flags": 18
+  },
+  {
+    "world_slot": 2,
+    "level_slot": 6,
+    "display_world": 3,
+    "display_level": 7,
+    "name": "Slanty Shroomroad",
+    "flags": 18
+  },
+  {
+    "world_slot": 2,
+    "level_slot": 14,
+    "display_world": 3,
+    "display_level": 21,
+    "name": "Burnblaze Tower",
+    "flags": 18
+  },
+  {
+    "world_slot": 2,
+    "level_slot": 24,
+    "display_world": 3,
+    "display_level": 23,
+    "name": "Moltenwire Castle",
+    "flags": 18
+  },
+  {
+    "world_slot": 2,
+    "level_slot": 32,
+    "display_world": 3,
+    "display_level": 38,
+    "name": "Challenge House C",
+    "flags": 0
+  },
+  {
+    "world_slot": 2,
+    "level_slot": 33,
+    "display_world": 3,
+    "display_level": 36,
+    "name": "Mushroom Music House",
+    "flags": 0
+  },
+  {
+    "world_slot": 2,
+    "level_slot": 37,
+    "display_world": 3,
+    "display_level": 27,
+    "name": "Capshroom Airship",
+    "flags": 18
+  },
+  {
+    "world_slot": 2,
+    "level_slot": 98,
+    "display_world": 3,
+    "display_level": 37,
+    "name": "Mountain Mall",
+    "flags": 0
+  },
+  {
+    "world_slot": 3,
+    "level_slot": 0,
+    "display_world": 4,
+    "display_level": 1,
+    "name": "Bamboo Steppes",
+    "flags": 18
+  },
+  {
+    "world_slot": 3,
+    "level_slot": 1,
+    "display_world": 4,
+    "display_level": 2,
+    "name": "Flipblock Orchard",
+    "flags": 18
+  },
+  {
+    "world_slot": 3,
+    "level_slot": 2,
+    "display_world": 4,
+    "display_level": 3,
+    "name": "Cherry Falls",
+    "flags": 18
+  },
+  {
+    "world_slot": 3,
+    "level_slot": 3,
+    "display_world": 4,
+    "display_level": 4,
+    "name": "Petal Lake",
+    "flags": 50
+  },
+  {
+    "world_slot": 3,
+    "level_slot": 4,
+    "display_world": 4,
+    "display_level": 5,
+    "name": "Vine Chasm",
+    "flags": 18
+  },
+  {
+    "world_slot": 3,
+    "level_slot": 5,
+    "display_world": 4,
+    "display_level": 20,
+    "name": "Hilltop Town",
+    "flags": 50
+  },
+  {
+    "world_slot": 3,
+    "level_slot": 6,
+    "display_world": 4,
+    "display_level": 6,
+    "name": "Rooftop Hop",
+    "flags": 18
+  },
+  {
+    "world_slot": 3,
+    "level_slot": 7,
+    "display_world": 4,
+    "display_level": 7,
+    "name": "Thunder Bridge",
+    "flags": 18
+  },
+  {
+    "world_slot": 3,
+    "level_slot": 14,
+    "display_world": 4,
+    "display_level": 21,
+    "name": "Blossom Tower",
+    "flags": 18
+  },
+  {
+    "world_slot": 3,
+    "level_slot": 24,
+    "display_world": 4,
+    "display_level": 23,
+    "name": "Samurai Castle",
+    "flags": 18
+  },
+  {
+    "world_slot": 3,
+    "level_slot": 30,
+    "display_world": 4,
+    "display_level": 42,
+    "name": "The Green Switch Palace",
+    "flags": 16
+  },
+  {
+    "world_slot": 3,
+    "level_slot": 32,
+    "display_world": 4,
+    "display_level": 38,
+    "name": "Challenge House D",
+    "flags": 0
+  },
+  {
+    "world_slot": 3,
+    "level_slot": 33,
+    "display_world": 4,
+    "display_level": 36,
+    "name": "Village Music House",
+    "flags": 0
+  },
+  {
+    "world_slot": 3,
+    "level_slot": 37,
+    "display_world": 4,
+    "display_level": 27,
+    "name": "Nutscrew Airship",
+    "flags": 18
+  },
+  {
+    "world_slot": 3,
+    "level_slot": 98,
+    "display_world": 4,
+    "display_level": 37,
+    "name": "Sakura Souvenirs",
+    "flags": 0
+  },
+  {
+    "world_slot": 4,
+    "level_slot": 0,
+    "display_world": 5,
+    "display_level": 1,
+    "name": "Snowfield Tundra",
+    "flags": 18
+  },
+  {
+    "world_slot": 4,
+    "level_slot": 1,
+    "display_world": 5,
+    "display_level": 2,
+    "name": "Snowball Field",
+    "flags": 18
+  },
+  {
+    "world_slot": 4,
+    "level_slot": 2,
+    "display_world": 5,
+    "display_level": 3,
+    "name": "Frosty Highlands",
+    "flags": 18
+  },
+  {
+    "world_slot": 4,
+    "level_slot": 3,
+    "display_world": 5,
+    "display_level": 4,
+    "name": "Frostbite Ridge",
+    "flags": 18
+  },
+  {
+    "world_slot": 4,
+    "level_slot": 4,
+    "display_world": 5,
+    "display_level": 5,
+    "name": "Snowfall Peak",
+    "flags": 50
+  },
+  {
+    "world_slot": 4,
+    "level_slot": 5,
+    "display_world": 5,
+    "display_level": 6,
+    "name": "Molten Icelifts",
+    "flags": 18
+  },
+  {
+    "world_slot": 4,
+    "level_slot": 6,
+    "display_world": 5,
+    "display_level": 7,
+    "name": "Penguin Heatbath",
+    "flags": 1042
+  },
+  {
+    "world_slot": 4,
+    "level_slot": 7,
+    "display_world": 5,
+    "display_level": 20,
+    "name": "Lavafrost Cavern",
+    "flags": 1042
+  },
+  {
+    "world_slot": 4,
+    "level_slot": 8,
+    "display_world": 5,
+    "display_level": 8,
+    "name": "Magma Iceburrow",
+    "flags": 1074
+  },
+  {
+    "world_slot": 4,
+    "level_slot": 9,
+    "display_world": 5,
+    "display_level": 9,
+    "name": "Glacier Lavalake",
+    "flags": 1042
+  },
+  {
+    "world_slot": 4,
+    "level_slot": 14,
+    "display_world": 5,
+    "display_level": 21,
+    "name": "Crystalfrost Tower",
+    "flags": 18
+  },
+  {
+    "world_slot": 4,
+    "level_slot": 24,
+    "display_world": 5,
+    "display_level": 23,
+    "name": "Chillsear Castle",
+    "flags": 18
+  },
+  {
+    "world_slot": 4,
+    "level_slot": 33,
+    "display_world": 5,
+    "display_level": 36,
+    "name": "Frosty Music House",
+    "flags": 0
+  },
+  {
+    "world_slot": 4,
+    "level_slot": 37,
+    "display_world": 5,
+    "display_level": 27,
+    "name": "Snowdrift Airship",
+    "flags": 18
+  },
+  {
+    "world_slot": 4,
+    "level_slot": 98,
+    "display_world": 5,
+    "display_level": 37,
+    "name": "Glacial Market",
+    "flags": 0
+  },
+  {
+    "world_slot": 5,
+    "level_slot": 0,
+    "display_world": 6,
+    "display_level": 1,
+    "name": "Bonechill Shaft",
+    "flags": 18
+  },
+  {
+    "world_slot": 5,
+    "level_slot": 1,
+    "display_world": 6,
+    "display_level": 2,
+    "name": "Pumpkin Road",
+    "flags": 18
+  },
+  {
+    "world_slot": 5,
+    "level_slot": 2,
+    "display_world": 6,
+    "display_level": 3,
+    "name": "Fog Cemetery",
+    "flags": 50
+  },
+  {
+    "world_slot": 5,
+    "level_slot": 3,
+    "display_world": 6,
+    "display_level": 4,
+    "name": "Glowlit Manor",
+    "flags": 18
+  },
+  {
+    "world_slot": 5,
+    "level_slot": 4,
+    "display_world": 6,
+    "display_level": 5,
+    "name": "Moonlit Woods",
+    "flags": 18
+  },
+  {
+    "world_slot": 5,
+    "level_slot": 5,
+    "display_world": 6,
+    "display_level": 6,
+    "name": "Cawcaw Treeway",
+    "flags": 50
+  },
+  {
+    "world_slot": 5,
+    "level_slot": 6,
+    "display_world": 6,
+    "display_level": 20,
+    "name": "Colossus House",
+    "flags": 18
+  },
+  {
+    "world_slot": 5,
+    "level_slot": 7,
+    "display_world": 6,
+    "display_level": 7,
+    "name": "Drenched Gloomlake",
+    "flags": 18
+  },
+  {
+    "world_slot": 5,
+    "level_slot": 8,
+    "display_world": 6,
+    "display_level": 8,
+    "name": "Buried Boneyard",
+    "flags": 18
+  },
+  {
+    "world_slot": 5,
+    "level_slot": 14,
+    "display_world": 6,
+    "display_level": 21,
+    "name": "Spookloft Tower",
+    "flags": 18
+  },
+  {
+    "world_slot": 5,
+    "level_slot": 24,
+    "display_world": 6,
+    "display_level": 23,
+    "name": "Delusion Castle",
+    "flags": 18
+  },
+  {
+    "world_slot": 5,
+    "level_slot": 32,
+    "display_world": 6,
+    "display_level": 38,
+    "name": "Challenge House E",
+    "flags": 0
+  },
+  {
+    "world_slot": 5,
+    "level_slot": 33,
+    "display_world": 6,
+    "display_level": 36,
+    "name": "Haunted Music House",
+    "flags": 0
+  },
+  {
+    "world_slot": 5,
+    "level_slot": 37,
+    "display_world": 6,
+    "display_level": 27,
+    "name": "Shipwreck Galleon",
+    "flags": 18
+  },
+  {
+    "world_slot": 5,
+    "level_slot": 98,
+    "display_world": 6,
+    "display_level": 37,
+    "name": "Haunted Emporium",
+    "flags": 0
+  },
+  {
+    "world_slot": 6,
+    "level_slot": 0,
+    "display_world": 7,
+    "display_level": 1,
+    "name": "Shy Guy Peaks",
+    "flags": 50
+  },
+  {
+    "world_slot": 6,
+    "level_slot": 1,
+    "display_world": 7,
+    "display_level": 2,
+    "name": "Paratroopa Peaks",
+    "flags": 18
+  },
+  {
+    "world_slot": 6,
+    "level_slot": 2,
+    "display_world": 7,
+    "display_level": 3,
+    "name": "Beanstalk Ascent",
+    "flags": 18
+  },
+  {
+    "world_slot": 6,
+    "level_slot": 3,
+    "display_world": 7,
+    "display_level": 4,
+    "name": "Spacedust Heap",
+    "flags": 1042
+  },
+  {
+    "world_slot": 6,
+    "level_slot": 4,
+    "display_world": 7,
+    "display_level": 5,
+    "name": "Asteroid Belt",
+    "flags": 1074
+  },
+  {
+    "world_slot": 6,
+    "level_slot": 5,
+    "display_world": 7,
+    "display_level": 6,
+    "name": "Spintop Nebula",
+    "flags": 1042
+  },
+  {
+    "world_slot": 6,
+    "level_slot": 6,
+    "display_world": 7,
+    "display_level": 7,
+    "name": "Star Haven",
+    "flags": 1042
+  },
+  {
+    "world_slot": 6,
+    "level_slot": 7,
+    "display_world": 7,
+    "display_level": 8,
+    "name": "Starfruit Garden",
+    "flags": 1042
+  },
+  {
+    "world_slot": 6,
+    "level_slot": 14,
+    "display_world": 7,
+    "display_level": 21,
+    "name": "Electron Tower",
+    "flags": 1042
+  },
+  {
+    "world_slot": 6,
+    "level_slot": 24,
+    "display_world": 7,
+    "display_level": 23,
+    "name": "Novastar Castle",
+    "flags": 1042
+  },
+  {
+    "world_slot": 6,
+    "level_slot": 30,
+    "display_world": 7,
+    "display_level": 40,
+    "name": "The Blue Switch Palace",
+    "flags": 16
+  },
+  {
+    "world_slot": 6,
+    "level_slot": 32,
+    "display_world": 7,
+    "display_level": 38,
+    "name": "Challenge House F",
+    "flags": 0
+  },
+  {
+    "world_slot": 6,
+    "level_slot": 33,
+    "display_world": 7,
+    "display_level": 36,
+    "name": "Space Music House",
+    "flags": 0
+  },
+  {
+    "world_slot": 6,
+    "level_slot": 37,
+    "display_world": 7,
+    "display_level": 27,
+    "name": "Spaceship Koopa",
+    "flags": 1042
+  },
+  {
+    "world_slot": 6,
+    "level_slot": 40,
+    "display_world": 7,
+    "display_level": 29,
+    "name": "Credits shit tralala",
+    "flags": 0
+  },
+  {
+    "world_slot": 6,
+    "level_slot": 98,
+    "display_world": 7,
+    "display_level": 37,
+    "name": "Star Bucks",
+    "flags": 0
+  },
+  {
+    "world_slot": 7,
+    "level_slot": 0,
+    "display_world": 8,
+    "display_level": 1,
+    "name": "Batallion Frontier",
+    "flags": 18
+  },
+  {
+    "world_slot": 7,
+    "level_slot": 1,
+    "display_world": 8,
+    "display_level": 2,
+    "name": "Jet Airship",
+    "flags": 18
+  },
+  {
+    "world_slot": 7,
+    "level_slot": 2,
+    "display_world": 8,
+    "display_level": 4,
+    "name": "Molten Airship",
+    "flags": 18
+  },
+  {
+    "world_slot": 7,
+    "level_slot": 3,
+    "display_world": 8,
+    "display_level": 3,
+    "name": "Burnstone Flowfalls",
+    "flags": 18
+  },
+  {
+    "world_slot": 7,
+    "level_slot": 4,
+    "display_world": 8,
+    "display_level": 26,
+    "name": "Underground Railroad",
+    "flags": 1042
+  },
+  {
+    "world_slot": 7,
+    "level_slot": 5,
+    "display_world": 8,
+    "display_level": 6,
+    "name": "Volcano Rapids",
+    "flags": 1042
+  },
+  {
+    "world_slot": 7,
+    "level_slot": 6,
+    "display_world": 8,
+    "display_level": 7,
+    "name": "Magmaworks Factory",
+    "flags": 1042
+  },
+  {
+    "world_slot": 7,
+    "level_slot": 7,
+    "display_world": 8,
+    "display_level": 20,
+    "name": "Dragonride Firesea",
+    "flags": 1042
+  },
+  {
+    "world_slot": 7,
+    "level_slot": 8,
+    "display_world": 8,
+    "display_level": 8,
+    "name": "Eruption Crater",
+    "flags": 1042
+  },
+  {
+    "world_slot": 7,
+    "level_slot": 9,
+    "display_world": 8,
+    "display_level": 9,
+    "name": "Ironworks Forge",
+    "flags": 1042
+  },
+  {
+    "world_slot": 7,
+    "level_slot": 14,
+    "display_world": 8,
+    "display_level": 21,
+    "name": "Factory Tower",
+    "flags": 18
+  },
+  {
+    "world_slot": 7,
+    "level_slot": 15,
+    "display_world": 8,
+    "display_level": 22,
+    "name": "Pendulum Tower",
+    "flags": 1042
+  },
+  {
+    "world_slot": 7,
+    "level_slot": 23,
+    "display_world": 8,
+    "display_level": 25,
+    "name": "Bowser's Keep",
+    "flags": 1042
+  },
+  {
+    "world_slot": 7,
+    "level_slot": 24,
+    "display_world": 8,
+    "display_level": 23,
+    "name": "Bowser's Castle",
+    "flags": 18
+  },
+  {
+    "world_slot": 7,
+    "level_slot": 32,
+    "display_world": 8,
+    "display_level": 38,
+    "name": "Challenge House G",
+    "flags": 0
+  },
+  {
+    "world_slot": 7,
+    "level_slot": 33,
+    "display_world": 8,
+    "display_level": 36,
+    "name": "Bowser Music House",
+    "flags": 0
+  },
+  {
+    "world_slot": 7,
+    "level_slot": 98,
+    "display_world": 8,
+    "display_level": 37,
+    "name": "Block Market",
+    "flags": 0
+  },
+  {
+    "world_slot": 8,
+    "level_slot": 0,
+    "display_world": 9,
+    "display_level": 1,
+    "name": "Red Lava",
+    "flags": 18
+  },
+  {
+    "world_slot": 8,
+    "level_slot": 1,
+    "display_world": 9,
+    "display_level": 2,
+    "name": "Brown Forest",
+    "flags": 18
+  },
+  {
+    "world_slot": 8,
+    "level_slot": 2,
+    "display_world": 9,
+    "display_level": 3,
+    "name": "Orange Prairie",
+    "flags": 18
+  },
+  {
+    "world_slot": 8,
+    "level_slot": 3,
+    "display_world": 9,
+    "display_level": 4,
+    "name": "Yellow Beach",
+    "flags": 18
+  },
+  {
+    "world_slot": 8,
+    "level_slot": 4,
+    "display_world": 9,
+    "display_level": 5,
+    "name": "Mossdeep Greens",
+    "flags": 18
+  },
+  {
+    "world_slot": 8,
+    "level_slot": 5,
+    "display_world": 9,
+    "display_level": 6,
+    "name": "Blue Chilldesert",
+    "flags": 18
+  },
+  {
+    "world_slot": 8,
+    "level_slot": 6,
+    "display_world": 9,
+    "display_level": 7,
+    "name": "Navyblue Molemine",
+    "flags": 18
+  },
+  {
+    "world_slot": 8,
+    "level_slot": 7,
+    "display_world": 9,
+    "display_level": 8,
+    "name": "Purple Sewer",
+    "flags": 18
+  },
+  {
+    "world_slot": 8,
+    "level_slot": 8,
+    "display_world": 9,
+    "display_level": 9,
+    "name": "Grey Mountains",
+    "flags": 18
+  },
+  {
+    "world_slot": 8,
+    "level_slot": 9,
+    "display_world": 9,
+    "display_level": 10,
+    "name": "Black Clappers",
+    "flags": 18
+  },
+  {
+    "world_slot": 8,
+    "level_slot": 98,
+    "display_world": 9,
+    "display_level": 37,
+    "name": "Special Shop",
+    "flags": 0
+  },
+  {
+    "world_slot": 7,
+    "level_slot": 40,
+    "display_world": 10,
+    "display_level": 29,
+    "name": "Ending Peach Level Thing",
+    "flags": 0
+  },
+  {
+    "world_slot": 9,
+    "level_slot": 0,
+    "display_world": 10,
+    "display_level": 1,
+    "name": "Autumn Plateau",
+    "flags": 18
+  },
+  {
+    "world_slot": 9,
+    "level_slot": 1,
+    "display_world": 10,
+    "display_level": 2,
+    "name": "Appletree Woods",
+    "flags": 50
+  },
+  {
+    "world_slot": 9,
+    "level_slot": 2,
+    "display_world": 10,
+    "display_level": 3,
+    "name": "Fall Harvest",
+    "flags": 18
+  },
+  {
+    "world_slot": 9,
+    "level_slot": 3,
+    "display_world": 10,
+    "display_level": 20,
+    "name": "Goldbuzz Forest",
+    "flags": 50
+  },
+  {
+    "world_slot": 9,
+    "level_slot": 4,
+    "display_world": 10,
+    "display_level": 24,
+    "name": "Leafpile Fortress",
+    "flags": 18
+  },
+  {
+    "world_slot": 9,
+    "level_slot": 36,
+    "display_world": 10,
+    "display_level": 36,
+    "name": "Goldwood Music House",
+    "flags": 0
+  },
+  {
+    "world_slot": 9,
+    "level_slot": 98,
+    "display_world": 10,
+    "display_level": 37,
+    "name": "Fallmart",
+    "flags": 0
+  },
+  {
+    "world_slot": 9,
+    "level_slot": 5,
+    "display_world": 11,
+    "display_level": 1,
+    "name": "Mighty Meadow",
+    "flags": 18
+  },
+  {
+    "world_slot": 9,
+    "level_slot": 6,
+    "display_world": 11,
+    "display_level": 2,
+    "name": "Pintsized Plains",
+    "flags": 50
+  },
+  {
+    "world_slot": 9,
+    "level_slot": 7,
+    "display_world": 11,
+    "display_level": 3,
+    "name": "Troopashell Track",
+    "flags": 18
+  },
+  {
+    "world_slot": 9,
+    "level_slot": 8,
+    "display_world": 11,
+    "display_level": 4,
+    "name": "Cheepcheep Creek",
+    "flags": 18
+  },
+  {
+    "world_slot": 9,
+    "level_slot": 9,
+    "display_world": 11,
+    "display_level": 24,
+    "name": "Formidable Fortress",
+    "flags": 18
+  },
+  {
+    "world_slot": 9,
+    "level_slot": 34,
+    "display_world": 11,
+    "display_level": 36,
+    "name": "Minimega Music House",
+    "flags": 0
+  },
+  {
+    "world_slot": 9,
+    "level_slot": 18,
+    "display_world": 12,
+    "display_level": 1,
+    "name": "Manta Raid",
+    "flags": 18
+  },
+  {
+    "world_slot": 9,
+    "level_slot": 21,
+    "display_world": 12,
+    "display_level": 2,
+    "name": "Nimbus Highway",
+    "flags": 18
+  },
+  {
+    "world_slot": 9,
+    "level_slot": 22,
+    "display_world": 12,
+    "display_level": 3,
+    "name": "Parabeetle Peril",
+    "flags": 18
+  },
+  {
+    "world_slot": 9,
+    "level_slot": 23,
+    "display_world": 12,
+    "display_level": 4,
+    "name": "Sprocket Skies",
+    "flags": 18
+  },
+  {
+    "world_slot": 9,
+    "level_slot": 24,
+    "display_world": 12,
+    "display_level": 21,
+    "name": "Clockwork Tower",
+    "flags": 18
+  },
+  {
+    "world_slot": 9,
+    "level_slot": 10,
+    "display_world": 13,
+    "display_level": 1,
+    "name": "Swooper Cellar",
+    "flags": 18
+  },
+  {
+    "world_slot": 9,
+    "level_slot": 11,
+    "display_world": 13,
+    "display_level": 2,
+    "name": "Toxic Wigglershaft",
+    "flags": 50
+  },
+  {
+    "world_slot": 9,
+    "level_slot": 12,
+    "display_world": 13,
+    "display_level": 3,
+    "name": "Spine Springs",
+    "flags": 18
+  },
+  {
+    "world_slot": 9,
+    "level_slot": 13,
+    "display_world": 13,
+    "display_level": 20,
+    "name": "Carapace Catacomb",
+    "flags": 18
+  },
+  {
+    "world_slot": 9,
+    "level_slot": 14,
+    "display_world": 13,
+    "display_level": 24,
+    "name": "Toxic Fortress",
+    "flags": 18
+  },
+  {
+    "world_slot": 9,
+    "level_slot": 30,
+    "display_world": 13,
+    "display_level": 39,
+    "name": "The Red Switch Palace",
+    "flags": 16
+  },
+  {
+    "world_slot": 9,
+    "level_slot": 33,
+    "display_world": 13,
+    "display_level": 38,
+    "name": "Challenge House H",
+    "flags": 0
+  },
+  {
+    "world_slot": 9,
+    "level_slot": 35,
+    "display_world": 13,
+    "display_level": 36,
+    "name": "Crystal Music House",
+    "flags": 0
+  },
+  {
+    "world_slot": 9,
+    "level_slot": 15,
+    "display_world": 14,
+    "display_level": 1,
+    "name": "Bombshell Bridge",
+    "flags": 18
+  },
+  {
+    "world_slot": 9,
+    "level_slot": 16,
+    "display_world": 14,
+    "display_level": 2,
+    "name": "Fallout Footbridge",
+    "flags": 18
+  },
+  {
+    "world_slot": 9,
+    "level_slot": 17,
+    "display_world": 14,
+    "display_level": 3,
+    "name": "Bombassault Gorge",
+    "flags": 18
+  }
+]

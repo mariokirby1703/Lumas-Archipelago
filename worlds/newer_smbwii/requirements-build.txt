@@ -1,0 +1,3 @@
+# Match the upstream Python 3 build dependencies. Compilers are installed separately.
+PyYAML==6.0.3
+pyelftools==0.32

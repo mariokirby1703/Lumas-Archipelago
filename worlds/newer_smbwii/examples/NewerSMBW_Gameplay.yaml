@@ -1,0 +1,7 @@
+name: Luma
+game: Newer Super Mario Bros. Wii
+description: "Gameplay hook test. No reachability logic; use AP item cheats or a test partner for unlocks."
+Newer Super Mario Bros. Wii:
+  test_mode: gameplay
+  progression_balancing: 0
+  accessibility: minimal

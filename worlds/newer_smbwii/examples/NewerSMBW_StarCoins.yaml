@@ -1,0 +1,5 @@
+name: NewerTest
+game: Newer Super Mario Bros. Wii
+description: Experimental Palm Beach Star Coin and Extra Life transport test, without gameplay logic
+Newer Super Mario Bros. Wii:
+  test_mode: star_coins

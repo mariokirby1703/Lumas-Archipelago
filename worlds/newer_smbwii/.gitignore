@@ -1,0 +1,9 @@
+﻿/notes/**
+!/notes/README.md
+/vendor/
+/build/
+/dist/
+/local/
+*.apnewersmbw
+*.apworld
+__pycache__/

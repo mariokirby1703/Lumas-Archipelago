@@ -1,0 +1,22 @@
+{
+  "newer": {
+    "repository": "https://github.com/Newer-Team/NewerSMBW",
+    "branch": "cw",
+    "commit": "95ba24b0babd457333b9daf7067c8248ec8e34f5",
+    "license": "MIT; Copyright (c) 2009-2022 Newer Team",
+    "v1_30_resource_compatibility": "unverified; baseline compiled, 8 System files match, 16 DLCode/DLRelocs files differ"
+  },
+  "nsmbw_ap": {
+    "repository": "https://github.com/Miiroun/Archipelago-NewSuperMarioBrosWii",
+    "branch": "NSMBW",
+    "commit": "e5748ea267574174c5c39bfa556a1b8149435c8c",
+    "license": "MIT (worlds/nsmbw/Licences/NSMBW-APCLIENT-APWORLD.md); bundled components have separate notices",
+    "reuse": "reference only; no source or game loader copied"
+  },
+  "sonic_colours": {
+    "repository": "https://github.com/mariokirby1703/Lumas-Archipelago",
+    "branch": "Sonic-Colours-Wii-AP",
+    "commit": "72f48cab3b55e1ea361b9198bfb5277a217d0393",
+    "reuse": "reference only: module structure, save binding, release allowlist"
+  }
+}

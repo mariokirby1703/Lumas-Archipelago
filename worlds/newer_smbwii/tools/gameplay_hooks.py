@@ -1,0 +1,83 @@
+"""Generate ordinary entry trampolines, plus three documented pickup/event hooks."""
+import json
+
+
+def generate(root):
+    rows = json.loads((root / "game_patch/hooks.json").read_text())
+    asm = [".text", "#ifndef __MWERKS__"]
+    asm += [f".set r{i},{i}" for i in range(32)]
+    asm += [f".set f{i},{i}" for i in range(9)]
+    asm += ["#endif", ".extern APGate", ".extern APPickupLocked", ".extern APStarCoin"]
+    hooks = []
+    symbols = {}
+
+    def save():
+        # 16-byte aligned, space for the ABI linkage/argument area and volatile FPR/GPRs.
+        return (["stwu r1,-160(r1)", "mflr r0", "stw r0,164(r1)"]
+                + [f"stw r{i},{24 + (i - 3) * 4}(r1)" for i in range(3, 11)]
+                + [f"stfd f{i},{64 + (i - 1) * 8}(r1)" for i in range(1, 9)])
+
+    def restore():
+        return ([f"lfd f{i},{64 + (i - 1) * 8}(r1)" for i in range(1, 9)]
+                + [f"lwz r{i},{24 + (i - 3) * 4}(r1)" for i in range(3, 11)]
+                + ["lwz r0,164(r1)", "mtlr r0", "addi r1,r1,160"])
+
+    def hook(name, address, target):
+        hooks.append(dict(name="AP" + name, type="branch_insn", branch_type="b",
+                          src_addr_pal=address, target_func=target))
+
+    for row in rows:
+        name = "APHook" + row["name"]
+        original = int(row["original"], 16)
+        # Only non-branch, non-PC-relative load/prologue instructions are displaced.
+        if original >> 26 not in (37, 40, 34):
+            raise ValueError(f"Unsupported displaced instruction: {row}")
+        continuation = name + "Continue"
+        symbols[continuation] = row["address"] + 4
+        asm += [f".global {name}", f".extern {continuation}", name + ":"] + save()
+        asm += ["mr r4,r3", f"li r3,{row['gate']}", "bl APGate", "cmpwi r3,0", f"beq {name}Blocked"]
+        asm += restore() + [f".long 0x{original:08x}", f"b {continuation}", name + "Blocked:"]
+        blocked = (["li r0,0", "stb r0,0(r5)", "mr r3,r4"] if row.get("blocked") == "current_powerup" else ["li r3,0"])
+        asm += restore() + blocked + ["blr"]
+        hook(row["name"], row["address"], name)
+
+    # This five-instruction setter only stores player into the engine's three-coin array.
+    # Its data symbol is mapped separately for each disc variant.
+    hook("StarCoin", 0x801020E0, "APStarCoin")
+
+    # Item pickup: before the star branch and before all transformation branches.
+    # Locked powerups use the very same duplicate score/sound/delete tail as native duplicates.
+    symbols.update(APPickupContinue=0x80A28404, APPickupDuplicate=0x80A28604)
+    asm += [".global APHookPowerupPickup", ".extern APPickupContinue", ".extern APPickupDuplicate", "APHookPowerupPickup:"] + save()
+    asm += ["mr r3,r31", "bl APPickupLocked", "cmpwi r3,0", "bne APPickupIsLocked"]
+    asm += restore() + ["lhz r3,0xDCA(r31)", "b APPickupContinue", "APPickupIsLocked:"]
+    asm += restore() + ["li r29,2", "li r28,0", "b APPickupDuplicate"]
+    hook("PowerupPickup", 0x80A28400, "APHookPowerupPickup")
+
+    # The eighth red coin branch, before the native counter is reset.
+    symbols["APRedCoinContinue"] = 0x80A9401C
+    asm += [".global APHookRedCoin", ".extern APRedCoinContinue", "APHookRedCoin:"] + save()
+    asm += ["mr r4,r29", "li r3,105", "bl APGate"] + restore()
+    asm += ["li r4,0", "b APRedCoinContinue"]
+    hook("RedCoinComplete", 0x80A94018, "APHookRedCoin")
+
+    # Only the flutter input call is replaced, keeping Yoshi's normal jump untouched.
+    hooks.append(dict(name="APYoshiFlutter", type="branch_insn", branch_type="bl",
+                      src_addr_pal=0x8014D2A0, target_func="APFlutterInput"))
+    asm += [".global APFlutterInput", "APFlutterInput:"] + save()
+    asm += ["mr r4,r3", "li r3,103", "bl APGate", "cmpwi r3,0", "beq APFlutterBlocked"]
+    asm += restore() + ["lhz r0,4(r3)", "andi. r3,r0,0x100", "blr", "APFlutterBlocked:"]
+    asm += restore() + ["li r3,0", "blr"]
+    return "\n".join(asm) + "\n", hooks, symbols
+
+
+def location_header(root):
+    levels = json.loads((root / "data/level_catalogue.json").read_text(encoding="utf-8"))
+    rings = json.loads((root / "data/red_rings.json").read_text())
+    levels = [row for row in levels if row["level_slot"] < 42]
+    text = "struct APLevel { int world, level, flags, house; };\nstatic const APLevel apLevels[] = {\n"
+    text += "".join("{%d,%d,%d,%d},\n" % (r["world_slot"], r["level_slot"], r["flags"], r["display_level"] == 38) for r in levels)
+    text += f"}};\n#define AP_LEVEL_COUNT {len(levels)}\n"
+    text += "struct APRing { int world, level, area, x, y, set, index; };\nstatic const APRing apRings[] = {\n"
+    text += "".join("{%d,%d,%d,%d,%d,%d,%d},\n" % tuple(r[k] for k in ("world", "level", "area", "x", "y", "set", "index")) for r in rings)
+    return text + f"}};\n#define AP_RING_COUNT {len(rings)}\n"

@@ -1,0 +1,63 @@
+# Newer AP mailbox protocol 1
+
+The combined Kamek module owns a 128-byte volatile struct, discovered by bounded
+signature scanning in Wii MEM1/MEM2. No fixed free-RAM address is reserved.
+All scalar fields are big-endian u32. C++ compile-time checks enforce size and
+inbox offset. Protocol 0 remains the separate manual diagnostic mode.
+
+| Offset | Bytes | Owner | Field |
+| --- | --- | --- | --- |
+| 0 | 8 | Game | `NSMWAP01` signature |
+| 8 | 4 | Game | Protocol version = 1 |
+| 12 | 4 | Game | Struct size = 128 |
+| 16 | 16 | Game | Compiled build identity |
+| 32 | 16 | Game | SHA-256(seed name) truncated to 16 bytes, for identity matching |
+| 48 | 4 | Game | Player slot |
+| 52 | 4 | Game | Sequence: odd while updating, even when stable |
+| 56 | 4 | Game | Map/stage heartbeat |
+| 60 | 4 | Game | State: 0 waiting, 1 normal map safe for consumables, 2 stage |
+| 64 | 4 | Game | Native save slot (prototype requires 0, the first slot) |
+| 68 | 4 | Game | Palm Beach checked Star Coin bitmask, low three bits |
+| 72 | 4 | Game | Last applied one-based AP item index, current native session |
+| 76 | 4 | Game | Error: 1 config format, 2 build mismatch, 3 unsupported inbox item |
+| 80 | 8 | Game | Session identity from native OSGetTime, high/low u32 |
+| 88 | 4 | Game | Event extension pointer |
+| 92 | 4 | Game | Event extension size (4112) |
+| 96 | 4 | Client | Inbox commit; written last |
+| 100 | 4 | Client | One-based AP item index |
+| 104 | 4 | Client | Item ID (Extra Life = `0x4E530002`) |
+| 108 | 8 | Client | Absolute unlock mask, low word then high word |
+| 116 | 4 | Client | Unlock commit (zero while changing payload) |
+| 120 | 4 | Game | Unlock acknowledgement |
+| 124 | 4 | Game | Unlock snapshot initialized |
+
+`APConfig.bin` is 64 bytes: magic `NSMWAPC1` (8), protocol (4), size (4), seed
+identity (16), slot (4), build identity (16), gameplay opt-in (4), reserved zeros (8). The map module
+loads this through Newer's existing DVD loader. An unconfigured mailbox is not
+accepted as a connected game.
+
+The Python reader samples sequence before/after and retries unstable snapshots.
+Native updates use PowerPC `sync` barriers. Before delivery the client validates
+game ID, mailbox signature/version/size/build/seed/slot, session, heartbeat and
+save slot. Only client-owned offsets 96-119 are written; payload precedes commit. The native
+map thread applies the item only when `mapIsRunning()` and no save write is active,
+then acknowledges the index. Duplicate indices never grant another life.
+
+During a level, a native player-execution hook maintains the heartbeat and accepts
+absolute unlock masks. Consumables remain map-only. The game replaces the effective unlock snapshot
+and acknowledges its commit (0.2.1 supports local removal overrides); repeated snapshots cannot grant
+consumables. The client preserves monotonic AP ownership separately from persistent local
+grant/removal masks. Effective state is `(AP | local_grants) & ~local_removals`,
+independently of the consumable cursor.
+
+The optional event extension is `NSMWAPE1`, version 1, size 4112, followed by
+1024 big-endian u32 words (32768 bits). Its pointer, size, header and the main
+mailbox sequence are validated before/after reading. Only catalogue-known bits
+produce locations. Each stage has 64 stable indices: coins 0-2, clear 3, secret 4,
+challenge 5, ring instances 6-63. Stage base is `(world * 42 + level) * 64`.
+Shop indices are `30000 + shop * 6 + purchase`. IDs add `0x4E540000`.
+The extension has no client-owned fields.
+
+Native coin/ring/shop/challenge hooks journal actual events; level clears and
+secret exits use native save conditions. See
+[save_system.md](save_system.md) for recovery guarantees and limitations.

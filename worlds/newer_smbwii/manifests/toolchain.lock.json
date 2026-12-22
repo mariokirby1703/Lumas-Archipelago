@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "installed_on": "2026-12-22",
+  "python_packages": {"PyYAML": "6.0.3", "pyelftools": "0.32"},
+  "codewarrior": {
+    "edition": "MPC55xx/MPC56xx v2.10 Special Edition",
+    "source": "https://cache.nxp.com/lgfiles/devsuites/PowerPC/CW55xx_v2_10_SE.exe",
+    "sha256": "93222a401de41432f8efc1930347a7f33f610f83f63d955ab18a27dee367fe55",
+    "authenticode_status": "Valid",
+    "signer": "Freescale Semiconductor",
+    "setup": "Official upstream extractCW.sh file mapping; bundled license copied unchanged",
+    "distribution": "Local only; excluded from Git/APWorld"
+  },
+  "powerpc_binutils": {
+    "package": "devkitppc-binutils-2.47-2-windows_x86_64.pkg.tar.zst",
+    "source": "https://wii.leseratte10.de/devkitPro/devkitPPC/r51%20%282026-10-11%29/devkitppc-binutils-2.47-2-windows_x86_64.pkg.tar.zst",
+    "sha256": "2a4009e734f7e43e565c0e0fed7facf95191e30d7fbd55d2732500b056cfa376",
+    "source_type": "third-party archive of devkitPro packages; official servers returned HTTP 403",
+    "detached_signature_verified": false,
+    "install_prefix": "C:/devkitPro/devkitPPC",
+    "ld_version": "GNU Binutils 2.47.20260726",
+    "scope": "Binutils only; no GCC/libogc/full Wii SDK"
+  },
+  "extraction_tool": {
+    "version": "7-Zip 26.06 x64",
+    "source": "https://github.com/ip7z/7zip/releases/download/26.06/7z2606-x64.msi",
+    "sha256": "6dc822569e777d9a3ecd5ffcbc22b55600af87e6c5d9810a64e8566cf5a4af9f",
+    "setup": "Administrative extraction into ignored local/7zip; not a system-wide application installation"
+  },
+  "baseline_build": {
+    "upstream_commit": "95ba24b0babd457333b9daf7067c8248ec8e34f5",
+    "tracked_source_modified": false,
+    "exit_code": 0,
+    "binary_count": 24,
+    "warnings": "Compiler and relocation warnings recorded in local/baseline-build.log",
+    "system_files_equal_to_local_release": 8,
+    "code_relocation_files_different_from_local_release": 16,
+    "dolphin_tested": false
+  }
+}

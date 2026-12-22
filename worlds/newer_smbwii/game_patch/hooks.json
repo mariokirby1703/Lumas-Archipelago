@@ -1,0 +1,153 @@
+[
+  {
+    "name": "StageTick",
+    "address": 2148809184,
+    "gate": 255,
+    "original": "9421ffe0"
+  },
+  {
+    "name": "Run",
+    "address": 2147870224,
+    "gate": 8,
+    "original": "a0030004"
+  },
+  {
+    "name": "GroundPound",
+    "address": 2147869440,
+    "gate": 15,
+    "original": "9421fff0"
+  },
+  {
+    "name": "WallJump",
+    "address": 2148697872,
+    "gate": 17,
+    "original": "9421ffe0"
+  },
+  {
+    "name": "MarioCrouch",
+    "address": 2148718032,
+    "gate": 13,
+    "original": "9421fff0"
+  },
+  {
+    "name": "YoshiCrouch",
+    "address": 2148850928,
+    "gate": 13,
+    "original": "9421fff0"
+  },
+  {
+    "name": "SlopeSlide",
+    "address": 2147791600,
+    "gate": 14,
+    "original": "9421fff0"
+  },
+  {
+    "name": "VineClimb",
+    "address": 2148738432,
+    "gate": 16,
+    "original": "9421fff0"
+  },
+  {
+    "name": "Grab",
+    "address": 2148098864,
+    "gate": 18,
+    "original": "9421fff0"
+  },
+  {
+    "name": "Pickup",
+    "address": 2148721456,
+    "gate": 19,
+    "original": "9421fff0"
+  },
+  {
+    "name": "VineSwing",
+    "address": 2148753728,
+    "gate": 20,
+    "original": "9421fff0"
+  },
+  {
+    "name": "YoshiMount",
+    "address": 2148854640,
+    "gate": 22,
+    "original": "9421ffe0"
+  },
+  {
+    "name": "YoshiTongue",
+    "address": 2148855632,
+    "gate": 24,
+    "original": "9421fff0"
+  },
+  {
+    "name": "Doors",
+    "address": 2147870864,
+    "gate": 32,
+    "original": "a0030004"
+  },
+  {
+    "name": "BasePipes",
+    "address": 2147808000,
+    "gate": 33,
+    "original": "9421ffc0"
+  },
+  {
+    "name": "MarioPipes",
+    "address": 2148797488,
+    "gate": 33,
+    "original": "9421ffe0"
+  },
+  {
+    "name": "Checkpoints",
+    "address": 2155751984,
+    "gate": 34,
+    "original": "9421ffe0"
+  },
+  {
+    "name": "Spin",
+    "address": 2148823616,
+    "gate": 100,
+    "original": "9421fff0"
+  },
+  {
+    "name": "JumpTier",
+    "address": 2148693328,
+    "gate": 101,
+    "original": "9421fff0"
+  },
+  {
+    "name": "SwimButton",
+    "address": 2147870528,
+    "gate": 102,
+    "original": "a0830012"
+  },
+  {
+    "name": "SwimTrigger",
+    "address": 2147870448,
+    "gate": 102,
+    "original": "9421fff0"
+  },
+  {
+    "name": "RedRingStart",
+    "address": 2158571536,
+    "gate": 104,
+    "original": "88830355"
+  },
+  {
+    "name": "SwitchExecute",
+    "address": 2158074720,
+    "gate": 106,
+    "original": "9421fff0"
+  },
+  {
+    "name": "StockPowerup",
+    "address": 2148518240,
+    "gate": 108,
+    "original": "9421fff0",
+    "blocked": "current_powerup"
+  },
+  {
+    "name": "SwitchActorPreExecute",
+    "address": 2147894256,
+    "gate": 106,
+    "original": "9421fff0"
+  }
+]

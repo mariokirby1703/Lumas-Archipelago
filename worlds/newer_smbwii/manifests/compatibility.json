@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "target_newer_version": "1.30",
+  "diagnostic_protocol_version": 0,
+  "game_protocol_version": 1,
+  "local_original": {
+    "game_id": "SMNP01",
+    "disc_revision_byte": 2,
+    "upstream_variant_mapping_verified": false,
+    "dolphin_test_status": "Dolphin 2606a descriptor boot and AP signature loading passed; manual map/pickup/item/save test pending"
+  },
+  "upstream_build_variants": ["EU_1", "EU_2", "US_1", "US_2", "JP_1", "JP_2", "KR_3", "TW_4"],
+  "required_binary_patterns": ["System{variant}.bin", "DLCode{variant}.bin", "DLRelocs{variant}.bin"],
+  "official_expected_hashes": null,
+  "local_observed_hashes": "Generated privately by tools/inspect_installation.py; not an authenticity baseline",
+  "baseline_build_status": "compiled_all_8_variants_24_binaries",
+  "baseline_local_release_comparison": {"identical_system_files": 8, "different_code_and_relocation_files": 16},
+  "source_resource_compatibility": "unverified",
+  "combined_ap_build_status": "compiled_all_8_variants_24_binaries; experimental Palm Beach mailbox module",
+  "verified_game_variants": []
+}

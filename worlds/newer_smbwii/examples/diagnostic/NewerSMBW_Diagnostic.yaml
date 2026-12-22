@@ -1,0 +1,6 @@
+name: NewerDiagnostic
+game: Newer Super Mario Bros. Wii
+description: Development server diagnostic, not a playable Newer seed
+Newer Super Mario Bros. Wii:
+  test_mode: diagnostic
+  diagnostic_checks: 3
