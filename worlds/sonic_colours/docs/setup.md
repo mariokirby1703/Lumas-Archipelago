@@ -39,29 +39,4 @@ Host your game on `archipelago.gg` and create a room. When the port appears, dow
 6. Connect **before starting New Game**, so the client can detect checks during the opening Acts. Choose a free save slot when the game prompts you to after Tropical Resort Act 2.
 7. Wait for the client to connect to Dolphin and enjoy playing! Keep using the same patch, patched ISO and save for the seed. 
 
-No manual Gecko codes or Riivolution setup is required. Keep the generated ISO and its accompanying `.iso.sonic.json` file; the generated ISO contains game data and should not be redistributed.
-
-If your YAML enables 60 FPS, `/sonicfps off` in the Sonic client disables the override and restores native frame timing while playing. `/sonicfps on` restores 60 FPS. The selection is temporary and does not change your YAML. This requires an ISO patched with the current APWorld; older generated ISOs need to be patched again first.
-
-
-Red Ring pickups are retained at the native collection event, so a death before
-the next client poll does not discard the pickup. Restoring collected rings
-after a death uses a separate path in the first authenticated native stage frame,
-without waiting for HUD initialization. Updating from an older ISO requires opening
-your existing player patch with the current APWorld and letting it build an
-updated ISO; the seed and player save do not need to be replaced.
-
-Custom rooms support `HOST:PORT`, `ws://HOST:PORT`, `wss://HOST:PORT` and
-`archipelago://HOST:PORT`. URLs may contain a player name and room password;
-the launcher passes these separately to the client so its connection log does
-not include the credentials. A saved room-address override is reused on later launches.
-Only the room endpoint and override setting are saved in the local server cache;
-URL usernames and passwords are not stored there. Older cache entries are cleaned
-when they are next used. If a password is not supplied again by your patch or URL,
-the client asks for the room password when needed.
-
-If checks stop because the client missed the initial New Game setup, keep your
-save. Complete both introductory Acts, save, and stay on the World or Area Map.
-Use `/sonicbinding recover` in the connected client to explicitly adopt that
-selected save. Recovery checks the patched ISO's seed and native save records;
-it refuses an already bound playthrough or an active unfinished intro.
+If your YAML enables 60 FPS, `/sonicfps off` in the Sonic client disables the override and restores native frame timing while playing. `/sonicfps on` restores 60 FPS.
