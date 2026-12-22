@@ -90,7 +90,8 @@ def test_public_binary_assets_are_unchanged():
     assert public_content(Path('assets/logo.png'),raw)==raw
 
 
-def test_public_archive_generation_and_legacy_slot_validation(tmp_path):
+@pytest.mark.parametrize('bootstrap_module',['BaseClasses','worlds.AutoWorld','worlds.Files'])
+def test_public_archive_generation_and_legacy_slot_validation(tmp_path,bootstrap_module):
     import os
     import subprocess
     import sys
@@ -104,21 +105,42 @@ def test_public_archive_generation_and_legacy_slot_validation(tmp_path):
             name='sonic_colours_wii/'+path.relative_to(ROOT).as_posix()
             assert archive.read(name)==path.read_bytes()
     script=r'''
+import unittest
+import importlib
 import sys
 from pathlib import Path
 from argparse import Namespace
+import Utils
+# worlds reads AP_TEST_WORLDS only in test mode. Isolate installed APWorlds
+# before any framework import can initialize either registration table.
+user=Path(sys.argv[1])/'user'
+Utils.user_path=lambda *parts:str(user.joinpath(*parts))
+importlib.import_module(sys.argv[4])
 from BaseClasses import MultiWorld,CollectionState
 from worlds.AutoWorld import AutoWorldRegister,call_all
+from worlds.Files import AutoPatchRegister
 from test.general import gen_steps
 from Fill import distribute_items_restrictive
 import worlds
+assert 'sonic_colours_wii' in worlds.test_worlds_filter
+assert 'sonic_colours' not in worlds.test_worlds_filter
+assert not any(n=='worlds.sonic_colours' or n.startswith('worlds.sonic_colours.') for n in sys.modules)
+assert 'Sonic Colours (Wii)' not in AutoWorldRegister.world_types
+assert 'Sonic Colours (Wii)' not in AutoPatchRegister.patch_types
+assert AutoPatchRegister.get_handler('player.apsoniccolours') is None
+assert AutoPatchRegister.get_handler('player.apsonic') is None
 worlds.__path__.insert(0,sys.argv[1])
-AutoWorldRegister.world_types.pop('Sonic Colours (Wii)',None)
 from worlds.sonic_colours_wii.world import SonicColoursWorld as W
 from worlds.sonic_colours_wii.client.runtime import validate_slot
 from worlds.sonic_colours_wii.client.native_dol import plan,plan_for_digest
 from worlds.sonic_colours_wii.client.checkpoint_capture import MARKER_HOOK
-from worlds.sonic_colours_wii.patch import resource_component_id,load_patch,canonical
+from worlds.sonic_colours_wii.patch import SonicColoursPatch,LegacySonicPatch,resource_component_id,load_patch,canonical
+assert AutoWorldRegister.world_types[W.game] is W
+assert AutoPatchRegister.patch_types[W.game] is SonicColoursPatch
+assert AutoPatchRegister.get_handler('player.apsoniccolours') is SonicColoursPatch
+assert AutoPatchRegister.get_handler('player.apsonic') is LegacySonicPatch
+assert Path(sys.modules[W.__module__].__file__).resolve().is_relative_to(Path(sys.argv[1]).resolve())
+assert not any(n=='worlds.sonic_colours' or n.startswith('worlds.sonic_colours.') for n in sys.modules)
 assert resource_component_id()==sys.argv[2]
 import json,zipfile
 fixture=json.loads(Path(sys.argv[3]).read_text())
@@ -157,6 +179,6 @@ else:raise AssertionError('checkpoint hooks accepted')
 '''
     env={**os.environ,'AP_TEST_WORLDS':'sonic_colours_wii','SKIP_REQUIREMENTS_UPDATE':'1'}
     result=subprocess.run([sys.executable,'-B','-c',script,str(tmp_path),resource_component_id(),
-                           str(ROOT/'test/fixtures/release_020_player_patch.json')],cwd=ROOT.parents[1],env=env,
+                           str(ROOT/'test/fixtures/release_020_player_patch.json'),bootstrap_module],cwd=ROOT.parents[1],env=env,
                           capture_output=True,text=True,timeout=120)
     assert result.returncode==0,result.stdout+result.stderr
