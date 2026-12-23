@@ -18,11 +18,17 @@ BOWSER_LOCATION_NAME = course_label(BOWSER_LEVEL) + ' - Level Clear'
 RED_RINGS = json.loads(pkgutil.get_data(__package__, "data/red_rings.json"))
 CHECKPOINTS = json.loads(pkgutil.get_data(__package__, "data/checkpoints.json"))
 FLAGPOLES = json.loads(pkgutil.get_data(__package__, "data/flagpoles.json"))
+LEGACY_FLAGPOLES = json.loads(pkgutil.get_data(__package__, "data/legacy_flagpoles.json"))
 ROULETTE_BLOCKS = json.loads(pkgutil.get_data(__package__, "data/roulette_blocks.json"))
 SECRET_POLE_COURSES = {(p['world'], p['level']) for p in FLAGPOLES if 'secret_index' in p}
-LEGACY_SECRET_ONLY_TIPS = {GAMEPLAY_BASE + p['index'] for p in FLAGPOLES if all(q['secret'] for q in p['poles'])}
+LEGACY_SECRET_POLE_COURSES = {(p['world'], p['level']) for p in LEGACY_FLAGPOLES if 'secret_index' in p}
+LEGACY_SECRET_ONLY_TIPS = {GAMEPLAY_BASE + p['index'] for p in LEGACY_FLAGPOLES if all(q['secret'] for q in p['poles'])}
 EXTRACTED_SECRET_EXITS = {GAMEPLAY_BASE + (r['world_slot']*42+r['level_slot'])*64+4 for r in LEVELS
-                          if (r['world_slot'], r['level_slot']) in SECRET_POLE_COURSES and not r['flags'] & 32}
+                          if (r['world_slot'], r['level_slot']) in LEGACY_SECRET_POLE_COURSES and not r['flags'] & 32}
+VALID_POLE_INDICES = {p['index'] for p in FLAGPOLES} | {p['secret_index'] for p in FLAGPOLES if 'secret_index' in p}
+RETIRED_GOAL_CHECKS = EXTRACTED_SECRET_EXITS | {
+    GAMEPLAY_BASE + index for p in LEGACY_FLAGPOLES for index in (p['index'], p.get('secret_index', p['index']))
+    if index not in VALID_POLE_INDICES}
 GAMEPLAY_LOCATIONS = {}
 LOCATION_INDEX = {}
 CHALLENGE_RED_RING_LOCATIONS = set()
@@ -48,7 +54,7 @@ for row in LEVELS:
             add_location(f"{prefix} - Star Coin {coin + 1}", base + coin)
     if row["flags"] & 0x10:
         add_location(f"{prefix} - Level Clear", base + 3)
-    if row["flags"] & 0x20 or (w, level) in SECRET_POLE_COURSES:
+    if row["flags"] & 0x20 or (w, level) in LEGACY_SECRET_POLE_COURSES:
         add_location(f"{prefix} - Secret Exit", base + 4)
     if row["display_level"] == 38:
         add_location(f"{prefix} - Challenge Complete", base + 5)
@@ -63,7 +69,7 @@ for point in CHECKPOINTS:
     number = sum(r['index'] <= point['index'] and (r['world'], r['level']) == (point['world'], point['level']) for r in CHECKPOINTS)
     add_location(f"{course_label(row)} - Checkpoint {number}", point["index"])
 
-for point in FLAGPOLES:
+for point in LEGACY_FLAGPOLES:
     row = next(r for r in LEVELS if (r['world_slot'], r['level_slot']) == (point['world'], point['level']))
     add_location(f"{course_label(row)} - Flagpole Tip", point['index'])
     if 'secret_index' in point:
@@ -78,7 +84,8 @@ for point in ROULETTE_BLOCKS:
 
 def locations_for_slot(slot):
     return {name: code for name, code in GAMEPLAY_LOCATIONS.items()
-            if (slot.get("red_ring_sanity", True) and slot.get("challenge_red_ring_sanity", False) if code in CHALLENGE_RED_RING_LOCATIONS else
+            if (not slot.get('verified_goal_checks', False) or code not in RETIRED_GOAL_CHECKS)
+            and (slot.get("red_ring_sanity", True) and slot.get("challenge_red_ring_sanity", False) if code in CHALLENGE_RED_RING_LOCATIONS else
                 (slot.get("red_ring_sanity", True) or " - Red Ring " not in name))
             and (slot.get("checkpoint_sanity", True) or " - Checkpoint " not in name)
             and (slot.get('flagpole_tip_sanity', False) or 'Flagpole Tip' not in name)

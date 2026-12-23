@@ -46,8 +46,8 @@ class ShuffleDataTest(unittest.TestCase):
             validate_mapping(bad)
 
     def test_flagpole_sanity_and_original_identity(self):
-        self.assertEqual(len(FLAGPOLES), 107)
-        self.assertEqual(len({(r['world'], r['level']) for r in FLAGPOLES}), 107)
+        self.assertEqual(len(FLAGPOLES), 105)
+        self.assertEqual(len({(r['world'], r['level']) for r in FLAGPOLES}), 105)
         off = locations_for_slot({'flagpole_tip_sanity': False})
         on = locations_for_slot({'flagpole_tip_sanity': True})
         self.assertEqual(len(on) - len(off), 107)

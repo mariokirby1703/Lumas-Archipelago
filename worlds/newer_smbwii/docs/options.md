@@ -1,4 +1,4 @@
-# Options (0.7.0)
+# Options (0.7.1)
 
 Options Creator uses these categories. Optional movement/interactable/entrance/checkpoint locks default to on.
 Super Mushroom, DeathLink and the thirty-ring option default to off. New generation is always gameplay;
@@ -28,7 +28,7 @@ an Unlock suffix. Item IDs are unchanged.
 - checkpoint_sanity: each distinct checkpoint touch.
 - shop_sanity: six one-time AP purchases per shop, paid with AP Star Coins.
 - flagpole_tip_sanity: separate checks for earning the native 1-Up at normal and
-  secret goal flagpoles (105 normal and 32 secret, default on).
+  secret goal flagpoles (105 normal and 17 secret, default on).
 - roulette_block_sanity: one check per roulette block when it releases its prize
   (eight blocks, default on). Merely seeing/spawning the block does not count.
   The native prize is preserved; using a block again does not add another check.

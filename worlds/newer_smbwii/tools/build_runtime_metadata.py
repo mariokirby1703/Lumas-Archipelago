@@ -92,6 +92,22 @@ def courses():
         if any(p['secret'] for p in row['poles']):
             row['secret_index'] = secret_index
             secret_index += 1
+    # Sprite presence alone is insufficient: shipped archives retain unused
+    # goal actors. LevelInfo is authoritative for secret exits; boss courses
+    # finish without a pole except for these three known playable exceptions.
+    playable = []
+    by_course = {(r['world_slot'], r['level_slot']): r for r in rows}
+    for pole in flagpoles:
+        row = by_course[pole['world'], pole['level']]
+        if row['display_level'] in (21, 22, 23, 25, 27) and row['name'] not in (
+                'Factory Tower', "Bowser's Castle", 'Clockwork Tower'):
+            continue
+        pole['poles'] = [p for p in pole['poles'] if not p['secret'] or row['flags'] & 32]
+        if not any(p['secret'] for p in pole['poles']):
+            pole.pop('secret_index', None)
+        if pole['poles']:
+            playable.append(pole)
+    flagpoles = playable
     (ROOT/'data/flagpoles.json').write_text(json.dumps(flagpoles, indent=2)+'\n')
     (ROOT/'data/roulette_blocks.json').write_text(json.dumps(roulettes, indent=2)+'\n')
     (ROOT/'data/shuffle_levels.json').write_text(json.dumps(sorted(pool))+'\n')

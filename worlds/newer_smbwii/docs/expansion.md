@@ -1,7 +1,10 @@
-# Gameplay expansion 0.7.0
+# Gameplay expansion 0.7.1
 
-Current 0.7.0 behavior: the goal is Bowser's Keep. All 32 secret exits have
-checks, with separate normal/secret pole-tip checks. Location names use the
+Current 0.7.1 behavior: the goal is Bowser's Keep. All 17 catalogue-declared secret exits have
+checks, with separate normal/secret pole-tip checks. Unused goal actors do not
+create additional checks. Pipeline Tower and Delusion Castle have no pole-tip
+checks; only Factory Tower, Bowser's Castle and Clockwork Tower are exceptions
+among tower/castle/airship courses. Location names use the
 displayed course identifier and omit area suffixes. Checkpoints never grant
 Super Mario. Space Low Gravity is a movement item and updates during play.
 World Progression selects progressive or open regular routes, preserving secret
@@ -125,7 +128,7 @@ World 7's pipe enters at 7-4 on StarrySky. Its local connector opens with
 World 7 Access; the backward route toward 7-3 is not force-opened in progressive
 mode. Open mode opens regular owned-world routes while preserving secret gates.
 
-Flagpole Tip Sanity adds 105 normal and 32 secret locations, awarded by the native goal-score 1-Up
+Flagpole Tip Sanity adds 105 normal and 17 secret locations, awarded by the native goal-score 1-Up
 popup. Ordinary 1-Ups, lower pole scores and replay/demo runs do not count.
 The HNS/hatena switch family (including the switch in 6-1) now uses the ?-Switch
 item; !-Switch and P-Switch families remain independent.

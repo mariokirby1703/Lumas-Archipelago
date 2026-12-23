@@ -8,7 +8,7 @@ from unittest.mock import patch
 from test.bases import WorldTestBase
 from ..Items import GAME, MAP_DATA, PATH_ITEMS, UNLOCKS, UNLOCK_BITS
 from ..Locations import (GAMEPLAY_LOCATIONS, GAMEPLAY_BASE, locations_for_slot, FLAGPOLES,
-                         SECRET_POLE_COURSES, BOWSER_LEVEL, BOWSER_LOCATION, BOWSER_LOCATION_NAME)
+                         SECRET_POLE_COURSES, LEVELS, BOWSER_LEVEL, BOWSER_LOCATION, BOWSER_LOCATION_NAME)
 from ..names import course_label, LEVEL_NUMBERS
 from ..shuffle import POOL, course_for_location
 from ..music import shuffled_groups
@@ -24,16 +24,41 @@ class TodoDataTest(unittest.TestCase):
         self.assertFalse(any('(Area ' in name for name in GAMEPLAY_LOCATIONS))
         for number, name in LEVEL_NUMBERS.items():
             self.assertEqual(course_label(dict(display_world=10,display_level=number,name='Test')),f'A-{name} Test')
-        self.assertEqual(len(SECRET_POLE_COURSES),32)
-        selected=locations_for_slot(dict(flagpole_tip_sanity=True,secret_exit_flagpoles=True))
-        self.assertEqual(sum(' - Secret Exit Flagpole Tip' in n for n in selected),32)
+        self.assertEqual(len(SECRET_POLE_COURSES),17)
+        selected=locations_for_slot(dict(flagpole_tip_sanity=True,secret_exit_flagpoles=True,verified_goal_checks=True))
+        self.assertEqual(sum(' - Secret Exit Flagpole Tip' in n for n in selected),17)
         self.assertEqual(sum(n.endswith(' - Flagpole Tip') for n in selected),105)
-        self.assertEqual(sum(n.endswith(' - Secret Exit') for n in selected),32)
+        self.assertEqual(sum(n.endswith(' - Secret Exit') for n in selected),17)
         for w,l in SECRET_POLE_COURSES:
             self.assertIn(GAMEPLAY_BASE+(w*42+l)*64+4,selected.values())
         for row in FLAGPOLES:
             if 'secret_index' in row:
                 self.assertEqual(course_for_location(GAMEPLAY_BASE+row['secret_index']),row['world']*42+row['level'])
+
+    def test_boss_courses_do_not_inherit_unused_goal_actors(self):
+        selected = locations_for_slot(dict(flagpole_tip_sanity=True,
+            secret_exit_flagpoles=True, verified_goal_checks=True))
+        pipeline = next(r for r in LEVELS if r['name'] == 'Pipeline Tower')
+        prefix = course_label(pipeline)
+        self.assertIn(prefix + ' - Level Clear', selected)
+        self.assertFalse(any(n.startswith(prefix + ' - ') and
+            ('Secret Exit' in n or 'Flagpole Tip' in n) for n in selected))
+        allowed = {'Factory Tower', "Bowser's Castle", 'Clockwork Tower'}
+        boss_poles = set()
+        for row in LEVELS:
+            if row['display_level'] not in (21, 22, 23, 25, 27):
+                continue
+            pole_names = [n for n in selected if n.startswith(course_label(row) + ' - ')
+                          and 'Flagpole Tip' in n]
+            if row['name'] in allowed:
+                self.assertEqual(len(pole_names), 1)
+                boss_poles.add(row['name'])
+            else:
+                self.assertEqual(pole_names, [])
+        self.assertEqual(boss_poles, allowed)
+        for row in LEVELS:
+            if course_label(row) + ' - Secret Exit' in selected:
+                self.assertTrue(row['flags'] & 32, row['name'])
 
     def test_new_items_starts_and_music(self):
         self.assertEqual(UNLOCK_BITS[UNLOCKS['Space Low Gravity']],36)

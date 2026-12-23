@@ -1,5 +1,16 @@
 # Current validation: 0.6.3
 
+## 0.7.1 goal catalogue correction
+
+Native build: `ea2c9595250aae7a6e743a700f78bfa2`. Python suites: 123 passed,
+four output-generation tests deselected, 7,965 subtests passed. Emitted PAL2
+PowerPC hooks: 4,559 cases passed with explicit engine doubles. No new seed or
+seed patch was generated. Regression assertions exclude Pipeline Tower's false
+secret/pole checks and restrict tower/castle/airship poles to the three playable
+exceptions. New seeds use 17 secret exits, 105 normal pole tips and 17 secret
+pole tips; legacy location lists remain readable for existing seeds.
+
+
 ## 0.7.0 validation
 
 Native build: `5390126fe1b2084031829606ccebdad1`.

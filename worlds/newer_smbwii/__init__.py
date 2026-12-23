@@ -13,7 +13,7 @@ from .Options import (NewerSMBWOptions, LockMovements, LockInteractables, LockSu
 from .Regions import create_regions
 from .Rules import set_rules
 
-VERSION = "0.7.0"
+VERSION = "0.7.1"
 
 
 class NewerSMBWWeb(WebWorld):
@@ -109,7 +109,7 @@ class NewerSMBWWorld(World):
                     game_build=build_id().hex(), native_save_slot=0, gameplay_unlocks=1, location_schema=2,
                     always_unlocked=self.default_unlocks, default_paths=self.default_paths,
                     starting_world=self.start_world, world_progression=self.options.world_progression.value,
-                    secret_exit_flagpoles=True, extended_hub=True, finale_fixed=True, space_gravity_lock=True,
+                    verified_goal_checks=True, secret_exit_flagpoles=True, extended_hub=True, finale_fixed=True, space_gravity_lock=True,
                     inverse_controls_duration=self.options.inverse_controls_duration.value,
                     goal="bowser", goal_location=BOWSER_LOCATION, level_mapping=self.level_mapping, unlock_items=self.unlock_names, path_items=self.path_names,
                     trap_percentage=self.options.trap_percentage.value, path_unlocks=True, world_access=True, lock_powerups=True,
