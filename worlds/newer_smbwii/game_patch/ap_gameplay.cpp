@@ -161,7 +161,7 @@ extern "C" void APStarCoin(int coin, int player) {
 
 static void APStageTick() {
     APFlushCoinSave();
-    if (!configured || !APInCourse()) return;
+    if (!configured || !APInCourse()) { APSuspendTrapCamera(); return; }
     int course = APStartInfo[12] * 42 + APStartInfo[13], area = GetAreaNum();
     if (StagePtr != lastStage || area != lastArea || course != lastCourse) {
         APResetDeathLinkActor();

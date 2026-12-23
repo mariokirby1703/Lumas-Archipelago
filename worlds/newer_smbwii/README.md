@@ -1,4 +1,4 @@
-# Newer Super Mario Bros. Wii - Archipelago 0.7.1
+# Newer Super Mario Bros. Wii - Archipelago 0.8.0
 
 Experimental Newer v1.30 integration with an AP launcher client, cached game/mod
 preparation, immediate Star Coin checks and autosaving, power-up/movement locks,
@@ -7,6 +7,13 @@ filler and Death Link. Includes level shuffle, Flagpole Tip Sanity and Roulette
 Block Sanity. The gameplay goal is final Bowser in World 8's Bowser's Keep. Version 0.7.0 adds
 a fourteen-world pipe hub, open-world progression, Space Low Gravity and separate
 secret-exit/pole checks; new seeds are needed to include these features.
+
+Version 0.8.0 adds Extra Hit filler and Iceblock, Fast Timer, Darkness, Earthquake
+and Autoscroller traps, each with a frequency setting. Timed effects use active
+level time. The camera and visibility effects still need a Dolphin playtest.
+
+Version 0.7.2 adds all four switch palaces to level shuffle (130 courses),
+including their map slots. A new seed is required to shuffle them.
 
 Version 0.7.1 removes checks inferred from unused goal actors: Pipeline Tower
 has no secret exit or pole-tip check. Secret exits follow LevelInfo (17 exits),

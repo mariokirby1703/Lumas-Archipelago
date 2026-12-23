@@ -328,6 +328,8 @@ static void APGrantInventoryPowerup(SaveBlock *save, int slot, bool inCourse) {
     APRequestNativeSave();
 }
 
+#include "archipelago/ap_traps.cpp"
+
 void APHandleInbox(bool allowed, bool inCourse) {
     if (!allowed) return;
     u32 commit = gAPMailbox.commit;
@@ -345,6 +347,8 @@ void APHandleInbox(bool allowed, bool inCourse) {
     if (!save) return;
     void *actor = inCourse ? GetSpecificPlayerActor(0) : 0;
     if (inCourse && !actor) return;
+    bool newEffect = item == 0x4E530006 || (item >= 0x4E530013 && item <= 0x4E530017);
+    if (newEffect && (!APTrapPlayerReady(actor) || !APTrapClockRunning())) return;
     if (inventory) {
         int slot = item - 0x4E530020;
         // Newer deliberately expands the stock to eight slots, using the byte
@@ -376,9 +380,30 @@ void APHandleInbox(bool allowed, bool inCourse) {
             else if (*(u32*)((u8*)actor+0x1090) != (u32)power && !dAcPy_c__ChangePowerupWithAnimation(actor, power)) return;
             break;
         }
+        case 0x4E530006:
+            if (apTraps.extraHits < 99) ++apTraps.extraHits;
+            break;
+        case 0x4E530013:
+            // Native DAMAGE_10 freezes Small Mario too, without power loss.
+            if (!APForcedDamage(actor, 0, 16)) return;
+            break;
+        case 0x4E530014:
+            apTraps.fastTimer = true;
+            apTraps.timerSample = false;
+            break;
+        case 0x4E530015:
+            apTraps.darknessFrames = 3600;
+            break;
+        case 0x4E530016:
+            apTraps.earthquakeFrames = 1800;
+            break;
+        case 0x4E530017:
+            apTraps.scrollFrames = 10800;
+            break;
         case 0x4E530010:
             if (!GameTimer) return;
             APSetTimer((void*)GameTimer, 100);
+            apTraps.timerSample = false;
             break;
         case 0x4E530011:
             events.inverseFrames += apSettings.inverseDuration ? apSettings.inverseDuration : 1800;
@@ -409,6 +434,7 @@ void APStageExtras() {
     if (GlobalTickCount != lastExtraTick) {
         lastExtraTick = GlobalTickCount;
         if (events.inverseFrames) --events.inverseFrames;
+        APTickLevelTraps(GetSpecificPlayerActor(0));
         for (int i = 0; i < 4; ++i) APCheckSwimHazard(GetSpecificPlayerActor(i));
     }
 }

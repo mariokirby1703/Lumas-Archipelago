@@ -53,6 +53,7 @@ bool APEnsureConfigured() {
 }
 
 void APMapTick(bool canApplyItems) {
+    APResetLevelTraps();
     if (!APEnsureConfigured()) return;
     APFlushCoinSave();
     ++gAPMailbox.sequence;

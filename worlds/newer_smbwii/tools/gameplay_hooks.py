@@ -48,6 +48,16 @@ def generate(root):
         asm += restore() + blocked + ["blr"]
         hook(row["name"], row["address"], name)
 
+    # setDamage2 receives player, source actor and damage kind in r3-r5. Intercept
+    # only a successful Extra Hit; preserve native checks and return otherwise.
+    symbols['APHitContinue'] = 0x801463E4
+    asm += ['.global APHookExtraHit', '.extern APHitContinue', '.extern APInterceptHit',
+            'APHookExtraHit:'] + save()
+    asm += ['bl APInterceptHit', 'cmpwi r3,0', 'bne APHitAbsorbed']
+    asm += restore() + ['stwu r1,-32(r1)', 'b APHitContinue', 'APHitAbsorbed:']
+    asm += restore() + ['li r3,1', 'blr']
+    hook('ExtraHit', 0x801463E0, 'APHookExtraHit')
+
     # This five-instruction setter only stores player into the engine's three-coin array.
     # Its data symbol is mapped separately for each disc variant.
     hook("StarCoin", 0x801020E0, "APStarCoin")

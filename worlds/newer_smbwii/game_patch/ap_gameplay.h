@@ -17,6 +17,8 @@ int APShopCurrency();
 bool APShopMode();
 bool APShopCanBuy(int shop, int purchase);
 void APStageExtras();
+extern "C" void APResetLevelTraps();
+extern "C" void APSuspendTrapCamera();
 void APFlushCoinSave();
 void APRequestNativeSave();
 void APRecordPlayerDeath(void *player);

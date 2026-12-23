@@ -207,8 +207,9 @@ class IndependentLocksTest(WorldTestBase):
         from ..Items import TRAPS
         from unittest.mock import patch
         self.world.options.trap_percentage = TrapPercentage.from_any(100)
-        fields = ('time_attack_trap_frequency', 'inverse_controls_trap_frequency', 'short_trap_frequency')
-        for selected in range(3):
+        from ..Items import TRAP_OPTIONS
+        fields = tuple(TRAP_OPTIONS.values())
+        for selected in range(len(fields)):
             for i, field in enumerate(fields):
                 option_type = type(getattr(self.world.options, field))
                 option = option_type.from_any('high' if i == selected else 'low')
@@ -222,7 +223,7 @@ class IndependentLocksTest(WorldTestBase):
             self.world.random.seed(12345)
             with patch.object(self.world.random, 'choices', side_effect=choices):
                 self.world.create_items()
-            expected_weights = [4 if i == selected else 1 for i in range(3)]
+            expected_weights = [4 if i == selected else 1 for i in range(len(fields))]
             self.assertEqual(calls[0], (tuple(TRAPS), expected_weights))
             counts = {name: sum(item.name == name for item in self.multiworld.itempool) for name in TRAPS}
             target = list(TRAPS)[selected]

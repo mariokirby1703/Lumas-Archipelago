@@ -69,7 +69,14 @@ def courses():
     pool = []
     for row in rows:
         w, level = row['world_slot'], row['level_slot']
-        if level >= 42 or not row['flags'] & 2: continue
+        if level >= 42: continue
+        # Switch palaces have no Star Coins but are playable shuffle contents
+        # and physical slots, just like ordinary courses.
+        is_palace = row['display_level'] in (39, 40, 41, 42)
+        if (row['flags'] & 2 or is_palace) and (w, level) in physical and not (
+                w == 7 and level in (23, 24)) and row['name'] not in ('Yoshi House', "Yoshi's House"):
+            pool.append(w*42+level)
+        if not row['flags'] & 2: continue
         points = []
         for name, course in archive_files(decompress((MOD/f'Stages/{w+1:02}-{level+1:02}.arc.LZ').read_bytes())):
             if name not in ('course1.bin', 'course2.bin', 'course3.bin', 'course4.bin'): continue
@@ -85,8 +92,6 @@ def courses():
                     roulettes.append(dict(world=w, level=level, area=int(name[6])-1,
                                           x=x, y=y, index=31000+len(roulettes)))
         if points: flagpoles.append(dict(world=w, level=level, index=29000+len(flagpoles), poles=points))
-        if (w, level) in physical and not (w == 7 and level in (23, 24)) and row['name'] not in ('Yoshi House', "Yoshi's House"):
-            pool.append(w*42+level)
     secret_index = 29200
     for row in flagpoles:
         if any(p['secret'] for p in row['poles']):

@@ -675,6 +675,26 @@ def main():
     assert bytes(native.cpu.mem_read(nodes[1] + 40, 2)) == bytes([1, 1])
     assert bytes(native.cpu.mem_read(conditions_address, 9)) == bytes([0x81, 0x41, 0, 0x50, 0, 1, 0, 4, 0])
     cases += 6
+    # Starless switch palaces can occupy ordinary slots and vice versa. Their
+    # native clear facts still belong to the palace, not its new map position.
+    for palace in (30, 3 * 42 + 30, 6 * 42 + 30, 9 * 42 + 30):
+        palace_mapping = list(range(420))
+        palace_mapping[0], palace_mapping[palace] = palace, 0
+        native.cpu.mem_write(native.address('apCourseMap'), struct.pack('>420H', *palace_mapping))
+        native.cpu.mem_write(nodes[0] + 40, bytes([1, 1, 0]))
+        native.cpu.mem_write(nodes[1] + 40, bytes([palace // 42 + 1, palace % 42 + 1, 0]))
+        native.cpu.mem_write(conditions_address, bytes([0x40, 0, 1, 0, 4, 0]))
+        native.call(shuffle_map, layer, conditions_address)
+        assert bytes(native.cpu.mem_read(nodes[0] + 40, 2)) == bytes([palace // 42 + 1, palace % 42 + 1])
+        assert bytes(native.cpu.mem_read(nodes[1] + 40, 2)) == bytes([1, 1])
+        assert bytes(native.cpu.mem_read(conditions_address, 2)) == bytes([0x40 | (palace // 42), palace % 42])
+        native.cpu.mem_write(events + 16, b'\0' * 4096)
+        native.intercepts[native.address('GetLevelCondition__9SaveBlockFii')] = lambda: 0x10 if (
+            native.cpu.reg_read(reg.UC_PPC_REG_4) * 42 + native.cpu.reg_read(reg.UC_PPC_REG_5) == palace) else 0
+        native.call('APObserveSave__FP9SaveBlock', save)
+        assert checked(palace * 64 + 3) and not checked(3)
+        cases += 4
+    native.cpu.mem_write(native.address('apCourseMap'), struct.pack('>420H', *mapping))
     # All eight first physical courses reveal their blue connector, including a shuffled first course.
     native.write(events + 4144, 0)
     native.write(events + 4148, 0)

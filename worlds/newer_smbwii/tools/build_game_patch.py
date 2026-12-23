@@ -27,7 +27,7 @@ def main():
     assembly, hooks, symbols = generate(ROOT)
     locations = location_header(ROOT)
     expansion = expansion_header(ROOT)
-    gameplay_files = ("ap_gameplay.cpp", "ap_gameplay.h", "hooks.json", "ap_expansion.cpp", "ap_shuffle.cpp")
+    gameplay_files = ("ap_gameplay.cpp", "ap_gameplay.h", "hooks.json", "ap_expansion.cpp", "ap_shuffle.cpp", "ap_traps.cpp")
     build_id = hashlib.sha256(expected.encode() + implementation + assembly.encode() + locations.encode()
                               + b"".join((ROOT / "game_patch" / name).read_bytes() for name in gameplay_files)
                               + expansion.encode() + Path(__file__).read_bytes()).digest()[:16]
@@ -37,7 +37,7 @@ def main():
     kamek = work / "Kamek"
     (kamek / "src/archipelago").mkdir(exist_ok=True)
     (kamek / "src/archipelago/ap_main.cpp").write_bytes(implementation)
-    for name in ("ap_gameplay.cpp", "ap_gameplay.h", "ap_expansion.cpp", "ap_shuffle.cpp"):
+    for name in ("ap_gameplay.cpp", "ap_gameplay.h", "ap_expansion.cpp", "ap_shuffle.cpp", "ap_traps.cpp"):
         shutil.copyfile(ROOT / "game_patch" / name, kamek / "src/archipelago" / name)
     (kamek / "src/archipelago/ap_hooks.S").write_text(assembly)
     (kamek / "src/archipelago/ap_locations.h").write_text(locations)
@@ -57,7 +57,7 @@ def main():
     # Add only documented PAL symbols; makeGame's existing address mapper produces all variants.
     symbols.update(APStartInfo=0x80315E90, APStageFlags=0x8042A4E0, APCollectionCoins=0x803744B0,
                    APPlayerIsStatus=0x80056CF0, APSetTimer=0x800E3A00, APIncCoin=0x80060250,
-                   APSetStar=0x80145C90, APEndStar=0x80145D90, APForcedDamage=0x80146310)
+                   APPlayerInDemo=0x8004DD00, APSetStar=0x80145C90, APEndStar=0x80145D90, APForcedDamage=0x80146310)
     symbols.update(APBaseWalkState=0x8035455C, APBaseCrouchState=0x8035469C, APMarioCrouchState=0x8037602C,
                    APBaseSlipState=0x803546DC, APMarioSlipState=0x803760AC)
     linker = (source / "Kamek/kamek_pal.x").read_text()
@@ -77,8 +77,9 @@ def main():
     if special.count(low_gravity) != 1:
         raise RuntimeError('Space gravity integration marker changed')
     special = special.replace(low_gravity, '\t\t\t\t\tAPSetSpaceGravity(true);')
+    special = 'extern \"C\" void APResetLevelTraps();\n' + special
     special = special.replace('bool ResetAfterLevel(bool didItWork) {',
-        'bool ResetAfterLevel(bool didItWork) {\n\tAPSetSpaceGravity(false);')
+        'bool ResetAfterLevel(bool didItWork) {\n\tAPResetLevelTraps();\n\tAPSetSpaceGravity(false);')
     special = special.replace('\t\t\t\tMarioDescentRate = -4;',
         '\t\t\t\tAPSetSpaceGravity(false);\n\t\t\t\tMarioDescentRate = -4;')
     special = special.replace('\t\t\t\t\tMarioDescentRate = 0.5;',
@@ -186,6 +187,12 @@ def main():
     glue = ('extern "C" void APSkipOpening();\n' + glue[:start]
             + 'extern "C" void EnterOpeningLevel() { APSkipOpening(); }' + glue[end:])
     (kamek / "src/sceneGlue.cpp").write_text(glue)
+    debug_draw = (source / "Kamek/src/apDebug.cpp").read_text()
+    marker = 'int APDebugDraw() {'
+    if debug_draw.count(marker) != 1:
+        raise RuntimeError("Stage overlay integration marker changed")
+    (kamek / "src/apDebug.cpp").write_text('extern "C" void APDrawTrapOverlay();\n' + debug_draw.replace(
+        marker, marker + '\n\tAPDrawTrapOverlay();'))
     log_path = ROOT / "local/combined-build.log"
     with log_path.open("w") as log:
         result = subprocess.run([sys.executable, "makeGame.py", "NewerProject.yaml"], cwd=kamek,
@@ -193,12 +200,16 @@ def main():
     if result.returncode:
         print(log_path.read_text(errors="replace")[-6000:])
         raise SystemExit(result.returncode)
+    unresolved = [line for line in log_path.read_text(errors="replace").splitlines()
+                  if "points to 0:" in line and "UNKNOWN NAME" not in line]
+    if unresolved:
+        raise RuntimeError("Unresolved named game-code symbols: " + "\n".join(unresolved))
     output = kamek / "Build_NewerProject"
     binary_names = [f"{prefix}{variant}.bin" for prefix in ("System", "DLCode", "DLRelocs") for variant in VARIANTS]
     manifest = {"protocol_version": 1, "build_id": build_id.hex(), "upstream_commit": expected,
                 # Schema 2 defaults still expose the same 788 checks. The extra
                 # thirty rings are opt-in, so existing 0.3.0 seeds retain identity.
-                "compatible_seed_builds": ["5390126fe1b2084031829606ccebdad1", "3fad2397019aa8a12c21f4849568ec32", "7abe249c51dcb90125ad359e50a60d2d", "2a005bfb0799d1dd714de447149195a8", "fdb9c061e868a18ba670a001873a8496", "22e5514a2c50cc643af7c20abbd677e5", "8c2d57f23303effc6cbdca9db3247b9a", "56ebab77730cdc2aa64ba9e3f82a4aee", "e97132a8d23f7803258587615c5b69c5", "802ee176885bc070ea25ede618b9d710", "c46e6ea7a04c539a27dd711e72471d75", "3da8031fa6171be4bfb4cf30b14c9553", "d11b2f9261138471ed05e9a441e08619", "3c84dc32ac19a2a7ad24ff9bd77d13ca",
+                "compatible_seed_builds": ["ea2c9595250aae7a6e743a700f78bfa2", "5390126fe1b2084031829606ccebdad1", "3fad2397019aa8a12c21f4849568ec32", "7abe249c51dcb90125ad359e50a60d2d", "2a005bfb0799d1dd714de447149195a8", "fdb9c061e868a18ba670a001873a8496", "22e5514a2c50cc643af7c20abbd677e5", "8c2d57f23303effc6cbdca9db3247b9a", "56ebab77730cdc2aa64ba9e3f82a4aee", "e97132a8d23f7803258587615c5b69c5", "802ee176885bc070ea25ede618b9d710", "c46e6ea7a04c539a27dd711e72471d75", "3da8031fa6171be4bfb4cf30b14c9553", "d11b2f9261138471ed05e9a441e08619", "3c84dc32ac19a2a7ad24ff9bd77d13ca",
                                            "bcf989a3a1a73c556d55c262ad997667", "58acb31d8f47b7d3e974a5666ee4193a"],
                 "status": "experimental; compiled, not Dolphin validated", "files": {
                     name: hashlib.sha256((output / name).read_bytes()).hexdigest() for name in binary_names}}

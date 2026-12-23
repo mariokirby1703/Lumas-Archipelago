@@ -14,7 +14,7 @@ class RouletteBlockSanity(DefaultOnToggle):
     display_name = "Roulette Block Sanity"
 
 class LevelShuffle(DefaultOnToggle):
-    """Shuffle all regular courses including towers/bosses. Houses, shops, Yoshi House, World 8 Bowser's Castle and the Bowser's Keep finale stay fixed."""
+    """Shuffle all regular courses including towers/bosses and switch palaces. Houses, shops, Yoshi House, World 8 Bowser's Castle and the Bowser's Keep finale stay fixed."""
     display_name = "Level Shuffle"
 
 class LockMovements(DefaultOnToggle):
@@ -115,6 +115,27 @@ class ShortTrapFrequency(TrapFrequency):
     This trap removes the current Power-Up."""
     display_name = "Short Trap Frequency"
 
+class IceblockTrapFrequency(TrapFrequency):
+    """Relative frequency of damage-free native ice imprisonment."""
+    display_name = "Iceblock Trap Frequency"
+
+class FastTimerTrapFrequency(TrapFrequency):
+    """Relative frequency of a doubled level timer until leaving the course."""
+    display_name = "Fast Timer Trap Frequency"
+
+class DarknessTrapFrequency(TrapFrequency):
+    """Relative frequency of reduced visibility for 60 active level seconds."""
+    display_name = "Darkness Trap Frequency"
+
+class EarthquakeTrapFrequency(TrapFrequency):
+    """Relative frequency of screen shakes for 30 active level seconds."""
+    display_name = "Earthquake Trap Frequency"
+
+class AutoscrollerTrapFrequency(TrapFrequency):
+    """Relative frequency of forced scrolling for up to 180 active level seconds.
+    Uses the current zone orientation; native autoscrollers and locked cameras take priority."""
+    display_name = "Autoscroller Trap Frequency"
+
 class InverseControlsDuration(Range):
     """Inverse-control duration in active level seconds, paused on the world map."""
     display_name = "Inverse Controls Duration"
@@ -144,4 +165,9 @@ class NewerSMBWOptions(PerGameCommonOptions):
     time_attack_trap_frequency: TimeAttackTrapFrequency
     inverse_controls_trap_frequency: InverseControlsTrapFrequency
     short_trap_frequency: ShortTrapFrequency
+    iceblock_trap_frequency: IceblockTrapFrequency
+    fast_timer_trap_frequency: FastTimerTrapFrequency
+    darkness_trap_frequency: DarknessTrapFrequency
+    earthquake_trap_frequency: EarthquakeTrapFrequency
+    autoscroller_trap_frequency: AutoscrollerTrapFrequency
     inverse_controls_duration: InverseControlsDuration

@@ -16,7 +16,7 @@ from ..Patch import MAX_MANIFEST, validate_manifest
 
 class ShuffleDataTest(unittest.TestCase):
     def test_pool_and_fixed_exceptions(self):
-        self.assertEqual(len(POOL), 126)
+        self.assertEqual(len(POOL), 130)
         self.assertEqual(len(set(POOL)), len(POOL))
         self.assertIn(next(i for i, r in LEVEL_BY_SLOT.items() if r['name'] == 'Yoshi Woods'), POOL)
         for i, row in LEVEL_BY_SLOT.items():
@@ -25,6 +25,25 @@ class ShuffleDataTest(unittest.TestCase):
         self.assertNotIn(7 * 42 + 24, POOL)
         self.assertNotIn(7 * 42 + 23, POOL)
         self.assertTrue(any(LEVEL_BY_SLOT[i]['display_level'] == 21 for i in POOL))
+
+    def test_all_switch_palaces_can_swap_with_normal_courses(self):
+        palaces = {i for i, row in LEVEL_BY_SLOT.items() if row['display_level'] in (39, 40, 41, 42)}
+        self.assertEqual(palaces, {30, 3*42+30, 6*42+30, 9*42+30})
+        self.assertTrue(palaces.issubset(POOL))
+        for palace in sorted(palaces):
+            mapping = list(range(SLOT_COUNT))
+            mapping[0], mapping[palace] = palace, 0
+            self.assertEqual(validate_mapping(mapping), mapping)
+            wire = level_mapping_bytes({'slot_data': {'level_mapping': mapping}})
+            self.assertEqual(struct.unpack_from('>H', wire, 16)[0], palace)
+            self.assertEqual(struct.unpack_from('>H', wire, 16 + 2*palace)[0], 0)
+            # Palace checks retain their original identity even at a normal slot.
+            name = label(palace) + ' - Level Clear'
+            code = GAMEPLAY_LOCATIONS[name]
+            self.assertEqual(course_for_location(code), palace)
+            self.assertIn(name, locations_for_slot({'verified_goal_checks': True}))
+        shuffled = make_mapping(random.Random(123), True)
+        self.assertTrue(any(shuffled[i] not in palaces for i in palaces))
 
     def test_permutation_and_wire_format(self):
         mapping = make_mapping(random.Random(123), True)

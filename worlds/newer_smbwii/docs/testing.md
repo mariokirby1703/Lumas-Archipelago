@@ -1,5 +1,34 @@
 # Current validation: 0.6.3
 
+## 0.8.0 filler and traps
+
+Build `caa7a4adbdc1abab00e3dafb2e551746`: all 24 variant binaries compiled.
+Python: 133 passed, four output-generation tests deselected, 8,888 subtests.
+Existing emitted PAL2 suite: 4,575 cases. New trap suite: 670 cases plus 3,600
+active duration ticks, including all forms, delayed/repeated receipts, Extra Hit
+hook ABI, native ice damage kind, fractional countdown/Time Up preservation,
+pauses, resets, scroll bounds, native camera priority, edge deaths and darkness
+mesh submission. Test commands: tools/test_native_hooks.py and
+tools/test_trap_hooks.py. Engine and graphics calls use explicit doubles; these
+checks do not establish actual rendering or a full Dolphin playthrough. No
+playable seed or seed patch was generated and no running application was replaced.
+New frequency options use the existing low/medium/high weights and total trap
+percentage. Existing seeds retain their old item pools.
+
+
+## 0.7.2 switch-palace shuffle
+
+All four switch palaces and their physical map slots now participate in the
+130-course pool. Python: 124 passed, four output-generation tests deselected,
+7,965 subtests. Emitted PAL2 hooks: 4,575 cases using engine doubles, including
+ordinary-slot/palace swaps, rewritten map conditions and original palace clear
+checks. Existing generic origin restoration also handles palace returns; an
+actual shuffled-palace playthrough in Dolphin remains unverified. Native code
+and build ID remain `ea2c9595250aae7a6e743a700f78bfa2`; this change expands the
+seed's mapping pool. Existing seeds retain their old mappings. No playable seed
+or seed patch was generated.
+
+
 ## 0.7.1 goal catalogue correction
 
 Native build: `ea2c9595250aae7a6e743a700f78bfa2`. Python suites: 123 passed,

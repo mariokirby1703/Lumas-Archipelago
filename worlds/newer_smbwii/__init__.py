@@ -4,16 +4,17 @@ from Options import OptionGroup
 
 from BaseClasses import ItemClassification, Tutorial
 from worlds.AutoWorld import WebWorld, World
-from .Items import GAME, NewerSMBWItem, item_name_to_id, UNLOCKS, PATH_ITEMS, MAP_DATA, TRAPS, FILLER_WEIGHTS
+from .Items import GAME, NewerSMBWItem, item_name_to_id, UNLOCKS, PATH_ITEMS, MAP_DATA, TRAPS, TRAP_OPTIONS, FILLER_WEIGHTS
 from .Locations import location_name_to_id, GAMEPLAY_LOCATIONS, locations_for_slot, BOWSER_LOCATION
 from .Options import (NewerSMBWOptions, LockMovements, LockInteractables, LockSuperMushroom,
                       LockCheckpoints, EntranceLocks, RedRingSanity, ChallengeRedRingSanity, CheckpointSanity,
                       ShopSanity, FlagpoleTipSanity, RouletteBlockSanity, LevelShuffle, StartingWorld, WorldProgression, TrapPercentage, TimeAttackTrapFrequency,
-                      InverseControlsTrapFrequency, ShortTrapFrequency, InverseControlsDuration, MusicShuffle, DeathLink)
+                      InverseControlsTrapFrequency, ShortTrapFrequency, InverseControlsDuration, MusicShuffle, DeathLink,
+                      IceblockTrapFrequency, FastTimerTrapFrequency, DarknessTrapFrequency, EarthquakeTrapFrequency, AutoscrollerTrapFrequency)
 from .Regions import create_regions
 from .Rules import set_rules
 
-VERSION = "0.7.1"
+VERSION = "0.8.0"
 
 
 class NewerSMBWWeb(WebWorld):
@@ -21,7 +22,8 @@ class NewerSMBWWeb(WebWorld):
         OptionGroup("Locks", [LockMovements, LockInteractables, LockSuperMushroom, LockCheckpoints, EntranceLocks]),
         OptionGroup("Sanities", [RedRingSanity, ChallengeRedRingSanity, CheckpointSanity, ShopSanity, FlagpoleTipSanity, RouletteBlockSanity]),
         OptionGroup("World", [StartingWorld, WorldProgression, LevelShuffle]),
-        OptionGroup("Traps", [TrapPercentage, TimeAttackTrapFrequency, InverseControlsTrapFrequency, ShortTrapFrequency, InverseControlsDuration]),
+        OptionGroup("Traps", [TrapPercentage, TimeAttackTrapFrequency, InverseControlsTrapFrequency, ShortTrapFrequency, IceblockTrapFrequency, FastTimerTrapFrequency,
+                              DarknessTrapFrequency, EarthquakeTrapFrequency, AutoscrollerTrapFrequency, InverseControlsDuration]),
         OptionGroup("Miscellaneous", [MusicShuffle, DeathLink]),
     ]
     tutorials = [Tutorial("Newer SMBW setup", "Install the prototype, launch Dolphin and connect to Archipelago.",
@@ -88,8 +90,7 @@ class NewerSMBWWorld(World):
         self.multiworld.itempool.extend(self.create_item(name) for name in required)
         remaining = count - len(required)
         traps = remaining * self.options.trap_percentage.value // 100
-        weights = [self.options.time_attack_trap_frequency.value,
-                   self.options.inverse_controls_trap_frequency.value, self.options.short_trap_frequency.value]
+        weights = [getattr(self.options, field).value for field in TRAP_OPTIONS.values()]
         self.multiworld.itempool.extend(self.create_item(name) for name in self.random.choices(tuple(TRAPS), weights=weights, k=traps))
         self.multiworld.itempool.extend(self.create_item(self.get_filler_item_name()) for _ in range(remaining - traps))
 

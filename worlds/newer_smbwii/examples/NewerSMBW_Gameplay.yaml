@@ -26,6 +26,11 @@ Newer Super Mario Bros. Wii:
   time_attack_trap_frequency: medium
   inverse_controls_trap_frequency: medium
   short_trap_frequency: medium
+  iceblock_trap_frequency: medium
+  fast_timer_trap_frequency: medium
+  darkness_trap_frequency: medium
+  earthquake_trap_frequency: medium
+  autoscroller_trap_frequency: medium
   inverse_controls_duration: 30
   # Miscellaneous
   music_shuffle: true

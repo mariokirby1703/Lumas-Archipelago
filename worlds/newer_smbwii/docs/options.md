@@ -1,4 +1,4 @@
-# Options (0.7.1)
+# Options (0.8.0)
 
 Options Creator uses these categories. Optional movement/interactable/entrance/checkpoint locks default to on.
 Super Mushroom, DeathLink and the thirty-ring option default to off. New generation is always gameplay;
@@ -49,8 +49,8 @@ rights; secret-exit paths still require their items. All fourteen worlds have th
 own Access items and blue hub pipes. World 7 enters at 7-4; the backward route
 toward 7-3 follows normal progression in progressive mode.
 
-level_shuffle defaults to on. All 126 eligible courses mix, including towers,
-castles and bosses. Challenge/Toad houses, shops, Yoshi's House and World 8
+level_shuffle defaults to on. All 130 eligible courses mix, including towers,
+castles, bosses and all four switch palaces. Challenge/Toad houses, shops, Yoshi's House and World 8
 Bowser's Castle and Bowser's Keep finale stay fixed. Map slot numbers stay physical; names show the assigned
 course. AP locations retain original course names/numbers and hints include the
 destination map slot. There is no reachability logic yet.
@@ -58,10 +58,25 @@ destination map slot. There is no reachability logic yet.
 ## Traps
 
 trap_percentage is the total percentage of ordinary filler replaced by traps (0-100).
-Each of time_attack_trap_frequency, inverse_controls_trap_frequency and
-short_trap_frequency accepts low, medium or high. These are relative weights
+Each of time_attack_trap_frequency, inverse_controls_trap_frequency,
+short_trap_frequency, iceblock_trap_frequency, fast_timer_trap_frequency,
+darkness_trap_frequency, earthquake_trap_frequency and autoscroller_trap_frequency
+accepts low, medium or high. These are relative weights
 1, 2 and 4 within that fixed trap pool. They do not replace progression or shop
 currency. inverse_controls_duration controls active-level seconds (5-120).
+
+Iceblock freezes Mario through the native damage-free ice state. Fast Timer
+doubles the countdown until leaving the course. Darkness reduces visibility to
+a soft spotlight for 60 active seconds; Earthquake shakes the screen for 30.
+Autoscroller forces rightward scrolling in wide zones or upward scrolling in tall
+zones for at most 180 active seconds, ending on course exit. It respects native
+scrolling/camera locks and waits for a scrollable zone. Repeated timed traps
+refresh their duration; Fast Timer does not stack into 4x speed.
+
+Extra Hit is filler (5% of non-trap filler weight). It banks one normal hit,
+replacing power loss/death with native damage invulnerability. Unused charges
+carry between courses in the current game session, up to 99. These effects wait
+for gameplay when received on the map. A fresh seed includes the new item pool.
 
 ## Miscellaneous
 

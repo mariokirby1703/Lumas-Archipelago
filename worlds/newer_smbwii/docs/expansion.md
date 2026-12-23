@@ -1,4 +1,4 @@
-# Gameplay expansion 0.7.1
+# Gameplay expansion 0.8.0
 
 Current 0.7.1 behavior: the goal is Bowser's Keep. All 17 catalogue-declared secret exits have
 checks, with separate normal/secret pole-tip checks. Unused goal actors do not
@@ -23,7 +23,7 @@ Dolphin session are not replaced by building this package.
 
 ## Options
 
-See [options.md](options.md) for all 0.7.0 toggles, categories and YAML keys.
+See [options.md](options.md) for all 0.8.0 toggles, categories and YAML keys.
 The gameplay mode is now fixed, selection lists are removed, and standard
 Archipelago random is the default starting-world selection. Power-up/path/world
 locks are fixed on; the normal mushroom is optional and defaults to free. Trap types have independent
@@ -55,6 +55,48 @@ swaps left/right and up/down. `Short Trap` removes the current form and Star.
 All three wait for a playable level when received on the map. Busy native form
 changes are retried until accepted; committed receipts are not applied twice.
 
+### Extra Hit and additional traps (0.8.0)
+
+Extra Hit adds one protection charge (up to 99). The next ordinary damaging hit
+uses that charge and sets the native 127-frame damage immunity/blink timer,
+without changing Mario's form or losing a life. Small and Mini Mario are covered.
+Pits, lava, poison, crushing and linked deaths retain their normal behavior.
+Charges persist between courses in the running session, but not across a game
+restart; receipts are still acknowledged once, so reconnecting does not duplicate
+protection. There is no new stock-menu item or persistent native save field.
+
+Iceblock Trap uses the native IceDamage state with DAMAGE_10 (16), which freezes
+Small Mario too without a power downgrade. It retries during incompatible player
+states rather than spending the receipt without applying it. Native ice break/
+escape and subsequent invulnerability remain intact. Environmental hazards can
+still harm the player during/after the freeze as in the original game.
+
+Fast Timer Trap mirrors fractional native countdown for 2x speed until course
+exit. Pause, scripted time changes, clock pickups and native hurry/Time Up handling
+remain native. It leaves the final positive fraction for the original timer to
+emit Time Up; setting the counter to zero directly would suppress that event.
+
+Darkness Trap draws a soft spotlight around Mario for 60 active level seconds,
+using a vertex-colour mesh rather than additional native darkness assets.
+Earthquake Trap uses the native screen-shake effect periodically for 30 active
+level seconds. No falling rocks or terrain changes are spawned.
+
+Autoscroller Trap uses Newer's existing camera-position override for at most
+180 active level seconds. The current zone's aspect ratio selects horizontal
+rightward or vertical upward movement at 0.5 world units per frame. The camera
+stays within zone bounds. Falling behind its left/bottom edge uses native death.
+Screen-sized rooms have no forced motion; authored autoscrollers and external
+camera locks take priority. Zone changes rebind the camera to the new viewport.
+The effect timer still runs in such rooms during active gameplay, so the trap
+cannot wait indefinitely. It does not infer a complete route through each level.
+
+All new receipts wait on the map. Darkness, earthquake and scrolling refresh on
+repeat receipts; Fast Timer stays at 2x. Timed effects pause with the level timer
+and end when the course is left; camera ownership is released on exit/death.
+They are transient effects, not persistent save fields. Automated native tests
+cover the state transitions and mesh submission using engine doubles. Actual
+rendering, camera interaction and course completion require a Dolphin playtest.
+
 ### Inventory filler
 
 Eight rare items add one stored power-up to the world-map item menu:
@@ -63,7 +105,7 @@ Inventory Ice Flower, Inventory Penguin Suit, Inventory Mini Mushroom,
 Inventory Star and Inventory Hammer Suit.
 
 They account for 20% of non-trap filler in total (2.5% each). The remaining weights
-are Coins 54%, 1-Up 25% and Random Power-up 1%. These are sampling weights;
+are Coins 49%, 1-Up 25%, Extra Hit 5% and Random Power-up 1%. These are sampling weights;
 individual seeds may contain different counts or none of a particular rare item.
 
 Inventory receipts can arrive on the map or in a level. They add to Newer's native
@@ -104,8 +146,8 @@ variants are compiled but have not received the same runtime coverage.
 
 ## Level shuffle (0.5.0)
 
-All 126 eligible courses shuffle between map slots, including towers, castles and
-bosses. Shops, Challenge/Toad houses, Yoshi's House and World 8 Bowser's Castle/Bowser's Keep
+All 130 eligible courses shuffle between map slots, including towers, castles, bosses
+and all four switch palaces. Shops, Challenge/Toad houses, Yoshi's House and World 8 Bowser's Castle/Bowser's Keep
 stay fixed. The seed contains a validated permutation; the installer writes its
 APLevels.bin. Original course IDs remain unchanged in play, including their
 entrances, Star Coins, checkpoints, rings, goal checks and secret exits.

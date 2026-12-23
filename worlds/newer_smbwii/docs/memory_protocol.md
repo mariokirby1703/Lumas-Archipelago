@@ -1,5 +1,13 @@
 # Newer AP mailbox protocol 1
 
+0.8.0 adds consumable IDs 0x4E530006 (Extra Hit) and 0x4E530013-0x4E530017
+(Iceblock, Fast Timer, Darkness, Earthquake, Autoscroller). They use the existing
+ordered receipt mailbox and wait for an active course. Rights masks, event
+extension size/version and APSettings.bin layout are unchanged. Extra Hit charges
+and timed effects live in module-owned state and are not serialized into the
+native save or the client journal beyond the normal applied-receipt index.
+
+
 0.7.0 additions retain the mailbox/settings sizes and protocol versions. Ability
 rights use 37 bits; path/world rights use 41 bits. APSettings flags add 256
 (open regular routes), 512 (separate secret flagpole checks), 1024 (extended hub),
