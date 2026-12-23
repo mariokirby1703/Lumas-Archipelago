@@ -55,7 +55,9 @@ def decode_snapshot(data, manifest):
             "unlock_ready": struct.unpack_from(">I", data, 124)[0]}
 
 
-EVENT_SIZE = 4168
+EVENT_SIZE = 4168  # legacy version 3
+EXTENDED_EVENT_SIZE = 4296  # version 4, append-only path masks
+EXTRA_PATH_WORDS = 16
 
 
 def settings_bytes(manifest):
@@ -67,6 +69,7 @@ def settings_bytes(manifest):
     flags |= int(slot.get('secret_exit_flagpoles', False)) << 9
     flags |= int(slot.get('extended_hub', False)) << 10
     flags |= int(slot.get('space_gravity_lock', False)) << 11
+    flags |= int(slot.get('lock_all_paths', False)) << 12
     start = MAP_DATA["starts"][slot.get("starting_world", 1) - 1]
     mask, paths = slot.get("always_unlocked", 0), slot.get("default_paths", 0)
     return struct.pack(">8s14I", b"APSET001", 1, 64, flags, start["world"], start["map"], start["node"],

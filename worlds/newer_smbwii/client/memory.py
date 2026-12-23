@@ -2,7 +2,7 @@
 import struct
 import time
 
-from ..protocol import MAGIC, SIZE, decode_snapshot, EVENT_SIZE
+from ..protocol import MAGIC, SIZE, decode_snapshot, EVENT_SIZE, EXTENDED_EVENT_SIZE, EXTRA_PATH_WORDS
 
 
 class GameMemory:
@@ -31,11 +31,11 @@ class GameMemory:
             raise ValueError("Game snapshot changed while reading; retrying.")
         if self.manifest["slot_data"]["mode"] == "gameplay":
             pointer, size = snapshot["events_address"], snapshot["events_size"]
-            if size != EVENT_SIZE or not (0x80000000 <= pointer <= 0x81800000 - size
+            if size not in (EVENT_SIZE, EXTENDED_EVENT_SIZE) or not (0x80000000 <= pointer <= 0x81800000 - size
                                     or 0x90000000 <= pointer <= 0x94000000 - size) or pointer & 3:
                 raise ValueError("Invalid gameplay event mailbox.")
             events = bytes(self.engine.read_bytes(pointer, size))
-            if events[:16] != struct.pack(">8sII", b"NSMWAPE1", 3, size):
+            if events[:16] != struct.pack(">8sII", b"NSMWAPE1", 4 if size == EXTENDED_EVENT_SIZE else 3, size):
                 raise ValueError("Invalid gameplay event header.")
             from ..Locations import GAMEPLAY_BASE, LOCATION_INDEX, locations_for_slot
             words = struct.unpack_from(">1024I", events, 16)
@@ -45,6 +45,12 @@ class GameMemory:
             stars, spent, inverse, paths_low, paths_high = struct.unpack_from(">5I", events, 4132)
             snapshot.update(star_coins=stars, spent_star_coins=spent, inverse_frames=inverse,
                             path_unlocks=paths_low | paths_high << 32)
+            snapshot['extended_paths'] = size == EXTENDED_EVENT_SIZE
+            if snapshot['extended_paths']:
+                extra = struct.unpack_from('>' + 'I' * EXTRA_PATH_WORDS, events, 4232)
+                snapshot['path_unlocks'] |= sum(word << (64 + i * 32) for i, word in enumerate(extra))
+            elif self.manifest['slot_data'].get('lock_all_paths'):
+                raise ValueError('Lock All Paths requires updated game code; use Prepare Seed.')
             request, ack, deaths, linked = struct.unpack_from(">4I", events, 4152)
             snapshot.update(death_request=request, death_ack=ack, natural_deaths=deaths, linked_deaths=linked)
             if bytes(self.engine.read_bytes(address + 52, 4)) != sequence:
@@ -114,23 +120,28 @@ class GameMemory:
         return snapshot
 
     def sync_unlocks(self, mask, snapshot, paths=0, stars=0, purchases=0):
-        from ..Items import UNLOCKS
+        from ..Items import UNLOCKS, PATH_ITEMS
         if type(mask) is not int or mask < 0 or mask >> len(UNLOCKS):
             raise ValueError("Invalid unlock mask")
         if self.manifest["slot_data"]["mode"] != "gameplay" or not snapshot["live"]:
             return False
         request = (mask, paths, stars, purchases)
-        if paths < 0 or paths >> 64 or not 0 <= stars <= 100000 or purchases < 0 or purchases >> 60:
+        if paths < 0 or paths >> len(PATH_ITEMS) or not 0 <= stars <= 100000 or purchases < 0 or purchases >> 60:
             raise ValueError("Invalid progression snapshot")
         if getattr(self, "progression_request", None) != request or self.unlock_session != snapshot["session"]:
             current = self.read_at(self.address)
             if current["session"] != snapshot["session"] or current["save_slot"] != 0:
                 raise ValueError("Game session changed before unlock delivery.")
+            if paths >> 64 and not current.get('extended_paths'):
+                raise ValueError('Extended path items require updated game code; use Prepare Seed.')
             self.unlock_commit = (max(self.unlock_commit, current["unlock_ack"]) + 1) & 0xFFFFFFFF or 1
             self.engine.write_bytes(self.address + 116, b"\0" * 4)
             pointer = current["events_address"]
-            self.engine.write_bytes(pointer + 4112, struct.pack(">5I", paths & 0xFFFFFFFF, paths >> 32, stars,
+            self.engine.write_bytes(pointer + 4112, struct.pack(">5I", paths & 0xFFFFFFFF, (paths >> 32) & 0xFFFFFFFF, stars,
                                                                  purchases & 0xFFFFFFFF, purchases >> 32))
+            if current.get('extended_paths'):
+                extra = [(paths >> (64 + i * 32)) & 0xFFFFFFFF for i in range(EXTRA_PATH_WORDS)]
+                self.engine.write_bytes(pointer + 4168, struct.pack('>' + 'I' * EXTRA_PATH_WORDS, *extra))
             self.engine.write_bytes(self.address + 108, struct.pack(">II", mask & 0xFFFFFFFF, mask >> 32))
             self.engine.write_bytes(self.address + 116, struct.pack(">I", self.unlock_commit))
             self.unlock_mask, self.unlock_session = mask, snapshot["session"]

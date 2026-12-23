@@ -18,8 +18,9 @@ struct APEvents {
     u32 requestPathsLow, requestPathsHigh, requestStars, requestBoughtLow, requestBoughtHigh;
     u32 walletTotal, walletSpent, inverseFrames, pathsLow, pathsHigh;
     u32 deathRequest, deathAck, naturalDeaths, linkedDeaths;
+    u32 requestExtraPaths[16], extraPaths[16];
 };
-static volatile APEvents events = {{'N','S','M','W','A','P','E','1'}, 3, sizeof(APEvents)};
+static volatile APEvents events = {{'N','S','M','W','A','P','E','1'}, 4, sizeof(APEvents)};
 static u32 unlocks[2] = {0, 0};
 static int activeRings[16];
 static void *lastStage = 0;

@@ -1,5 +1,5 @@
 from test.bases import WorldTestBase
-from ..Items import GAME, UNLOCKS, PATH_ITEMS
+from ..Items import GAME, UNLOCKS, BASE_PATH_ITEMS
 from ..Locations import locations_for_slot
 
 class GameplayWorldTest(WorldTestBase):
@@ -22,7 +22,7 @@ class OptionalLocksOffWorldTest(WorldTestBase):
         expected = list(UNLOCKS)[1:8]
         self.assertEqual(self.world.unlock_names, expected)
         self.assertEqual(self.world.default_unlocks, ((1 << len(UNLOCKS)) - 1) ^ sum(1 << i for i in range(1, 8)))
-        self.assertEqual(self.world.path_names, list(PATH_ITEMS))
+        self.assertEqual(self.world.path_names, list(BASE_PATH_ITEMS))
         self.assertTrue(self.world.fill_slot_data()['path_unlocks'])
         self.assertTrue(self.world.fill_slot_data()['world_access'])
         self.assertTrue(self.world.default_unlocks & 1)

@@ -1,5 +1,20 @@
 # Newer AP mailbox protocol 1
 
+0.9.0 keeps main protocol 1 (128 bytes) and APSettings.bin at 64 bytes. Settings
+flag 4096 enables regular route locks. NSMWAPE1 version 4 is **4296 bytes**; the
+first 4168 bytes preserve every v3 offset. Sixteen u32 request words are appended
+at 4168 and sixteen applied words at 4232. Each word stores path bits
+64 + 32*word through 95 + 32*word, least-significant bit first. The original
+low/high fields still store bits 0-63. The current catalogue uses 323 total bits
+(41 special/world rights, 282 regular routes); the storage capacity is 576 bits.
+All words remain big endian. Progression requests use the same zero-commit/write/
+nonzero-commit/acknowledgement ordering as existing masks. Visual refresh compares
+all appended applied words as well as the original two. The client accepts v3
+(4168 bytes) for old seeds but rejects extended rights against a v3 game and
+requests Prepare Seed. The native receipt/event location layout is unchanged.
+The seed metadata limit is 64 KiB to accommodate the optional route-name list.
+
+
 0.8.0 adds consumable IDs 0x4E530006 (Extra Hit) and 0x4E530013-0x4E530017
 (Iceblock, Fast Timer, Darkness, Earthquake, Autoscroller). They use the existing
 ordered receipt mailbox and wait for an active course. Rights masks, event

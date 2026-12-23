@@ -5,7 +5,7 @@ import zipfile
 
 from .Items import GAME
 
-MAX_MANIFEST = 16384
+MAX_MANIFEST = 65536  # optional route-item names plus the full course permutation
 
 
 def validate_manifest(data):
@@ -35,7 +35,7 @@ def validate_manifest(data):
             for name in ("always_unlocked", "default_paths"):
                 value = slot.get(name, 0)
                 from .Items import UNLOCKS, PATH_ITEMS
-                width = len(UNLOCKS) if name == 'always_unlocked' else len(PATH_ITEMS)
+                width = len(UNLOCKS) if name == 'always_unlocked' else min(64, len(PATH_ITEMS))
                 if type(value) is not int or value < 0 or value >> width:
                     raise ValueError(f"Invalid {name} mask.")
             for name, low, high, default in (("starting_world", 1, 14, 1),

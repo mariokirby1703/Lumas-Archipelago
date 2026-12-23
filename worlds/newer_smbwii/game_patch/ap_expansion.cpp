@@ -19,6 +19,7 @@ static dDvdLoader_c settingsLoader;
 static bool settingsReady = false;
 static u32 lastExtraTick = 0;
 static u32 lastMapPaths[2] = {0xFFFFFFFF, 0xFFFFFFFF};
+static u32 lastExtraMapPaths[16];
 static bool appliedStart = false;
 static bool startDefinitionSet = false;
 extern float MarioDescentRate, MarioJumpMax, MarioJumpArc, MiniMarioJumpArc;
@@ -187,6 +188,7 @@ void APExpansionSync() {
     u32 low = events.requestPathsLow, high = events.requestPathsHigh;
     if (events.requestStars > 100000) return;
     events.pathsLow = low; events.pathsHigh = high;
+    for (int i = 0; i < 16; ++i) events.extraPaths[i] = events.requestExtraPaths[i];
     events.walletTotal = events.requestStars;
     static const int costs[6] = {1, 2, 2, 3, 5, 8};
     u32 spent = 0;
@@ -200,6 +202,7 @@ void APExpansionSync() {
 
 bool APPathAllowed(int bit) {
     if (bit < 0 || bit >= AP_PATH_RIGHT_COUNT) return false;
+    if (bit >= 64) return (events.extraPaths[(bit - 64) >> 5] & (1U << (bit & 31))) != 0;
     return ((bit < 32 ? events.pathsLow : events.pathsHigh) & (1U << (bit & 31))) != 0;
 }
 
@@ -253,6 +256,19 @@ void APApplyMapRights(dKPLayer_s *layer, u8 *availability, int map) {
         availability[route.path] = path->isAvailable;
         path->setLayerAlpha(255);
     }
+    if (apSettings.flags & 4096) {
+        // Last writer wins: neither clear conditions, Open mode nor blue-route
+        // convenience reveals may bypass an individual normal route item.
+        for (int i = 0; i < AP_REGULAR_PATH_RULE_COUNT; ++i) {
+            const APPathRule &rule = apRegularPathRules[i];
+            if (rule.map != map || rule.path >= layer->pathCount) continue;
+            bool available = APPathAllowed(rule.bit);
+            dKPPath_s *path = layer->paths[rule.path];
+            path->isAvailable = available ? dKPPath_s::ALWAYS_AVAILABLE : dKPPath_s::NOT_AVAILABLE;
+            availability[rule.path] = path->isAvailable;
+            path->setLayerAlpha(available ? 255 : 0);
+        }
+    }
 }
 
 extern "C" void APAfterGoalScore(void *manager, void *position, int popup, int player) {
@@ -277,8 +293,10 @@ void APApplyPathRights(dKPLayer_s *layer, u8 *availability) {
 }
 
 extern "C" void APRefreshMapState(dWMPathManager_c *manager) {
+    bool extraChanged = false;
+    for (int i = 0; i < 16; ++i) if (events.extraPaths[i] != lastExtraMapPaths[i]) extraChanged = true;
     if (!gameplay || !manager || !manager->pathLayer || manager->doingThings()
-        || (events.pathsLow == lastMapPaths[0] && events.pathsHigh == lastMapPaths[1])) return;
+        || (!extraChanged && events.pathsLow == lastMapPaths[0] && events.pathsHigh == lastMapPaths[1])) return;
     dKPLayer_s *layer = manager->pathLayer;
     bool *before = new bool[layer->nodeCount];
     for (int i = 0; i < layer->nodeCount; ++i) {
@@ -301,6 +319,7 @@ extern "C" void APRefreshMapState(dWMPathManager_c *manager) {
     // and camera transition so they become visible on this same map instance.
     manager->finalisePathUnlocks();
     lastMapPaths[0] = events.pathsLow; lastMapPaths[1] = events.pathsHigh;
+    for (int i = 0; i < 16; ++i) lastExtraMapPaths[i] = events.extraPaths[i];
 }
 
 void APRefreshMapRights() {

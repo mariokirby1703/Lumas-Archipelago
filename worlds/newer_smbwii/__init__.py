@@ -4,24 +4,24 @@ from Options import OptionGroup
 
 from BaseClasses import ItemClassification, Tutorial
 from worlds.AutoWorld import WebWorld, World
-from .Items import GAME, NewerSMBWItem, item_name_to_id, UNLOCKS, PATH_ITEMS, MAP_DATA, TRAPS, TRAP_OPTIONS, FILLER_WEIGHTS
+from .Items import GAME, NewerSMBWItem, item_name_to_id, UNLOCKS, PATH_ITEMS, BASE_PATH_ITEMS, PATH_BITS, MAP_DATA, TRAPS, TRAP_OPTIONS, FILLER_WEIGHTS
 from .Locations import location_name_to_id, GAMEPLAY_LOCATIONS, locations_for_slot, BOWSER_LOCATION
 from .Options import (NewerSMBWOptions, LockMovements, LockInteractables, LockSuperMushroom,
                       LockCheckpoints, EntranceLocks, RedRingSanity, ChallengeRedRingSanity, CheckpointSanity,
-                      ShopSanity, FlagpoleTipSanity, RouletteBlockSanity, LevelShuffle, StartingWorld, WorldProgression, TrapPercentage, TimeAttackTrapFrequency,
+                      ShopSanity, FlagpoleTipSanity, RouletteBlockSanity, LevelShuffle, StartingWorld, WorldProgression, LockAllPaths, TrapPercentage, TimeAttackTrapFrequency,
                       InverseControlsTrapFrequency, ShortTrapFrequency, InverseControlsDuration, MusicShuffle, DeathLink,
                       IceblockTrapFrequency, FastTimerTrapFrequency, DarknessTrapFrequency, EarthquakeTrapFrequency, AutoscrollerTrapFrequency)
 from .Regions import create_regions
 from .Rules import set_rules
 
-VERSION = "0.8.0"
+VERSION = "0.9.0"
 
 
 class NewerSMBWWeb(WebWorld):
     option_groups = [
         OptionGroup("Locks", [LockMovements, LockInteractables, LockSuperMushroom, LockCheckpoints, EntranceLocks]),
         OptionGroup("Sanities", [RedRingSanity, ChallengeRedRingSanity, CheckpointSanity, ShopSanity, FlagpoleTipSanity, RouletteBlockSanity]),
-        OptionGroup("World", [StartingWorld, WorldProgression, LevelShuffle]),
+        OptionGroup("World", [StartingWorld, WorldProgression, LockAllPaths, LevelShuffle]),
         OptionGroup("Traps", [TrapPercentage, TimeAttackTrapFrequency, InverseControlsTrapFrequency, ShortTrapFrequency, IceblockTrapFrequency, FastTimerTrapFrequency,
                               DarknessTrapFrequency, EarthquakeTrapFrequency, AutoscrollerTrapFrequency, InverseControlsDuration]),
         OptionGroup("Miscellaneous", [MusicShuffle, DeathLink]),
@@ -61,9 +61,9 @@ class NewerSMBWWorld(World):
             if locked:
                 self.unlock_names.append(name)
         self.default_unlocks = sum(1 << i for i, name in enumerate(names) if name not in self.unlock_names)
-        self.path_names = list(PATH_ITEMS)
+        self.path_names = list(PATH_ITEMS if self.options.lock_all_paths.value else BASE_PATH_ITEMS)
         self.default_paths = 0
-        if self.options.world_progression.value == 1:
+        if self.options.world_progression.value == 1 and not self.options.lock_all_paths.value:
             for bit, row in enumerate(MAP_DATA['rights']):
                 if row['kind'] == 'tower':
                     self.path_names.remove(row['name'])
@@ -72,7 +72,7 @@ class NewerSMBWWorld(World):
         self.free_access = f"World {self.start_world:X} Access"
         if self.free_access:
             self.multiworld.push_precollected(self.create_item(self.free_access))
-            self.default_paths |= 1 << (self.start_world - 1)
+            self.default_paths |= 1 << PATH_BITS[PATH_ITEMS[self.free_access]]
 
     def create_regions(self):
         create_regions(self)
@@ -109,7 +109,7 @@ class NewerSMBWWorld(World):
                     seed_name=self.multiworld.seed_name, player=self.player,
                     game_build=build_id().hex(), native_save_slot=0, gameplay_unlocks=1, location_schema=2,
                     always_unlocked=self.default_unlocks, default_paths=self.default_paths,
-                    starting_world=self.start_world, world_progression=self.options.world_progression.value,
+                    starting_world=self.start_world, world_progression=self.options.world_progression.value, lock_all_paths=bool(self.options.lock_all_paths.value),
                     verified_goal_checks=True, secret_exit_flagpoles=True, extended_hub=True, finale_fixed=True, space_gravity_lock=True,
                     inverse_controls_duration=self.options.inverse_controls_duration.value,
                     goal="bowser", goal_location=BOWSER_LOCATION, level_mapping=self.level_mapping, unlock_items=self.unlock_names, path_items=self.path_names,

@@ -43,7 +43,10 @@ FILLER_WEIGHTS = {"Coins": 98, "1-Up": 50, "Extra Hit": 10, "Random Power-up": 2
 CONSUMABLE_IDS = {EXTRA_LIFE_ID, COINS_ID, POWERUP_ID, EXTRA_HIT_ID, *TRAPS.values(), *INVENTORY_ITEMS.values()}
 MAP_ITEMS = {EXTRA_LIFE_ID, COINS_ID, *INVENTORY_ITEMS.values()}
 MAP_DATA = json.loads(pkgutil.get_data(__package__, "data/map_catalogue.json"))
-PATH_ITEMS = {row["name"]: 0x4E550000 + bit for bit, row in enumerate(MAP_DATA["rights"])}
+BASE_PATH_ITEMS = {row["name"]: 0x4E550000 + bit for bit, row in enumerate(MAP_DATA["rights"])}
+REGULAR_PATHS = json.loads(pkgutil.get_data(__package__, "data/regular_paths.json"))
+REGULAR_PATH_ITEMS = {row['name']: 0x4E560000 + index for index, row in enumerate(REGULAR_PATHS)}
+PATH_ITEMS = {**BASE_PATH_ITEMS, **REGULAR_PATH_ITEMS}
 PATH_BITS = {code: bit for bit, code in enumerate(PATH_ITEMS.values())}
 item_name_to_id.update({"Coins": COINS_ID, "Random Power-up": POWERUP_ID, "Star Coin": STAR_COIN_ID, "Extra Hit": EXTRA_HIT_ID,
                         **TRAPS, **PATH_ITEMS, **INVENTORY_ITEMS})

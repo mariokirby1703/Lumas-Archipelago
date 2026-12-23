@@ -1,4 +1,4 @@
-# Options (0.8.0)
+# Options (0.9.0)
 
 Options Creator uses these categories. Optional movement/interactable/entrance/checkpoint locks default to on.
 Super Mushroom, DeathLink and the thirty-ring option default to off. New generation is always gameplay;
@@ -48,6 +48,19 @@ routes available with the corresponding World Access item and grants tower-path
 rights; secret-exit paths still require their items. All fourteen worlds have their
 own Access items and blue hub pipes. World 7 enters at 7-4; the backward route
 toward 7-3 follows normal progression in progressive mode.
+
+lock_all_paths is a toggle, default false (**Lock All Paths**, World category).
+When enabled, every regular route between map points needs its own AP item:
+282 items cover 765 connected original path segments. Completing a level alone
+cannot open its next route. Existing secret-exit, tower and World Access gates
+keep their current items; the same segment is never assigned two path items.
+Shared walking in the pipe hub stays free. This option takes priority over
+world_progression: open, including its normally free tower rights. Route names
+refer to the physical map slots, independently of Level Shuffle. Unlabelled
+junctions are distinguished by a nearby course and junction number.
+As with the existing unlock pool, generation checks that enabled locations can
+hold all required items and shop currency; very sparse sanity settings may need
+more checks enabled. Reachability logic is still not implemented.
 
 level_shuffle defaults to on. All 130 eligible courses mix, including towers,
 castles, bosses and all four switch palaces. Challenge/Toad houses, shops, Yoshi's House and World 8

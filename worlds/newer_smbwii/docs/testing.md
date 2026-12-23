@@ -1,5 +1,21 @@
 # Current validation: 0.6.3
 
+## 0.9.0 all-path locks
+
+Native build `a4958a5a0009611052d3c14258fd30a8` compiled all 24 variant binaries.
+The new route catalogue has 282 items/765 segments, with no overlapping special
+gates or shared hub routes. Python: 151 passed, four output-generation tests deselected, 11,657 subtests.
+Regression coverage includes default-off and
+on generation, Open-mode precedence, A-E starting access, in-memory seed metadata
+validation/size and v4 mask read/write with v3 fallback. No playable patch is
+created by those tests. Emitted PAL2 tests: 4,607 existing cases, 670 trap cases,
+and 2,460 regular-path cases. The latter verify every regular route stays closed
+without its item despite clear facts/Open mode, then opens with its own item.
+Extra mask words trigger the existing visual refresh. These are engine-double
+tests, not a complete Dolphin playthrough. Reachability logic remains absent.
+No seed was generated, installed client replaced or running game restarted.
+
+
 ## 0.8.0 filler and traps
 
 Build `caa7a4adbdc1abab00e3dafb2e551746`: all 24 variant binaries compiled.

@@ -527,8 +527,8 @@ def main():
         cases += 1
     cases += 2
     # DeathLink: one common native death hook, pending requests, acknowledgements and echo suppression.
-    assert native.read(events + 8) == 3 and native.read(events + 12) == 4168
-    assert native.read(mailbox + 92) == 4168
+    assert native.read(events + 8) == 4 and native.read(events + 12) == 4296
+    assert native.read(mailbox + 92) == 4296
     native.write(native.address("apSettings") + 16, 16)
     native.cpu.mem_write(native.address("APStartInfo"), b"\0" * 16)
     dead = [False]
@@ -871,6 +871,16 @@ def main():
     assert updates[-3:] == ['unlock', 'free', 'fade']
     assert native.read(native.address('lastMapPaths') + 4) == 1
     cases += 5
+    # Appended mask words refresh visuals just like the original 64 path bits.
+    for word in range(16):
+        before = len(updates)
+        native.write(events + 4232 + word * 4, 1)
+        native.call('APRefreshMapState', manager)
+        assert updates[before:] == ['unlock', 'free', 'fade']
+        assert native.read(native.address('lastExtraMapPaths') + word * 4) == 1
+        native.call('APRefreshMapState', manager)
+        assert len(updates) == before + 3
+        cases += 2
     # Native state transitions bypass the old input checks after a ground pound
     # or via the alternate slope entry. Check base and Mario state IDs separately.
     native.configure_course()

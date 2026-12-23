@@ -19,6 +19,7 @@ Newer Super Mario Bros. Wii:
   roulette_block_sanity: true
   # World; path/world access items and special power-up locks are always enabled.
   world_progression: progressive
+  lock_all_paths: false
   starting_world: random
   level_shuffle: true
   # Traps: percentage controls total count; frequencies set relative weights.

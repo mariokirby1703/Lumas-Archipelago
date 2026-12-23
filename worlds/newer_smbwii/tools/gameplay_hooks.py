@@ -126,7 +126,13 @@ def expansion_header(root):
     text += f"}};\n#define AP_CHECKPOINT_COUNT {len(points)}\n"
     text += "struct APPathRule { int map, path, bit; };\nstatic const APPathRule apPathRules[] = {\n"
     text += "".join("{%d,%d,%d},\n" % (p["map"], p["path"], p["bit"]) for p in paths)
-    text += f"}};\n#define AP_PATH_RULE_COUNT {len(paths)}\n#define AP_PATH_RIGHT_COUNT {len(maps['rights'])}\n"
+    regular = json.loads((root / 'data/regular_paths.json').read_text(encoding='utf-8'))
+    text += f"}};\n#define AP_PATH_RULE_COUNT {len(paths)}\n#define AP_PATH_RIGHT_COUNT {len(maps['rights']) + len(regular)}\n"
+    text += 'static const APPathRule apRegularPathRules[] = {\n'
+    rules = [(row['map'], path, len(maps['rights']) + i) for i, row in enumerate(regular) for path in row['paths']]
+    text += ''.join('{%d,%d,%d},\n' % rule for rule in rules)
+    text += f'}};\n#define AP_REGULAR_PATH_RULE_COUNT {len(rules)}\n'
+
     text += 'struct APOpenRoute { int map, path; unsigned int low, high; };\nstatic const APOpenRoute apOpenRoutes[] = {\n'
     text += ''.join('{%d,%d,%dU,%dU},\n' % (p['map'],p['path'],p['mask']&0xffffffff,p['mask']>>32) for p in maps['open_routes'])
     text += f'}};\n#define AP_OPEN_ROUTE_COUNT {len(maps["open_routes"])}\n'

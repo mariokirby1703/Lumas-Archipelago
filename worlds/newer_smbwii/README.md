@@ -1,4 +1,4 @@
-# Newer Super Mario Bros. Wii - Archipelago 0.8.0
+# Newer Super Mario Bros. Wii - Archipelago 0.9.0
 
 Experimental Newer v1.30 integration with an AP launcher client, cached game/mod
 preparation, immediate Star Coin checks and autosaving, power-up/movement locks,
@@ -7,6 +7,12 @@ filler and Death Link. Includes level shuffle, Flagpole Tip Sanity and Roulette
 Block Sanity. The gameplay goal is final Bowser in World 8's Bowser's Keep. Version 0.7.0 adds
 a fourteen-world pipe hub, open-world progression, Space Low Gravity and separate
 secret-exit/pole checks; new seeds are needed to include these features.
+
+Version 0.9.0 adds **Lock All Paths**, off by default. It adds 282 route items
+covering 765 otherwise ungated map segments. Ordinary clears no longer open those
+routes while enabled. Existing special-path/world items remain unchanged. The
+shared hub walkway stays free. Update the APWorld and re-prepare the game code;
+create a new seed to enable this option.
 
 Version 0.8.0 adds Extra Hit filler and Iceblock, Fast Timer, Darkness, Earthquake
 and Autoscroller traps, each with a frequency setting. Timed effects use active

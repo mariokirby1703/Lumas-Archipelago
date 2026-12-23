@@ -78,6 +78,12 @@ class StartingWorld(Choice):
     option_world_e = 14
     default = "random"
 
+class LockAllPaths(Toggle):
+    """Require AP items for every regular route between world-map points, in
+    addition to the existing secret/tower/world locks. Overrides Open progression.
+    Connected segments share one route item. Shared pipe-hub walking stays free."""
+    display_name = "Lock All Paths"
+
 class WorldProgression(Choice):
     """Progressive keeps normal level progression. Open makes a world's regular
     routes available with its World Access item. Secret-exit paths still need their items."""
@@ -161,6 +167,7 @@ class NewerSMBWOptions(PerGameCommonOptions):
     death_link: DeathLink
     starting_world: StartingWorld
     world_progression: WorldProgression
+    lock_all_paths: LockAllPaths
     trap_percentage: TrapPercentage
     time_attack_trap_frequency: TimeAttackTrapFrequency
     inverse_controls_trap_frequency: InverseControlsTrapFrequency

@@ -1,4 +1,30 @@
-# Gameplay expansion 0.8.0
+# Gameplay expansion 0.9.0
+
+## Optional regular route locks (0.9.0)
+
+Lock All Paths defaults to off. On adds one item per contiguous normal route
+between map endpoints/junctions, including routes to houses, shops and ordinary
+map transitions. The 282 items cover 765 original segments across the thirteen
+course maps. Already gated secret-exit/tower/world segments retain their existing
+rights. The shared pipe-hub walking network remains free, and generated hub-pipe
+approaches still use their World Access items.
+
+Regular item gates are applied after native clear conditions, Open progression
+and blue-pipe convenience reveals. Thus clearing 6-1 does not open its route to
+6-2 without `6-1 Bonechill Shaft to 6-2 Pumpkin Road - Path`. Receiving the item
+opens all segments of that route; normal idle-time reveal refresh handles the
+visual update without changing maps. Open progression does not pregrant tower
+rights when Lock All Paths is on. The physical route identity stays stable with
+Level Shuffle; a route item does not depend on which course occupies the slot.
+
+Existing path item IDs and the first 41 mask bits remain unchanged. Normal route
+items use 0x4E560000 onward. New masks use append-only event extension version 4;
+the client also accepts legacy version 3 for seeds without this setting. Both
+client and prepared game code must be updated for the expanded masks. Creating a
+new seed is required to include the new option/items; existing seeds retain
+their previous progression. Starting-world access now uses its actual item bit
+for A-E as well, rather than assuming every world occupies its numeric bit.
+
 
 Current 0.7.1 behavior: the goal is Bowser's Keep. All 17 catalogue-declared secret exits have
 checks, with separate normal/secret pole-tip checks. Unused goal actors do not
@@ -23,7 +49,7 @@ Dolphin session are not replaced by building this package.
 
 ## Options
 
-See [options.md](options.md) for all 0.8.0 toggles, categories and YAML keys.
+See [options.md](options.md) for all 0.9.0 toggles, categories and YAML keys.
 The gameplay mode is now fixed, selection lists are removed, and standard
 Archipelago random is the default starting-world selection. Power-up/path/world
 locks are fixed on; the normal mushroom is optional and defaults to free. Trap types have independent
