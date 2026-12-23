@@ -9,15 +9,15 @@ DOCS = ("setup", "newer_smbwii", "build", "architecture", "memory_protocol", "ri
         "troubleshooting", "feature_matrix", "reference_options", "licenses", "workspace_report", "toolchain_setup",
         "prototype_status", "gameplay_testing", "local_commands", "expansion")
 FILES = ("__init__.py", "Items.py", "Locations.py", "Options.py", "Regions.py", "Rules.py", "Patch.py", "Installer.py",
-         "protocol.py", "music.py", "requirements.txt", "components.py", "archipelago.json", "README.md",
+         "protocol.py", "music.py", "shuffle.py", "requirements.txt", "components.py", "archipelago.json", "README.md",
          "client/__init__.py", "client/client.py", "client/gui.py", "client/memory.py", "client/journal.py", "client/pickups.py",
          "client/unlocks.py",
          "data/game_build.json", "data/newer130_files.json", "game_patch/newer_ap_code.zip",
-         "data/checkpoints.json", "data/map_catalogue.json", "data/music_catalogue.json", "data/unlocks.json", "data/level_catalogue.json", "data/red_rings.json",
-         "game_patch/ap_expansion.cpp", "game_patch/ap_gameplay.cpp", "game_patch/ap_gameplay.h", "game_patch/hooks.json",
+         "data/roulette_blocks.json", "data/flagpoles.json", "data/shuffle_levels.json", "data/checkpoints.json", "data/map_catalogue.json", "data/music_catalogue.json", "data/unlocks.json", "data/level_catalogue.json", "data/red_rings.json",
+         "game_patch/ap_shuffle.cpp", "game_patch/ap_expansion.cpp", "game_patch/ap_gameplay.cpp", "game_patch/ap_gameplay.h", "game_patch/hooks.json",
          "game_patch/ap_main.cpp", "game_patch/LICENSE-Newer.txt",
          "game_patch/README.md", "manifests/upstream.lock.json", "manifests/compatibility.json", "manifests/toolchain.lock.json",
-         "examples/diagnostic/NewerSMBW_Diagnostic.yaml", "examples/NewerSMBW_StarCoins.yaml", "examples/NewerSMBW_Gameplay.yaml",
+         "examples/NewerSMBW_Gameplay.yaml",
          *(f"docs/{name}.md" for name in DOCS))
 
 

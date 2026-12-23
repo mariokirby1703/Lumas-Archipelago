@@ -35,7 +35,7 @@ class GameMemory:
                                     or 0x90000000 <= pointer <= 0x94000000 - size) or pointer & 3:
                 raise ValueError("Invalid gameplay event mailbox.")
             events = bytes(self.engine.read_bytes(pointer, size))
-            if events[:16] != struct.pack(">8sII", b"NSMWAPE1", 2, size):
+            if events[:16] != struct.pack(">8sII", b"NSMWAPE1", 3, size):
                 raise ValueError("Invalid gameplay event header.")
             from ..Locations import GAMEPLAY_BASE, LOCATION_INDEX, locations_for_slot
             words = struct.unpack_from(">1024I", events, 16)
@@ -45,6 +45,8 @@ class GameMemory:
             stars, spent, inverse, paths_low, paths_high = struct.unpack_from(">5I", events, 4132)
             snapshot.update(star_coins=stars, spent_star_coins=spent, inverse_frames=inverse,
                             path_unlocks=paths_low | paths_high << 32)
+            request, ack, deaths, linked = struct.unpack_from(">4I", events, 4152)
+            snapshot.update(death_request=request, death_ack=ack, natural_deaths=deaths, linked_deaths=linked)
             if bytes(self.engine.read_bytes(address + 52, 4)) != sequence:
                 raise ValueError("Game events changed while reading; retrying.")
         return snapshot
@@ -134,6 +136,18 @@ class GameMemory:
             self.progression_request = request
             return False
         return bool(snapshot["unlock_ready"] and snapshot["unlock_ack"] == self.unlock_commit)
+
+    def request_death_link(self, snapshot):
+        if not snapshot["live"] or not self.manifest["slot_data"].get("death_link") or self.address is None:
+            return None
+        current = self.read_at(self.address)
+        if current["session"] != snapshot["session"] or current["save_slot"] != 0:
+            raise ValueError("Game session changed before DeathLink delivery.")
+        if current['death_request'] != current['death_ack']:
+            return current['session'], current['death_request']
+        token = (current['death_ack'] + 1) & 0xFFFFFFFF or 1
+        self.engine.write_bytes(current['events_address'] + 4152, struct.pack('>I', token))
+        return current['session'], token
 
     def deliver(self, pending, snapshot):
         from ..Items import MAP_ITEMS

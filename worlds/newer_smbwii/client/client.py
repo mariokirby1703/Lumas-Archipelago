@@ -5,6 +5,7 @@ import json
 import logging
 from pathlib import Path
 import shutil
+from collections import deque
 
 from CommonClient import CommonContext, ClientCommandProcessor, server_loop, gui_enabled
 from MultiServer import mark_raw
@@ -152,6 +153,10 @@ class NewerContext(CommonContext):
         self.game_status = "Select a seed patch on the Newer Setup tab."
         self._last_status = None
         self._dolphin_process = None
+        self._game_connect_session = None
+        self.deathlink_pending = False
+        self.deathlink_inflight = None
+        self.deathlink_seen = deque(maxlen=64)
         if manifest is None and self.setup.get("patch") and Path(self.setup["patch"]).is_file():
             try:
                 self.manifest = manifest = read_patch(self.setup["patch"])
@@ -159,6 +164,8 @@ class NewerContext(CommonContext):
             except (OSError, ValueError):
                 logger.warning("The cached seed patch no longer matches this client; select a fresh seed.")
         if manifest:
+            if manifest['slot_data'].get('death_link'):
+                self.tags.add('DeathLink')
             self.auth = manifest["player_name"]
             self.username = self.auth
             # CommonClient must reject a different RoomInfo before it can
@@ -184,12 +191,20 @@ class NewerContext(CommonContext):
             if self.ui and hasattr(self.ui, "update_address_bar"):
                 self.ui.update_address_bar(server)
         self.setup["patch"] = str(Path(path).resolve())
+        self._game_connect_session = None
         self.installation = self.journal = self.memory = None
         self.items_received = []
         self.locations_checked.clear()
         self.locations_scouted.clear()
         self.finished_game = False
+        self.deathlink_pending = False
+        self.deathlink_inflight = None
         self.save_setup()
+        self.deathlink_seen.clear()
+        if manifest['slot_data'].get('death_link'):
+            self.tags.add('DeathLink')
+        else:
+            self.tags.discard('DeathLink')
         self.set_status("Seed loaded. Prepare the game, then click Connect" + (f" ({server})." if server else " for your AP room."))
 
     def set_status(self, message):
@@ -250,6 +265,32 @@ class NewerContext(CommonContext):
         await self.get_username()
         await self.send_connect()
 
+    def on_deathlink(self, data):
+        if not self.binding_valid or not self.manifest or not self.manifest['slot_data'].get('death_link'):
+            return
+        key = (data.get('source'), data.get('time'))
+        if not isinstance(key[0], str) or type(key[1]) not in (int, float) or key in self.deathlink_seen:
+            return
+        self.deathlink_seen.append(key)
+        super().on_deathlink(data)
+        self.deathlink_pending = True
+
+    async def sync_deathlink(self, snapshot):
+        deaths = self.journal.observe_deaths(snapshot)
+        if not self.binding_valid or not self.manifest['slot_data'].get('death_link'):
+            return
+        if deaths:
+            await self.send_death(f"{self.auth or 'Mario'} died in Newer Super Mario Bros. Wii.")
+        if self.deathlink_inflight:
+            session, token = self.deathlink_inflight
+            if session != snapshot['session']:
+                self.deathlink_inflight = None
+            elif snapshot.get('death_ack') == token:
+                self.deathlink_pending = False
+                self.deathlink_inflight = None
+        if self.deathlink_pending and self.deathlink_inflight is None:
+            self.deathlink_inflight = self.memory.request_death_link(snapshot)
+
     def maybe_goal(self):
         if not self.binding_valid or not self.slot or self.finished_game:
             return
@@ -290,6 +331,7 @@ class NewerContext(CommonContext):
                 asyncio.create_task(self.disconnect())
                 return
             self.mode = slot["mode"]
+            asyncio.create_task(self.update_death_link(bool(slot.get('death_link'))))
             self.check_count = slot["diagnostic_checks"]
             if self.manifest is None:
                 self.manifest = candidate
@@ -303,6 +345,21 @@ class NewerContext(CommonContext):
         self.check_count = 0
         self.finished_game = False
 
+    async def connect_for_game(self, snapshot):
+        """Join the selected patch's room once per validated live game session."""
+        if not snapshot.get("live") or not self.manifest:
+            return
+        address = patch_server(self.manifest)
+        if not address or snapshot["session"] == self._game_connect_session:
+            return
+        self._game_connect_session = snapshot["session"]
+        # Respect an existing/manual connection and a deliberate disconnect in
+        # this game session. CommonClient handles retries after our first attempt.
+        if self.server or self.slot or (self.server_task and not self.server_task.done()):
+            return
+        logger.info("AP game detected; connecting to the server from the selected seed patch.")
+        await self.connect(address)
+
     async def game_watcher(self):
         while not self.exit_event.is_set():
             if self.installation and self.manifest and self.mode in ("star_coins", "gameplay") and not self.preparing:
@@ -315,9 +372,11 @@ class NewerContext(CommonContext):
                         raise ValueError(f"Game patch error {snapshot['error']}; restart with the matching seed installation.")
                     if snapshot["save_slot"] != 0:
                         raise ValueError("Use native AP save slot 1 for this prototype.")
+                    await self.connect_for_game(snapshot)
                     self.journal.observe(snapshot)
                     gameplay = self.mode == "gameplay"
                     if gameplay:
+                        await self.sync_deathlink(snapshot)
                         if self.binding_valid and self.slot:
                             self.journal.remember_unlocks(unlock_mask(self.items_received))
                             self.journal.remember_progression(*progression_snapshot(self.items_received))
@@ -384,7 +443,11 @@ async def main(args):
         finally:
             await ctx.shutdown()
         return
-    ctx.server_task = asyncio.create_task(server_loop(ctx), name="Newer AP server")
+    # A cached/patch server is only an address suggestion. Opening the client
+    # must not join that room until Connect or /connect is used. An explicit
+    # command-line --connect remains an intentional connection request.
+    if args.connect:
+        ctx.server_task = asyncio.create_task(server_loop(ctx), name="Newer AP server")
     watcher = asyncio.create_task(ctx.game_watcher(), name="Newer game watcher")
     if gui_enabled and not args.nogui:
         ctx.run_gui()

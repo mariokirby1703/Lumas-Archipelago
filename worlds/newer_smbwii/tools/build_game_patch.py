@@ -27,7 +27,7 @@ def main():
     assembly, hooks, symbols = generate(ROOT)
     locations = location_header(ROOT)
     expansion = expansion_header(ROOT)
-    gameplay_files = ("ap_gameplay.cpp", "ap_gameplay.h", "hooks.json", "ap_expansion.cpp")
+    gameplay_files = ("ap_gameplay.cpp", "ap_gameplay.h", "hooks.json", "ap_expansion.cpp", "ap_shuffle.cpp")
     build_id = hashlib.sha256(expected.encode() + implementation + assembly.encode() + locations.encode()
                               + b"".join((ROOT / "game_patch" / name).read_bytes() for name in gameplay_files)
                               + expansion.encode() + Path(__file__).read_bytes()).digest()[:16]
@@ -37,7 +37,7 @@ def main():
     kamek = work / "Kamek"
     (kamek / "src/archipelago").mkdir(exist_ok=True)
     (kamek / "src/archipelago/ap_main.cpp").write_bytes(implementation)
-    for name in ("ap_gameplay.cpp", "ap_gameplay.h", "ap_expansion.cpp"):
+    for name in ("ap_gameplay.cpp", "ap_gameplay.h", "ap_expansion.cpp", "ap_shuffle.cpp"):
         shutil.copyfile(ROOT / "game_patch" / name, kamek / "src/archipelago" / name)
     (kamek / "src/archipelago/ap_hooks.S").write_text(assembly)
     (kamek / "src/archipelago/ap_locations.h").write_text(locations)
@@ -58,10 +58,25 @@ def main():
     symbols.update(APStartInfo=0x80315E90, APStageFlags=0x8042A4E0, APCollectionCoins=0x803744B0,
                    APPlayerIsStatus=0x80056CF0, APSetTimer=0x800E3A00, APIncCoin=0x80060250,
                    APSetStar=0x80145C90, APEndStar=0x80145D90, APForcedDamage=0x80146310)
+    symbols.update(APBaseWalkState=0x8035455C, APBaseCrouchState=0x8035469C, APMarioCrouchState=0x8037602C,
+                   APBaseSlipState=0x803546DC, APMarioSlipState=0x803760AC)
     linker = (source / "Kamek/kamek_pal.x").read_text()
     closing = linker.rfind("}")
     linker = linker[:closing] + "\n" + "".join(f"{name} = 0x{value:08X};\n" for name, value in symbols.items()) + linker[closing:]
     (kamek / "kamek_pal.x").write_text(linker)
+    special = (source / 'Kamek/src/levelspecial.cpp').read_text()
+    marker_state = 'void MarioStateChanger(void *Mario, dStateBase_c *state, u32 unk) {'
+    if special.count(marker_state) != 1:
+        raise RuntimeError('Mario state filter integration marker changed')
+    (kamek / 'src/levelspecial.cpp').write_text(
+        'extern "C" void APFilterPlayerState(void*, struct dStateBase_c**, unsigned int*);\n'
+        + special.replace(marker_state, marker_state + '\n\tAPFilterPlayerState(Mario, &state, &unk);'))
+    power_asm = (source / 'Kamek/src/poweruphax.S').read_text()
+    marker_hammer = '\tbl daEnItem_c__GetWhetherPlayerCanGetPowerupOrNot'
+    if power_asm.count(marker_hammer) != 1:
+        raise RuntimeError('Progressive hammer item integration marker changed')
+    (kamek / 'src/poweruphax.S').write_text('.extern APBlockHammerStage\n' + power_asm.replace(
+        marker_hammer, '\tbl APBlockHammerStage'))
     path_source = (source / "Kamek/src/koopatlas/pathmanager.cpp").read_text()
     marker = '\tSpammyReport("UNLOCKING PATHS: All complete @ %p\\n", in);'
     if path_source.count(marker) != 1:
@@ -76,6 +91,41 @@ def main():
         marker, '\tAPFinishSeedMap();\n' + marker))
     header = (source / "Kamek/src/koopatlas/pathmanager.h").read_text().replace("\tprivate:", "\tpublic:")
     (kamek / "src/koopatlas/pathmanager.h").write_text(header)
+    mapdata = (source / "Kamek/src/koopatlas/mapdata.cpp").read_text()
+    marker = 'bool dKPNode_s::isUnlocked() {'
+    if mapdata.count(marker) != 1:
+        raise RuntimeError("Seed starting-node availability marker changed")
+    (kamek / "src/koopatlas/mapdata.cpp").write_text('extern bool APStartingNodeUnlocked(struct dKPNode_s*);\n' + mapdata.replace(
+        marker, marker + '\n\tif (APStartingNodeUnlocked(this)) return true;'))
+    mapdata_path = kamek / "src/koopatlas/mapdata.cpp"
+    mapdata = mapdata_path.read_text()
+    marker_shuffle = "\t// before we finish here, create the Node Extra classes"
+    if mapdata.count(marker_shuffle) != 1:
+        raise RuntimeError("Map shuffle fixup marker changed")
+    mapdata_path.write_text('extern void APShuffleMap(struct dKPLayer_s*, unsigned char*);\n' + mapdata.replace(
+        marker_shuffle, '\tAPShuffleMap(pathLayer, data->unlockData);\n' + marker_shuffle))
+    path_source = (kamek / "src/koopatlas/pathmanager.cpp").read_text()
+    marker_origin = "\t\tenteredLevel = dLevelInfo_c::s_info.searchBySlot(w, l);"
+    if path_source.count(marker_origin) != 1:
+        raise RuntimeError("Level origin marker changed")
+    path_source = 'extern bool APLevelShuffleEnabled();\nextern void APRememberLevelOrigin(int,int);\n' + path_source.replace(
+        marker_origin, '\t\tAPRememberLevelOrigin(dScKoopatlas_c::instance->currentMapID, pathLayer->findNodeID(currentNode));\n' + marker_origin)
+    # Hard-coded tower exit directions refer to vanilla physical positions.
+    path_source = path_source.replace('afterFortressMode = ((wm->settings & 0x20000) != 0);',
+        'afterFortressMode = !APLevelShuffleEnabled() && ((wm->settings & 0x20000) != 0);')
+    marker_hub = '\t\t\t\tif (wzHack) {'
+    if path_source.count(marker_hub) != 1:
+        raise RuntimeError('Hub world-label integration marker changed')
+    path_source = 'extern bool APUseWorldAccess();\n' + path_source.replace(
+        marker_hub, '\t\t\t\tif (APUseWorldAccess()) wzHack = false;\n' + marker_hub)
+    (kamek / "src/koopatlas/pathmanager.cpp").write_text(path_source)
+    hud = (source / "Kamek/src/koopatlas/hud.cpp").read_text()
+    marker_number = 'getNewerLevelNumberString(infEntry->displayWorld, infEntry->displayLevel, levelNumber);'
+    if hud.count(marker_number) != 1:
+        raise RuntimeError("Shuffled HUD number marker changed")
+    hud = '#include "koopatlas/core.h"\nextern dLevelInfo_c::entry_s *APPhysicalLevelEntry(dLevelInfo_c::entry_s*);\n' + hud.replace(
+        marker_number, 'dLevelInfo_c::entry_s *physicalEntry = APPhysicalLevelEntry(infEntry);\n\tgetNewerLevelNumberString(physicalEntry->displayWorld, physicalEntry->displayLevel, levelNumber);')
+    (kamek / "src/koopatlas/hud.cpp").write_text(hud)
     core = (kamek / "src/koopatlas/core.cpp").read_text()
     marker = '\treturn wm->mapListLoader.load("/Maps/List.txt");'
     if core.count(marker) != 1:
@@ -131,8 +181,8 @@ def main():
     manifest = {"protocol_version": 1, "build_id": build_id.hex(), "upstream_commit": expected,
                 # Schema 2 defaults still expose the same 788 checks. The extra
                 # thirty rings are opt-in, so existing 0.3.0 seeds retain identity.
-                "compatible_seed_builds": ["d11b2f9261138471ed05e9a441e08619", "3c84dc32ac19a2a7ad24ff9bd77d13ca",
-                                           "bcf989a3a1a73c556d55c262ad997667"],
+                "compatible_seed_builds": ["7abe249c51dcb90125ad359e50a60d2d", "2a005bfb0799d1dd714de447149195a8", "fdb9c061e868a18ba670a001873a8496", "22e5514a2c50cc643af7c20abbd677e5", "8c2d57f23303effc6cbdca9db3247b9a", "56ebab77730cdc2aa64ba9e3f82a4aee", "e97132a8d23f7803258587615c5b69c5", "802ee176885bc070ea25ede618b9d710", "c46e6ea7a04c539a27dd711e72471d75", "3da8031fa6171be4bfb4cf30b14c9553", "d11b2f9261138471ed05e9a441e08619", "3c84dc32ac19a2a7ad24ff9bd77d13ca",
+                                           "bcf989a3a1a73c556d55c262ad997667", "58acb31d8f47b7d3e974a5666ee4193a"],
                 "status": "experimental; compiled, not Dolphin validated", "files": {
                     name: hashlib.sha256((output / name).read_bytes()).hexdigest() for name in binary_names}}
     bundle = ROOT / "game_patch/newer_ap_code.zip"

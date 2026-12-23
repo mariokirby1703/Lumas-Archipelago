@@ -18,10 +18,25 @@ def channels(data):
     return value
 
 
+def is_looping(data):
+    if data[:4] != b"RSTM":
+        raise ValueError("Invalid BRSTM music header")
+    head, = struct.unpack_from('>I', data, 16)
+    info = head + 8 + struct.unpack_from('>I', data, head + 12)[0]
+    return data[info + 1] == 1
+
+
 def shuffled_groups(groups, rng):
+    # Treat every stream as its own entry. A normal track and its hurry variant
+    # may now point to unrelated compatible tracks, including opposite tempos.
     buckets = {}
-    for row in groups:
-        buckets.setdefault((row["channels"], len(row["files"])), []).append(row)
+    for group in groups:
+        for index, file in enumerate(group["files"]):
+            if not group.get('looping', [True] * len(group['files']))[index]:
+                continue
+            name = group["name"] if len(group["files"]) == 1 else f"{group['name']}:{index}"
+            row = dict(name=name, channels=group["channels"], files=[file])
+            buckets.setdefault(row["channels"], []).append(row)
     for rows in buckets.values():
         targets = rows.copy()
         rng.shuffle(targets)
@@ -33,7 +48,7 @@ def prepare_music(resources, directory, seed):
     music = root / "Music"
     directory = Path(directory) / "music"
     directory.mkdir(parents=True, exist_ok=True)
-    rng = random.Random(str(seed) + ":music-v1")
+    rng = random.Random(str(seed) + ":music-v3-looping-only")
     catalogue = json.loads(resource_bytes("data/music_catalogue.json"))
     mappings, report = [], []
     # Native streamed music: permute complete INFO file-table references. The
@@ -55,13 +70,14 @@ def prepare_music(resources, directory, seed):
     archive = directory / "wii_mj2d_sound.brsar"
     archive.write_bytes(patched)
     mappings.append(("/Sound/wii_mj2d_sound.brsar", archive))
-    # Newer stage/boss music, preserving normal/hurry pairs and channel counts.
+    # Newer stage/boss streams, with independent normal/hurry permutations.
     groups = []
     for path in sorted(music.glob("*.er")):
-        if path.stem.endswith("_F") or re.fullmatch(r"map\d+", path.stem):
+        if re.fullmatch(r"map\d+", path.stem):
             continue
-        pair = path.with_stem(path.stem + "_F")
-        files = [path] + ([pair] if pair.is_file() else [])
+        if not is_looping(path.read_bytes()[:512]):
+            continue
+        files = [path]
         groups.append(dict(name=path.stem, channels=channels(path.read_bytes()[:512]), files=files))
     for source, target in shuffled_groups(groups, rng):
         for old, new in zip(source["files"], target["files"]):
@@ -70,7 +86,7 @@ def prepare_music(resources, directory, seed):
     # Map streams switch in-place in Newer; their precomputed ADPCM rows must
     # follow the audio permutation as well.
     maps = [dict(name=p.stem, channels=channels(p.read_bytes()[:512]), files=[p])
-            for p in sorted(music.glob("map*.er")) if re.fullmatch(r"map\d+", p.stem)]
+            for p in sorted(music.glob("map*.er")) if re.fullmatch(r"map\d+", p.stem) and is_looping(p.read_bytes()[:512])]
     adpcm = (root / "NewerRes/MapADPCMInfo.bin").read_bytes()
     updated = bytearray(adpcm)
     for source, target in shuffled_groups(maps, rng):

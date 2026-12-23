@@ -1164,6 +1164,46 @@
     },
     {
       "map": 13,
+      "path": 1,
+      "bit": 0
+    },
+    {
+      "map": 13,
+      "path": 3,
+      "bit": 1
+    },
+    {
+      "map": 13,
+      "path": 5,
+      "bit": 2
+    },
+    {
+      "map": 13,
+      "path": 7,
+      "bit": 3
+    },
+    {
+      "map": 13,
+      "path": 12,
+      "bit": 4
+    },
+    {
+      "map": 13,
+      "path": 14,
+      "bit": 5
+    },
+    {
+      "map": 13,
+      "path": 16,
+      "bit": 6
+    },
+    {
+      "map": 13,
+      "path": 18,
+      "bit": 7
+    },
+    {
+      "map": 13,
       "path": 23,
       "bit": 7
     },
@@ -1241,6 +1281,86 @@
       "map": 13,
       "path": 38,
       "bit": 7
+    },
+    {
+      "map": 13,
+      "path": 55,
+      "bit": 0
+    },
+    {
+      "map": 13,
+      "path": 56,
+      "bit": 0
+    },
+    {
+      "map": 13,
+      "path": 57,
+      "bit": 1
+    },
+    {
+      "map": 13,
+      "path": 58,
+      "bit": 1
+    },
+    {
+      "map": 13,
+      "path": 59,
+      "bit": 2
+    },
+    {
+      "map": 13,
+      "path": 60,
+      "bit": 2
+    },
+    {
+      "map": 13,
+      "path": 61,
+      "bit": 3
+    },
+    {
+      "map": 13,
+      "path": 62,
+      "bit": 3
+    },
+    {
+      "map": 13,
+      "path": 63,
+      "bit": 4
+    },
+    {
+      "map": 13,
+      "path": 64,
+      "bit": 4
+    },
+    {
+      "map": 13,
+      "path": 65,
+      "bit": 5
+    },
+    {
+      "map": 13,
+      "path": 66,
+      "bit": 5
+    },
+    {
+      "map": 13,
+      "path": 67,
+      "bit": 6
+    },
+    {
+      "map": 13,
+      "path": 68,
+      "bit": 6
+    },
+    {
+      "map": 13,
+      "path": 69,
+      "bit": 7
+    },
+    {
+      "map": 13,
+      "path": 70,
+      "bit": 7
     }
   ],
   "starts": [
@@ -1313,6 +1433,476 @@
       "world": 14,
       "map": 1,
       "node": 180
+    }
+  ],
+  "blue_routes": [
+    {
+      "map": 0,
+      "path": 81,
+      "world": 0,
+      "level": 0,
+      "bit": 0
+    },
+    {
+      "map": 0,
+      "path": 84,
+      "world": 0,
+      "level": 0,
+      "bit": 0
+    },
+    {
+      "map": 0,
+      "path": 83,
+      "world": 0,
+      "level": 0,
+      "bit": 0
+    },
+    {
+      "map": 0,
+      "path": 80,
+      "world": 0,
+      "level": 0,
+      "bit": 0
+    },
+    {
+      "map": 0,
+      "path": 79,
+      "world": 0,
+      "level": 0,
+      "bit": 0
+    },
+    {
+      "map": 1,
+      "path": 252,
+      "world": 1,
+      "level": 0,
+      "bit": 1
+    },
+    {
+      "map": 1,
+      "path": 251,
+      "world": 1,
+      "level": 0,
+      "bit": 1
+    },
+    {
+      "map": 1,
+      "path": 255,
+      "world": 1,
+      "level": 0,
+      "bit": 1
+    },
+    {
+      "map": 1,
+      "path": 254,
+      "world": 1,
+      "level": 0,
+      "bit": 1
+    },
+    {
+      "map": 1,
+      "path": 250,
+      "world": 1,
+      "level": 0,
+      "bit": 1
+    },
+    {
+      "map": 1,
+      "path": 269,
+      "world": 2,
+      "level": 0,
+      "bit": 2
+    },
+    {
+      "map": 1,
+      "path": 270,
+      "world": 2,
+      "level": 0,
+      "bit": 2
+    },
+    {
+      "map": 1,
+      "path": 272,
+      "world": 2,
+      "level": 0,
+      "bit": 2
+    },
+    {
+      "map": 1,
+      "path": 271,
+      "world": 2,
+      "level": 0,
+      "bit": 2
+    },
+    {
+      "map": 1,
+      "path": 256,
+      "world": 2,
+      "level": 0,
+      "bit": 2
+    },
+    {
+      "map": 1,
+      "path": 273,
+      "world": 5,
+      "level": 0,
+      "bit": 5
+    },
+    {
+      "map": 1,
+      "path": 259,
+      "world": 5,
+      "level": 0,
+      "bit": 5
+    },
+    {
+      "map": 1,
+      "path": 258,
+      "world": 5,
+      "level": 0,
+      "bit": 5
+    },
+    {
+      "map": 3,
+      "path": 117,
+      "world": 3,
+      "level": 0,
+      "bit": 3
+    },
+    {
+      "map": 3,
+      "path": 120,
+      "world": 3,
+      "level": 0,
+      "bit": 3
+    },
+    {
+      "map": 3,
+      "path": 119,
+      "world": 3,
+      "level": 0,
+      "bit": 3
+    },
+    {
+      "map": 3,
+      "path": 116,
+      "world": 3,
+      "level": 0,
+      "bit": 3
+    },
+    {
+      "map": 3,
+      "path": 115,
+      "world": 3,
+      "level": 0,
+      "bit": 3
+    },
+    {
+      "map": 3,
+      "path": 2,
+      "world": 3,
+      "level": 0,
+      "bit": 3
+    },
+    {
+      "map": 3,
+      "path": 3,
+      "world": 3,
+      "level": 0,
+      "bit": 3
+    },
+    {
+      "map": 3,
+      "path": 4,
+      "world": 3,
+      "level": 0,
+      "bit": 3
+    },
+    {
+      "map": 3,
+      "path": 123,
+      "world": 4,
+      "level": 0,
+      "bit": 4
+    },
+    {
+      "map": 3,
+      "path": 126,
+      "world": 4,
+      "level": 0,
+      "bit": 4
+    },
+    {
+      "map": 3,
+      "path": 124,
+      "world": 4,
+      "level": 0,
+      "bit": 4
+    },
+    {
+      "map": 3,
+      "path": 125,
+      "world": 4,
+      "level": 0,
+      "bit": 4
+    },
+    {
+      "map": 3,
+      "path": 121,
+      "world": 4,
+      "level": 0,
+      "bit": 4
+    },
+    {
+      "map": 5,
+      "path": 72,
+      "world": 6,
+      "level": 0,
+      "bit": 6
+    },
+    {
+      "map": 5,
+      "path": 68,
+      "world": 6,
+      "level": 0,
+      "bit": 6
+    },
+    {
+      "map": 5,
+      "path": 69,
+      "world": 6,
+      "level": 0,
+      "bit": 6
+    },
+    {
+      "map": 5,
+      "path": 66,
+      "world": 6,
+      "level": 0,
+      "bit": 6
+    },
+    {
+      "map": 5,
+      "path": 70,
+      "world": 6,
+      "level": 0,
+      "bit": 6
+    },
+    {
+      "map": 5,
+      "path": 71,
+      "world": 6,
+      "level": 0,
+      "bit": 6
+    },
+    {
+      "map": 5,
+      "path": 1,
+      "world": 6,
+      "level": 0,
+      "bit": 6
+    },
+    {
+      "map": 5,
+      "path": 0,
+      "world": 6,
+      "level": 0,
+      "bit": 6
+    },
+    {
+      "map": 5,
+      "path": 61,
+      "world": 6,
+      "level": 0,
+      "bit": 6
+    },
+    {
+      "map": 1,
+      "path": 197,
+      "world": 6,
+      "level": 0,
+      "bit": 6
+    },
+    {
+      "map": 1,
+      "path": 196,
+      "world": 6,
+      "level": 0,
+      "bit": 6
+    },
+    {
+      "map": 1,
+      "path": 195,
+      "world": 6,
+      "level": 0,
+      "bit": 6
+    },
+    {
+      "map": 1,
+      "path": 242,
+      "world": 6,
+      "level": 0,
+      "bit": 6
+    },
+    {
+      "map": 1,
+      "path": 193,
+      "world": 6,
+      "level": 0,
+      "bit": 6
+    },
+    {
+      "map": 1,
+      "path": 194,
+      "world": 6,
+      "level": 0,
+      "bit": 6
+    },
+    {
+      "map": 1,
+      "path": 130,
+      "world": 6,
+      "level": 0,
+      "bit": 6
+    },
+    {
+      "map": 1,
+      "path": 108,
+      "world": 6,
+      "level": 0,
+      "bit": 6
+    },
+    {
+      "map": 1,
+      "path": 105,
+      "world": 6,
+      "level": 0,
+      "bit": 6
+    },
+    {
+      "map": 1,
+      "path": 192,
+      "world": 6,
+      "level": 0,
+      "bit": 6
+    },
+    {
+      "map": 1,
+      "path": 107,
+      "world": 6,
+      "level": 0,
+      "bit": 6
+    },
+    {
+      "map": 1,
+      "path": 104,
+      "world": 6,
+      "level": 0,
+      "bit": 6
+    },
+    {
+      "map": 1,
+      "path": 117,
+      "world": 6,
+      "level": 0,
+      "bit": 6
+    },
+    {
+      "map": 1,
+      "path": 116,
+      "world": 6,
+      "level": 0,
+      "bit": 6
+    },
+    {
+      "map": 1,
+      "path": 115,
+      "world": 6,
+      "level": 0,
+      "bit": 6
+    },
+    {
+      "map": 1,
+      "path": 114,
+      "world": 6,
+      "level": 0,
+      "bit": 6
+    },
+    {
+      "map": 1,
+      "path": 113,
+      "world": 6,
+      "level": 0,
+      "bit": 6
+    },
+    {
+      "map": 1,
+      "path": 112,
+      "world": 6,
+      "level": 0,
+      "bit": 6
+    },
+    {
+      "map": 1,
+      "path": 103,
+      "world": 6,
+      "level": 0,
+      "bit": 6
+    },
+    {
+      "map": 6,
+      "path": 25,
+      "world": 7,
+      "level": 0,
+      "bit": 7
+    },
+    {
+      "map": 6,
+      "path": 27,
+      "world": 7,
+      "level": 0,
+      "bit": 7
+    },
+    {
+      "map": 6,
+      "path": 26,
+      "world": 7,
+      "level": 0,
+      "bit": 7
+    }
+  ],
+  "first_levels": [
+    {
+      "world": 0,
+      "level": 0
+    },
+    {
+      "world": 1,
+      "level": 0
+    },
+    {
+      "world": 2,
+      "level": 0
+    },
+    {
+      "world": 3,
+      "level": 0
+    },
+    {
+      "world": 4,
+      "level": 0
+    },
+    {
+      "world": 5,
+      "level": 0
+    },
+    {
+      "world": 6,
+      "level": 0
+    },
+    {
+      "world": 7,
+      "level": 0
     }
   ]
 }

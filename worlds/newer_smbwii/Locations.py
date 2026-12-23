@@ -13,9 +13,11 @@ GAMEPLAY_BASE = 0x4E540000
 LEVELS = json.loads(pkgutil.get_data(__package__, "data/level_catalogue.json"))
 BOWSER_LEVEL = next(row for row in LEVELS if row["display_world"] == 8 and row["name"] == "Bowser's Castle")
 BOWSER_LOCATION = GAMEPLAY_BASE + (BOWSER_LEVEL["world_slot"] * 42 + BOWSER_LEVEL["level_slot"]) * 64 + 3
-BOWSER_LOCATION_NAME = "8 Bowser's Castle - Level Clear"
+BOWSER_LOCATION_NAME = "8-23 Bowser's Castle - Level Clear"
 RED_RINGS = json.loads(pkgutil.get_data(__package__, "data/red_rings.json"))
 CHECKPOINTS = json.loads(pkgutil.get_data(__package__, "data/checkpoints.json"))
+FLAGPOLES = json.loads(pkgutil.get_data(__package__, "data/flagpoles.json"))
+ROULETTE_BLOCKS = json.loads(pkgutil.get_data(__package__, "data/roulette_blocks.json"))
 GAMEPLAY_LOCATIONS = {}
 LOCATION_INDEX = {}
 CHALLENGE_RED_RING_LOCATIONS = set()
@@ -30,7 +32,7 @@ def add_location(name, index):
 
 for row in LEVELS:
     w, level = row["world_slot"], row["level_slot"]
-    prefix = f"{row['display_world']:X} {row['name']}"
+    prefix = f"{row['display_world']:X}-{row['display_level']} {row['name']}"
     if level == 98:
         for purchase in range(6):
             add_location(f"{prefix} - Purchase {purchase + 1}", 30000 + w * 6 + purchase)
@@ -53,14 +55,26 @@ for row in LEVELS:
 
 for point in CHECKPOINTS:
     row = next(r for r in LEVELS if (r["world_slot"], r["level_slot"]) == (point["world"], point["level"]))
-    add_location(f"{row['display_world']:X} {row['name']} - Checkpoint {point['index'] - 27999} (Area {point['area'] + 1})", point["index"])
+    add_location(f"{row['display_world']:X}-{row['display_level']} {row['name']} - Checkpoint {point['index'] - 27999} (Area {point['area'] + 1})", point["index"])
+
+for point in FLAGPOLES:
+    row = next(r for r in LEVELS if (r['world_slot'], r['level_slot']) == (point['world'], point['level']))
+    add_location(f"{row['display_world']:X}-{row['display_level']} {row['name']} - Flagpole Tip", point['index'])
+
+
+for point in ROULETTE_BLOCKS:
+    row = next(r for r in LEVELS if (r['world_slot'], r['level_slot']) == (point['world'], point['level']))
+    number = sum(r['index'] <= point['index'] and (r['world'], r['level']) == (point['world'], point['level']) for r in ROULETTE_BLOCKS)
+    add_location(f"{row['display_world']:X}-{row['display_level']} {row['name']} - Roulette Block {number} (Area {point['area'] + 1})", point['index'])
 
 
 def locations_for_slot(slot):
     return {name: code for name, code in GAMEPLAY_LOCATIONS.items()
-            if (slot.get("challenge_red_ring_sanity", False) if code in CHALLENGE_RED_RING_LOCATIONS else
+            if (slot.get("red_ring_sanity", True) and slot.get("challenge_red_ring_sanity", False) if code in CHALLENGE_RED_RING_LOCATIONS else
                 (slot.get("red_ring_sanity", True) or " - Red Ring " not in name))
             and (slot.get("checkpoint_sanity", True) or " - Checkpoint " not in name)
+            and (slot.get('flagpole_tip_sanity', False) or ' - Flagpole Tip' not in name)
+            and (slot.get('roulette_block_sanity', False) or ' - Roulette Block ' not in name)
             and (slot.get("shop_sanity", True) or " - Purchase " not in name)}
 
 

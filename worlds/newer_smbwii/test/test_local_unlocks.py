@@ -17,6 +17,7 @@ class LocalUnlockNamesTest(unittest.TestCase):
     def test_exact_names_aliases_and_all(self):
         for bit, name in enumerate(UNLOCKS):
             self.assertEqual(parse_unlocks(name)[0], 1 << bit)
+            self.assertEqual(parse_unlocks(name + " Unlock")[0], 1 << bit)
             self.assertEqual(parse_unlocks(name.removesuffix(" Unlock").lower())[0], 1 << bit)
         self.assertEqual(parse_unlocks('"Super Mushroom"')[0], 1)
         self.assertEqual(parse_unlocks("pilz")[0], 1)
@@ -59,7 +60,7 @@ class LocalUnlockCommandsTest(unittest.IsolatedAsyncioTestCase):
             ctx.send_msgs = AsyncMock()
             ctx.journal = Journal(Path(directory) / "journal.json", manifest())
             ctx.journal.remember_unlocks(1)
-            ctx.items_received = [NetworkItem(UNLOCKS["Super Mushroom Unlock"], -1, 1, 1)]
+            ctx.items_received = [NetworkItem(UNLOCKS["Super Mushroom"], -1, 1, 1)]
             history = list(ctx.items_received)
             processor = NewerCommandProcessor(ctx)
             try:

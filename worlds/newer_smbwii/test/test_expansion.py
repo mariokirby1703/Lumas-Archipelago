@@ -17,8 +17,8 @@ class ExpansionDataTest(unittest.TestCase):
         self.assertEqual(list(INVENTORY_ITEMS.values()), list(range(0x4E530020, 0x4E530028)))
         self.assertTrue(set(INVENTORY_ITEMS.values()) <= CONSUMABLE_IDS & MAP_ITEMS)
         self.assertEqual(sum(FILLER_WEIGHTS.values()), 200)
-        self.assertEqual(sum(FILLER_WEIGHTS[n] for n in INVENTORY_ITEMS), 8)
-        self.assertTrue(all(FILLER_WEIGHTS[n] == 1 for n in INVENTORY_ITEMS))
+        self.assertEqual(sum(FILLER_WEIGHTS[n] for n in INVENTORY_ITEMS), 40)
+        self.assertTrue(all(FILLER_WEIGHTS[n] == 5 for n in INVENTORY_ITEMS))
 
     def test_all_starts_and_world_gates(self):
         self.assertEqual([r['world'] for r in MAP_DATA['starts']], list(range(1, 15)))
@@ -27,7 +27,7 @@ class ExpansionDataTest(unittest.TestCase):
             self.assertEqual(struct.unpack_from('>3I', data, 20),
                              (start['world'], start['map'], start['node']))
         self.assertEqual(set(StartingWorld.name_lookup.values()),
-                         {'random_world', *[f'world_{i}' for i in range(1, 10)],
+                         {*[f'world_{i}' for i in range(1, 10)],
                           *[f'world_{i}' for i in 'abcde']})
         for bit in range(8):
             gates = [r for r in MAP_DATA['paths'] if r['bit'] == bit]
@@ -38,7 +38,8 @@ class ExpansionDataTest(unittest.TestCase):
 
     def test_sanity_location_filter(self):
         filtered = locations_for_slot(dict(red_ring_sanity=False, checkpoint_sanity=False, shop_sanity=False))
-        self.assertEqual(len(GAMEPLAY_LOCATIONS) - len(filtered), 87 + 130 + 60)
+        from ..Locations import ROULETTE_BLOCKS
+        self.assertEqual(len(GAMEPLAY_LOCATIONS) - len(filtered), 87 + 130 + 60 + 107 + len(ROULETTE_BLOCKS))
         self.assertFalse(any(' - Red Ring ' in n or ' - Checkpoint ' in n or ' - Purchase ' in n for n in filtered))
 
     def test_music_permutation_preserves_pairs_and_file_bijection(self):
@@ -52,14 +53,27 @@ class ExpansionDataTest(unittest.TestCase):
         self.assertTrue(any(a != b for a, b in first))
         self.assertTrue(all(a['channels'] == b['channels'] and len(a['files']) == len(b['files']) for a, b in first))
 
+    def test_normal_and_hurry_tracks_are_shuffled_independently(self):
+        groups = [dict(name=f'theme{i}', channels=2, files=[f'{i}', f'{i}_F']) for i in range(6)]
+        pairs = list(shuffled_groups(groups, random.Random(17)))
+        self.assertTrue(all(len(a['files']) == len(b['files']) == 1 for a, b in pairs))
+        mapping = {a['files'][0]: b['files'][0] for a, b in pairs}
+        self.assertEqual(set(mapping), set(mapping.values()))
+        self.assertTrue(any(mapping[str(i)].removesuffix('_F') != mapping[f'{i}_F'].removesuffix('_F') for i in range(6)))
+
+    def test_plain_item_names_keep_original_ids(self):
+        from ..Items import UNLOCKS, item_name_to_id
+        self.assertEqual(UNLOCKS, json.loads(resource_bytes('data/unlocks.json')))
+        self.assertFalse(any(' Unlock' in name for name in item_name_to_id))
+
     def test_thirty_rings_are_independent_and_default_off(self):
         self.assertEqual(len(CHALLENGE_RED_RING_LOCATIONS), 30)
         for normal in (False, True):
             for challenge in (False, True):
                 selected = locations_for_slot(dict(red_ring_sanity=normal, challenge_red_ring_sanity=challenge))
                 rings = {code for name, code in selected.items() if ' - Red Ring ' in name}
-                self.assertEqual(len(rings), 57 * normal + 30 * challenge)
-                self.assertEqual(len(rings & CHALLENGE_RED_RING_LOCATIONS), 30 * challenge)
+                self.assertEqual(len(rings), 57 * normal + 30 * normal * challenge)
+                self.assertEqual(len(rings & CHALLENGE_RED_RING_LOCATIONS), 30 * normal * challenge)
         self.assertFalse(set(locations_for_slot({}).values()) & CHALLENGE_RED_RING_LOCATIONS)
 
     def test_ring_option_filters_native_events_and_manifest_counts(self):
@@ -77,45 +91,15 @@ class ExpansionDataTest(unittest.TestCase):
             slot['diagnostic_checks'] = len(locations_for_slot(slot))
             validate_manifest(engine.manifest)
             received = set(GameMemory(engine.manifest, engine).read_at(engine.address)['locations'])
-            self.assertEqual(extra in received, challenge)
+            self.assertEqual(extra in received, normal and challenge)
             self.assertEqual(GAMEPLAY_BASE + 6 in received, normal)
 
 
-class SelectiveMovementWorldTest(WorldTestBase):
+class InventoryWorldTest(WorldTestBase):
     game = GAME
-    options = dict(test_mode='gameplay', movement_items={'Run'}, randomize_powerups=False,
-                   randomize_interactions=False, red_ring_sanity=False, checkpoint_sanity=False,
+    options = dict(lock_movements=False, lock_interactables=False,
                    lock_super_mushroom=False, lock_checkpoints=False, entrance_locks=False,
-                   shop_sanity=False, world_access=False, path_unlocks=False, starting_world='world_e',
-                   trap_percentage=0)
-
-    def test_selected_pool(self):
-        self.assertEqual(self.world.unlock_names, ['Run Unlock'])
-        self.assertEqual(self.world.start_world, 14)
-        names = [item.name for item in self.multiworld.itempool]
-        self.assertEqual(names.count('Run Unlock'), 1)
-        self.assertNotIn('Star Coin', names)
-        self.assertTrue(all(n in {'Run Unlock', *FILLER_WEIGHTS} for n in names))
-        self.assertEqual(len(names), len(locations_for_slot(self.world.fill_slot_data())))
-
-
-class SelectivePowerupWorldTest(WorldTestBase):
-    game = GAME
-    options = dict(test_mode='gameplay', movement_items=set(), powerup_items={'Fire Flower'},
-                   randomize_interactions=False, world_access=False, path_unlocks=False,
-                   lock_super_mushroom=False, lock_checkpoints=False, entrance_locks=False,
-                   challenge_red_ring_sanity=True, red_ring_sanity=False)
-
-    def test_powerups_and_movements_are_independent(self):
-        self.assertEqual(self.world.unlock_names, ['Fire Flower Unlock'])
-        self.assertTrue(self.world.default_unlocks & (1 << 8))  # Run starts enabled.
-        self.assertTrue(self.world.default_unlocks & 1)  # Mushroom starts enabled.
-        self.assertFalse(self.world.default_unlocks & (1 << 1))
-        names = [item.name for item in self.multiworld.itempool]
-        self.assertEqual(names.count('Fire Flower Unlock'), 1)
-        self.assertNotIn('Run Unlock', names)
-        self.assertNotIn('Super Mushroom Unlock', names)
-        self.assertEqual(sum(' - Red Ring ' in loc.name for loc in self.multiworld.get_locations(self.player)), 30)
+                   )
 
     def test_inventory_is_filler_and_never_grants_an_unlock(self):
         from BaseClasses import ItemClassification
@@ -143,22 +127,23 @@ class SelectivePowerupWorldTest(WorldTestBase):
                 self.assertEqual(struct.unpack_from('>3I', engine.data, 96), (1, 1, code))
 
 
+
+
 class IndependentLocksTest(WorldTestBase):
     game = GAME
-    options = dict(test_mode='gameplay', movement_items=set(), powerup_items=set(),
-                   randomize_powerups=False, randomize_interactions=False, world_access=False,
-                   path_unlocks=False, starting_world='world_1', shop_sanity=False,
+    options = dict(lock_movements=False, lock_interactables=False, world_access=False,
+                   starting_world='world_1', shop_sanity=False,
                    lock_super_mushroom=False, lock_checkpoints=False, entrance_locks=False)
 
     def test_all_lock_combinations_control_pool_goals_and_native_baseline(self):
         from itertools import product
         from ..Items import UNLOCKS
-        controls = {'lock_super_mushroom': ('Super Mushroom Unlock',),
-                    'lock_checkpoints': ('Checkpoints Unlock',),
-                    'entrance_locks': ('Doors Unlock', 'Pipes Unlock')}
+        controls = {'lock_super_mushroom': ('Super Mushroom',),
+                    'lock_checkpoints': ('Checkpoints',),
+                    'entrance_locks': ('Doors', 'Pipes')}
         for master, *enabled in product((False, True), repeat=4):
             with self.subTest(master=master, enabled=enabled):
-                for key, value in [('randomize_interactions', master), ('randomize_powerups', master),
+                for key, value in [('lock_interactables', master),
                                    *zip(controls, enabled)]:
                     option_type = type(getattr(self.world.options, key))
                     setattr(self.world.options, key, option_type.from_any(value))
@@ -179,11 +164,24 @@ class IndependentLocksTest(WorldTestBase):
                 self.assertEqual(slot['goal'], 'bowser')
                 self.assertEqual(sum(' - Checkpoint ' in n for n in locations_for_slot(slot)), 130)
 
-    def test_legacy_mushroom_list_entry_does_not_override_its_toggle(self):
-        from ..Options import PowerupItems
-        self.assertNotIn('Super Mushroom', PowerupItems.valid_keys)
-        for value in (['Super Mushroom', 'Fire Flower'], 'Super Mushroom, Fire Flower'):
-            self.assertEqual(PowerupItems.from_any(value).value, {'Fire Flower'})
+    def test_options_are_toggles_and_grouped(self):
+        from Options import Toggle, OptionSet
+        from ..Options import NewerSMBWOptions, StartingWorld
+        from .. import NewerSMBWWeb
+        hints = NewerSMBWOptions.type_hints
+        for removed in ('test_mode', 'diagnostic_checks', 'powerup_items', 'movement_items',
+                        'randomize_powerups', 'randomize_interactions', 'lock_powerups', 'world_access', 'path_unlocks'):
+            self.assertNotIn(removed, hints)
+        for name in ('lock_movements', 'lock_interactables'):
+            self.assertTrue(issubclass(hints[name], Toggle))
+        self.assertFalse(any(issubclass(t, OptionSet) for t in hints.values() if t.__module__.startswith('worlds.newer_smbwii')))
+        groups = {g.name: set(g.options) for g in NewerSMBWWeb.option_groups}
+        self.assertTrue({hints[n] for n in ('lock_movements', 'lock_interactables')} <= groups['Locks'])
+        self.assertTrue({hints[n] for n in ('red_ring_sanity', 'challenge_red_ring_sanity', 'checkpoint_sanity', 'shop_sanity')} <= groups['Sanities'])
+        self.assertTrue({hints['death_link'], hints['music_shuffle']} <= groups['Miscellaneous'])
+        self.assertNotIn('random_world', StartingWorld.options)
+        self.assertEqual(StartingWorld.default, 'random')
+        self.assertTrue(1 <= StartingWorld.from_any('random').value <= 14)
 
     def test_trap_percentage_endpoints_and_intermediate_share(self):
         from ..Items import TRAPS
@@ -197,12 +195,38 @@ class IndependentLocksTest(WorldTestBase):
             self.world.options.trap_percentage = TrapPercentage.from_any(percentage)
             self.multiworld.itempool.clear()
             self.world.create_items()
-            required = len(self.world.unlock_names) + len(self.world.path_names)
+            required = len(self.world.unlock_names) + len(self.world.path_names) - int(bool(self.world.free_access))
             total = len(locations_for_slot(self.world.fill_slot_data()))
             self.assertEqual(sum(i.name in TRAPS for i in self.multiworld.itempool), (total - required) * percentage // 100)
         for invalid in (-1, 101):
             with self.assertRaises(Exception):
                 TrapPercentage.from_any(invalid)
+
+    def test_individual_trap_frequencies_control_the_weighted_pool(self):
+        from ..Options import TrapPercentage
+        from ..Items import TRAPS
+        from unittest.mock import patch
+        self.world.options.trap_percentage = TrapPercentage.from_any(100)
+        fields = ('time_attack_trap_frequency', 'inverse_controls_trap_frequency', 'short_trap_frequency')
+        for selected in range(3):
+            for i, field in enumerate(fields):
+                option_type = type(getattr(self.world.options, field))
+                option = option_type.from_any('high' if i == selected else 'low')
+                setattr(self.world.options, field, option)
+            calls = []
+            original = self.world.random.choices
+            def choices(population, weights=None, **kwargs):
+                calls.append((population, weights))
+                return original(population, weights=weights, **kwargs)
+            self.multiworld.itempool.clear()
+            self.world.random.seed(12345)
+            with patch.object(self.world.random, 'choices', side_effect=choices):
+                self.world.create_items()
+            expected_weights = [4 if i == selected else 1 for i in range(3)]
+            self.assertEqual(calls[0], (tuple(TRAPS), expected_weights))
+            counts = {name: sum(item.name == name for item in self.multiworld.itempool) for name in TRAPS}
+            target = list(TRAPS)[selected]
+            self.assertGreater(counts[target], max(v for n, v in counts.items() if n != target))
 
 
 class CheckpointLockWithoutSanityTest(WorldTestBase):
@@ -211,6 +235,6 @@ class CheckpointLockWithoutSanityTest(WorldTestBase):
 
     def test_lock_item_survives_without_checkpoint_checks(self):
         names = [item.name for item in self.multiworld.itempool]
-        self.assertEqual(names.count('Checkpoints Unlock'), 1)
+        self.assertEqual(names.count('Checkpoints'), 1)
         self.assertFalse(any(' - Checkpoint ' in loc.name for loc in self.multiworld.get_locations(self.player)))
         self.assertFalse(self.world.default_unlocks & (1 << 34))

@@ -184,8 +184,9 @@ def install(manifest, game_file, newer_zip=None, *, cache_root, cached_resources
     overlay = directory / "overlay/NewerRes"
     overlay.mkdir(parents=True, exist_ok=True)
     (overlay / "APConfig.bin").write_bytes(config_bytes(manifest))
-    from .protocol import settings_bytes
+    from .protocol import settings_bytes, level_mapping_bytes
     (overlay / "APSettings.bin").write_bytes(settings_bytes(manifest))
+    (overlay / "APLevels.bin").write_bytes(level_mapping_bytes(manifest))
     root = ET.fromstring((resources / "riivolution/NewerSMBW.xml").read_bytes())
     root.set("root", "/" + resources.relative_to(cache_root).as_posix() + "/NewerSMBW")
     choice = root.find("options/section/option[@id='newercore']/choice")

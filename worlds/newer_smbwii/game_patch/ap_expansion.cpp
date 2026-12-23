@@ -21,6 +21,51 @@ static u32 lastExtraTick = 0;
 static u32 lastMapPaths[2] = {0xFFFFFFFF, 0xFFFFFFFF};
 static bool appliedStart = false;
 static bool startDefinitionSet = false;
+// Newer normally derives a node's availability solely from its adjacent paths.
+// A seed may spawn beyond locked incoming paths, so the exact seed start node
+// must remain available independently, including after loading an existing save.
+extern "C" bool APSeedStartNode(dKPLayer_s *layer, dKPNode_s *node, int map) {
+    if (!gameplay || !settingsReady || !layer || !layer->nodes || !node || map != (int)apSettings.startMap
+        || apSettings.startNode >= (u32)layer->nodeCount) return false;
+    SaveFile *file = GetSaveFile();
+    if (!file || file->header.current_file != 0) return false;
+    return layer->nodes[apSettings.startNode] == node;
+}
+
+bool APStartingNodeUnlocked(dKPNode_s *node) {
+    dScKoopatlas_c *wm = dScKoopatlas_c::instance;
+    return wm && APSeedStartNode(wm->mapData.pathLayer, node, wm->currentMapID);
+}
+
+static void *linkedDeathActor = 0;
+void APResetDeathLinkActor() { linkedDeathActor = 0; }
+
+void APRecordPlayerDeath(void *player) {
+    if (!gameplay || !(apSettings.flags & 16) || !APInCourse() || !player || APPlayerIsStatus(player, 4)) return;
+    bool actualPlayer = false;
+    for (int i = 0; i < 4; ++i) if (GetSpecificPlayerActor(i) == player) actualPlayer = true;
+    if (!actualPlayer) return;
+    bool ownSequence = !(gAPMailbox.sequence & 1);
+    if (ownSequence) ++gAPMailbox.sequence;
+    barrier();
+    if (player == linkedDeathActor) { ++events.linkedDeaths; linkedDeathActor = 0; }
+    else ++events.naturalDeaths;
+    barrier();
+    if (ownSequence) ++gAPMailbox.sequence;
+}
+
+extern "C" void APDeathLinkTick() {
+    if (!gameplay || !(apSettings.flags & 16) || !APInCourse()) return;
+    u32 request = events.deathRequest;
+    if (!request || request == events.deathAck) return;
+    void *player = GetSpecificPlayerActor(0);
+    if (!player) return;
+    // An already dead/bubbled player does not need another queued death on respawn.
+    if (APPlayerIsStatus(player, 4)) { events.deathAck = request; return; }
+    linkedDeathActor = player;
+    if (APForcedDamage(player, 0, 10)) events.deathAck = request;
+    else linkedDeathActor = 0; // Demo/power-up transition: retain the request and retry.
+}
 
 void APFinishSeedMap() {
     if (!appliedStart || startDefinitionSet || !gameplay) return;
@@ -69,6 +114,7 @@ bool APInitSeedMap(void *worldMap) {
         settingsReady = true;
     }
     dScKoopatlas_c *wm = (dScKoopatlas_c*)worldMap;
+    if (!APPrepareLevelShuffle(worldMap)) return false;
     if (!appliedStart && (wm->settings & 0x80000000) && gameplay) {
         SaveFile *file = GetSaveFile();
         if (!file || file->CheckIfWriting()) return false;
@@ -137,8 +183,22 @@ bool APPathAllowed(int bit) {
     return ((bit < 32 ? events.pathsLow : events.pathsHigh) & (1U << (bit & 31))) != 0;
 }
 
+// Vanilla hub labels depend on beating a previous world's boss. AP uses the
+// world-access branch gates instead, including starts in a later world.
+bool APUseWorldAccess() { return gameplay; }
+
 void APApplyMapRights(dKPLayer_s *layer, u8 *availability, int map) {
     if (!gameplay || !layer) return;
+    // WSEL path 72 is an isolated visual-control edge: its tile layer draws
+    // the shared walking route between all eight world stops. Vanilla hides
+    // it until Palm Beach clears. Show that route independently of pipe rights.
+    // World-specific branches below still require their World Access items.
+    if (map == 13 && layer->pathCount > 72) {
+        dKPPath_s *base = layer->paths[72];
+        base->isAvailable = dKPPath_s::ALWAYS_AVAILABLE;
+        availability[72] = base->isAvailable;
+        base->setLayerAlpha(255);
+    }
     for (int i = 0; i < AP_PATH_RULE_COUNT; ++i) {
         const APPathRule &rule = apPathRules[i];
         if (rule.map != map || rule.path >= layer->pathCount) continue;
@@ -148,23 +208,84 @@ void APApplyMapRights(dKPLayer_s *layer, u8 *availability, int map) {
         availability[rule.path] = path->isAvailable;
         path->setLayerAlpha(available ? 255 : 0);
     }
+    SaveFile *file = GetSaveFile();
+    SaveBlock *save = file && file->header.current_file == 0 ? file->GetBlock(0) : 0;
+    for (int i = 0; i < AP_BLUE_ROUTE_COUNT; ++i) {
+        const APBlueRoute &route = apBlueRoutes[i];
+        if (route.map != map || route.path >= layer->pathCount) continue;
+        int content = APMappedCourse(route.world * 42 + route.level);
+        bool cleared = save && (save->GetLevelCondition(content / 42, content % 42) & (COND_NORMAL | COND_SECRET));
+        if (!cleared && !APPathAllowed(route.bit)) continue;
+        dKPPath_s *path = layer->paths[route.path];
+        path->isAvailable = dKPPath_s::ALWAYS_AVAILABLE;
+        availability[route.path] = path->isAvailable;
+        path->setLayerAlpha(255);
+    }
+}
+
+extern "C" void APAfterGoalScore(void *manager, void *position, int popup, int player) {
+    if (!gameplay || !(apSettings.flags & 32) || !configured || !StagePtr || popup != 16 || player < 0 || player > 3
+        || APStartInfo[4] || APStartInfo[7] || ((u32*)APStartInfo)[2]) return;
+    for (int i = 0; i < AP_FLAGPOLE_COUNT; ++i)
+        if (apFlagpoles[i].world == APStartInfo[12] && apFlagpoles[i].level == APStartInfo[13]) {
+            APMark(apFlagpoles[i].index); return;
+        }
 }
 
 void APApplyPathRights(dKPLayer_s *layer, u8 *availability) {
     if (dScKoopatlas_c::instance) APApplyMapRights(layer, availability, dScKoopatlas_c::instance->currentMapID);
 }
 
-void APRefreshMapRights() {
-    if (gameplay && dScKoopatlas_c::instance && (events.pathsLow != lastMapPaths[0] || events.pathsHigh != lastMapPaths[1])) {
-        lastMapPaths[0] = events.pathsLow; lastMapPaths[1] = events.pathsHigh;
-        dScKoopatlas_c::instance->pathManager.unlockPaths();
+extern "C" void APRefreshMapState(dWMPathManager_c *manager) {
+    if (!gameplay || !manager || !manager->pathLayer || manager->doingThings()
+        || (events.pathsLow == lastMapPaths[0] && events.pathsHigh == lastMapPaths[1])) return;
+    dKPLayer_s *layer = manager->pathLayer;
+    bool *before = new bool[layer->nodeCount];
+    for (int i = 0; i < layer->nodeCount; ++i) {
+        before[i] = layer->nodes[i]->isUnlocked();
+        // A completed native fade leaves isNew set. Clear it before detecting
+        // this update, otherwise an unrelated item can hide old markers again.
+        layer->nodes[i]->isNew = false;
     }
+    manager->unlockPaths();
+    for (int i = 0; i < layer->nodeCount; ++i) {
+        dKPNode_s *node = layer->nodes[i];
+        if (node->type != dKPNode_s::LEVEL || !node->extra || before[i] == node->isUnlocked()) continue;
+        // mdl_c's remove virtual releases the old model/callback before replacing
+        // its baked-in locked/unlocked colour. Do not accumulate scene objects.
+        node->extra->model._vf10();
+        node->setupNodeExtra();
+    }
+    delete[] before;
+    // unlockPaths deliberately hides new paths/nodes. Schedule the native fade
+    // and camera transition so they become visible on this same map instance.
+    manager->finalisePathUnlocks();
+    lastMapPaths[0] = events.pathsLow; lastMapPaths[1] = events.pathsHigh;
+}
+
+void APRefreshMapRights() {
+    if (dScKoopatlas_c::instance) APRefreshMapState(&dScKoopatlas_c::instance->pathManager);
 }
 
 static u32 APRoll(u32 index, u32 salt) {
     u32 value = index * 1664525U + ((u32*)gAPMailbox.seed)[0] + salt;
     value ^= value << 13; value ^= value >> 17; value ^= value << 5;
     return value;
+}
+
+extern "C" int APRandomUnlockedPowerup(u32 index) {
+    static const int modes[8] = {1, 2, 6, 5, 4, 3, 8, 7}; // 8 means Star.
+    int choices[8], count = 0;
+    for (int bit = 0; bit < 8; ++bit) if (APAllowed(bit)) choices[count++] = modes[bit];
+    return count ? choices[APRoll(index, 2) % count] : 0;
+}
+
+static void APGrantInventoryPowerup(SaveBlock *save, int slot, bool inCourse) {
+    u8 *stock = (u8*)save + offsetof(SaveBlock, powerups_available);
+    if (stock[slot] < 99) ++stock[slot];
+    if (!inCourse && dScKoopatlas_c::instance && dScKoopatlas_c::instance->stockItem)
+        dScKoopatlas_c::instance->stockItem->newCounts[slot] = stock[slot];
+    APRequestNativeSave();
 }
 
 void APHandleInbox(bool allowed, bool inCourse) {
@@ -188,11 +309,7 @@ void APHandleInbox(bool allowed, bool inCourse) {
         int slot = item - 0x4E530020;
         // Newer deliberately expands the stock to eight slots, using the byte
         // immediately after the vanilla seven-byte array for Hammer Suit.
-        u8 *stock = (u8*)save + offsetof(SaveBlock, powerups_available);
-        if (stock[slot] < 99) ++stock[slot];
-        if (!inCourse && dScKoopatlas_c::instance && dScKoopatlas_c::instance->stockItem)
-            dScKoopatlas_c::instance->stockItem->newCounts[slot] = stock[slot];
-        APRequestNativeSave();
+        APGrantInventoryPowerup(save, slot, inCourse);
     } else switch (item) {
         case 0x4E530002:
             if (Player_Lives[player] < 99) ++Player_Lives[player];
@@ -213,8 +330,9 @@ void APHandleInbox(bool allowed, bool inCourse) {
             break;
         }
         case 0x4E530004: {
-            int power = APRoll(index, 2) % 8 + 1;
-            if (power == 8) APSetStar(actor, 0, 660);
+            int power = APRandomUnlockedPowerup(index);
+            if (!power) APGrantInventoryPowerup(save, APRoll(index, 3) % 8, inCourse);
+            else if (power == 8) APSetStar(actor, 0, 660);
             else if (*(u32*)((u8*)actor+0x1090) != (u32)power && !dAcPy_c__ChangePowerupWithAnimation(actor, power)) return;
             break;
         }
@@ -246,6 +364,7 @@ extern "C" void APCheckSwimHazard(void *player) {
 }
 
 void APStageExtras() {
+    APDeathLinkTick();
     if (GlobalTickCount != lastExtraTick) {
         lastExtraTick = GlobalTickCount;
         if (events.inverseFrames) --events.inverseFrames;
@@ -261,6 +380,22 @@ extern "C" void APAfterKeyUpdate(void *key) {
         buttons[i] = (value & ~15) | ((value & 1) << 1) | ((value & 2) >> 1)
                      | ((value & 4) << 1) | ((value & 8) >> 1);
     }
+}
+
+extern "C" void APAfterRoulettePrize(dStageActor_c *actor) {
+    if (!gameplay || !(apSettings.flags & 128) || !APInCourse() || !actor || actor->name != EN_RULETBLOCK) return;
+    Vec pos = actor->pos;
+    int best = -1;
+    float distance = 25.0f;
+    for (int i = 0; i < AP_ROULETTE_COUNT; ++i) {
+        const APRoulette &point = apRoulettes[i];
+        if (point.world != APStartInfo[12] || point.level != APStartInfo[13] || point.area != GetAreaNum()) continue;
+        float dx = pos.x - (point.x + 8), dy = pos.y + point.y + 16;
+        if (dx < 0) dx = -dx;
+        if (dy < 0) dy = -dy;
+        if (dx + dy < distance) { distance = dx + dy; best = point.index; }
+    }
+    APMark(best);
 }
 
 extern "C" void APAfterCheckpoint(ActivePhysics *self, ActivePhysics *other) {

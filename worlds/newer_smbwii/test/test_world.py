@@ -1,54 +1,28 @@
-from pathlib import Path
-from tempfile import TemporaryDirectory
-
 from test.bases import WorldTestBase
-from ..Items import GAME
-from ..Patch import read_patch
+from ..Items import GAME, UNLOCKS, PATH_ITEMS
+from ..Locations import locations_for_slot
 
-
-class DiagnosticWorldTest(WorldTestBase):
+class GameplayWorldTest(WorldTestBase):
     game = GAME
-    options = {"test_mode": "diagnostic"}
+    options = {}
 
-    def test_pool_and_regions(self):
-        self.assertEqual(len(self.multiworld.get_locations(self.player)), 3)
-        self.assertEqual(len(self.multiworld.itempool), 3)
-        self.assertTrue(all(location.can_reach(self.multiworld.state)
-                            for location in self.multiworld.get_locations(self.player)))
-        self.assertFalse(self.multiworld.completion_condition[self.player](self.multiworld.state))
-        self.collect_all_but([])
-        self.assertTrue(self.multiworld.completion_condition[self.player](self.multiworld.state))
+    def test_only_gameplay_is_generated(self):
+        data = self.world.fill_slot_data()
+        self.assertEqual(data['mode'], 'gameplay')
+        self.assertEqual(len(self.multiworld.get_unfilled_locations(self.player)), len(self.multiworld.itempool))
+        self.assertEqual(len(self.multiworld.itempool), len(locations_for_slot(data)))
+        self.assertEqual(data['goal'], 'bowser')
 
-    def test_seed_output(self):
-        with TemporaryDirectory() as directory:
-            self.world.generate_output(directory)
-            path, = Path(directory).glob("*.apnewersmbw")
-            manifest = read_patch(path)
-            self.assertEqual(manifest["slot_data"], self.world.fill_slot_data())
-            self.assertNotIn("locations", manifest)
+class OptionalLocksOffWorldTest(WorldTestBase):
+    game = GAME
+    options = dict(lock_movements=False, lock_interactables=False,
+                   lock_super_mushroom=False, lock_checkpoints=False, entrance_locks=False)
 
-
-class SingleCheckTest(DiagnosticWorldTest):
-    options = {"test_mode": "diagnostic", "diagnostic_checks": 1}
-
-    def test_pool_and_regions(self):
-        self.assertEqual(len(self.multiworld.itempool), 1)
-        self.assertEqual(len(self.multiworld.get_locations(self.player)), 1)
-
-
-class MaximumChecksTest(DiagnosticWorldTest):
-    options = {"test_mode": "diagnostic", "diagnostic_checks": 16}
-
-    def test_pool_and_regions(self):
-        self.assertEqual(len(self.multiworld.itempool), 16)
-        self.assertEqual(len(self.multiworld.get_locations(self.player)), 16)
-
-
-class StarCoinWorldTest(DiagnosticWorldTest):
-    options = {"test_mode": "star_coins"}
-
-    def test_native_test_items_and_locations(self):
-        self.assertEqual({item.name for item in self.multiworld.itempool}, {"1-Up"})
-        self.assertEqual(len(self.multiworld.get_locations(self.player)), 3)
-        self.assertTrue(all("Palm Beach" in location.name for location in self.multiworld.get_locations(self.player)))
-        self.assertEqual(self.world.fill_slot_data()["protocol_version"], 1)
+    def test_fixed_powerup_and_world_locks(self):
+        expected = list(UNLOCKS)[1:8]
+        self.assertEqual(self.world.unlock_names, expected)
+        self.assertEqual(self.world.default_unlocks, ((1 << 36) - 1) ^ sum(1 << i for i in range(1, 8)))
+        self.assertEqual(self.world.path_names, list(PATH_ITEMS))
+        self.assertTrue(self.world.fill_slot_data()['path_unlocks'])
+        self.assertTrue(self.world.fill_slot_data()['world_access'])
+        self.assertTrue(self.world.default_unlocks & 1)

@@ -12,7 +12,7 @@ class NewerSMBWItem(Item):
 
 
 item_name_to_id = {"Diagnostic Receipt": ITEM_ID, "1-Up": EXTRA_LIFE_ID}
-UNLOCKS = {name + " Unlock": code for name, code in
+UNLOCKS = {name: code for name, code in
            json.loads(pkgutil.get_data(__package__, "data/unlocks.json")).items()}
 UNLOCK_BITS = {code: bit for bit, code in enumerate(UNLOCKS.values())}
 item_name_to_id.update(UNLOCKS)
@@ -34,8 +34,8 @@ TRAPS = {"Time Attack Trap": 0x4E530010, "Inverse Controls Trap": 0x4E530011, "S
 INVENTORY_ITEMS = {"Inventory " + name: 0x4E530020 + slot for slot, name in enumerate(
     ("Super Mushroom", "Fire Flower", "Propeller Mushroom", "Ice Flower",
      "Penguin Suit", "Mini Mushroom", "Star", "Hammer Suit"))}
-FILLER_WEIGHTS = {"Coins": 140, "1-Up": 50, "Random Power-up": 2,
-                  **{name: 1 for name in INVENTORY_ITEMS}}
+FILLER_WEIGHTS = {"Coins": 108, "1-Up": 50, "Random Power-up": 2,
+                  **{name: 5 for name in INVENTORY_ITEMS}}
 CONSUMABLE_IDS = {EXTRA_LIFE_ID, COINS_ID, POWERUP_ID, *TRAPS.values(), *INVENTORY_ITEMS.values()}
 MAP_ITEMS = {EXTRA_LIFE_ID, COINS_ID, *INVENTORY_ITEMS.values()}
 MAP_DATA = json.loads(pkgutil.get_data(__package__, "data/map_catalogue.json"))

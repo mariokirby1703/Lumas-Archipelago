@@ -31,11 +31,15 @@ class Journal:
             stars = data.setdefault("stars", 0)
             grants = data.setdefault("local_grants", 0)
             removals = data.setdefault("local_removals", 0)
+            death_session = data.setdefault('death_session', None)
+            death_counter = data.setdefault('death_counter', 0)
             if (not isinstance(locations, list) or len(locations) > len(GAMEPLAY_LOCATIONS)
                     or any(type(code) is not int or code not in GAMEPLAY_LOCATIONS.values() for code in locations)
                     or any(type(mask) is not int or mask < 0 or mask >> 36 for mask in (unlocks, grants, removals))
                     or grants & removals or type(paths) is not int or paths < 0 or paths >> 36
-                    or type(stars) is not int or not 0 <= stars <= 100000):
+                    or type(stars) is not int or not 0 <= stars <= 100000
+                    or death_session is not None and not isinstance(death_session, str)
+                    or type(death_counter) is not int or not 0 <= death_counter <= 0xFFFFFFFF):
                 raise RecoveryRequired("Invalid gameplay journal.")
             if pending is not None and (not isinstance(pending, dict) or type(pending.get("index")) is not int
                                         or pending["index"] != data["cursor"] + 1
@@ -45,6 +49,16 @@ class Journal:
 
     def save(self):
         atomic_json(self.path, self.data)
+
+    def observe_deaths(self, snapshot):
+        session, counter = snapshot['session'], snapshot.get('natural_deaths', 0)
+        previous = self.data.get('death_counter', 0)
+        same = self.data.get('death_session') == session
+        delta = max(0, counter - previous) if same else 0
+        if not same or counter != previous:
+            self.data.update(death_session=session, death_counter=counter)
+            self.save()
+        return delta
 
     def observe(self, snapshot):
         pending = self.data["pending"]

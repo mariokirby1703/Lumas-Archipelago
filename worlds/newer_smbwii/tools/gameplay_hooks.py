@@ -53,6 +53,13 @@ def generate(root):
     hook("StarCoin", 0x801020E0, "APStarCoin")
 
     # Native pause-menu exit eligibility: bypass only the completed-course test.
+    hooks.append(dict(name='APDamagePowerdown', type='branch_insn', branch_type='bl',
+                      src_addr_pal=0x8014663C, target_func='APDamagePowerdown'))
+    for name, address in (('Fire', 0x80A2BF20), ('Ice', 0x80A2BF58),
+                          ('Propeller', 0x80A2BF90), ('Penguin', 0x80A2BFC8)):
+        hooks.append(dict(name='APProgressiveBlock' + name, type='branch_insn', branch_type='bl',
+                          src_addr_pal=address, target_func='APBlock' + name + 'Stage'))
+
     # Keep normal pause/demo/transition safety checks and the native exit path.
     hooks.append(dict(name="APExitCourseAnytime", type="patch", addr_pal=0x800B4EA8, data="38600301"))
 
@@ -106,4 +113,15 @@ def expansion_header(root):
     text += f"}};\n#define AP_CHECKPOINT_COUNT {len(points)}\n"
     text += "struct APPathRule { int map, path, bit; };\nstatic const APPathRule apPathRules[] = {\n"
     text += "".join("{%d,%d,%d},\n" % (p["map"], p["path"], p["bit"]) for p in maps["paths"])
-    return text + f"}};\n#define AP_PATH_RULE_COUNT {len(maps['paths'])}\n#define AP_PATH_RIGHT_COUNT {len(maps['rights'])}\n"
+    text += f"}};\n#define AP_PATH_RULE_COUNT {len(maps['paths'])}\n#define AP_PATH_RIGHT_COUNT {len(maps['rights'])}\n"
+    text += "struct APBlueRoute { int map, path, world, level, bit; };\nstatic const APBlueRoute apBlueRoutes[] = {\n"
+    text += "".join("{%d,%d,%d,%d,%d},\n" % tuple(p[k] for k in ('map','path','world','level','bit')) for p in maps['blue_routes'])
+    text += f"}};\n#define AP_BLUE_ROUTE_COUNT {len(maps['blue_routes'])}\n"
+    flags = json.loads((root / 'data/flagpoles.json').read_text())
+    roulette = json.loads((root / 'data/roulette_blocks.json').read_text())
+    text += 'struct APRoulette { int world, level, area, x, y, index; };\nstatic const APRoulette apRoulettes[] = {\n'
+    text += ''.join('{%d,%d,%d,%d,%d,%d},\n' % tuple(p[k] for k in ('world','level','area','x','y','index')) for p in roulette)
+    text += f'}};\n#define AP_ROULETTE_COUNT {len(roulette)}\n'
+    text += "struct APFlagpole { int world, level, index; };\nstatic const APFlagpole apFlagpoles[] = {\n"
+    text += "".join("{%d,%d,%d},\n" % (p['world'],p['level'],p['index']) for p in flags)
+    return text + f"}};\n#define AP_FLAGPOLE_COUNT {len(flags)}\n"

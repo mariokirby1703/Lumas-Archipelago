@@ -42,6 +42,12 @@
     "original": "9421fff0"
   },
   {
+    "name": "SlopeSlideFromLanding",
+    "address": 2147791296,
+    "gate": 14,
+    "original": "9421fff0"
+  },
+  {
     "name": "VineClimb",
     "address": 2148738432,
     "gate": 16,
@@ -152,5 +158,25 @@
     "gate": 254,
     "original": "80830000",
     "after": "APAfterKeyUpdate"
+  },
+  {
+    "name": "PlayerDeath",
+    "address": 2148784416,
+    "gate": 109,
+    "original": "9421fff0"
+  },
+  {
+    "name": "GoalScore",
+    "address": 2148585648,
+    "gate": 254,
+    "original": "9421ffe0",
+    "after": "APAfterGoalScore"
+  },
+  {
+    "name": "RoulettePrize",
+    "address": 2158603504,
+    "gate": 254,
+    "original": "9421ffc0",
+    "after": "APAfterRoulettePrize"
   }
 ]

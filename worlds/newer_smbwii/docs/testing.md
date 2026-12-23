@@ -1,3 +1,165 @@
+# Current validation: 0.6.3
+
+All 24 binaries compile; 3,367 compiled PAL2 cases pass. New cases cover all 256
+power-up ownership subsets and seeded rolls, actual filler inventory fallback
+with save/ack/deduplication, each single-unlock active receipt, progressive fire/
+ice/propeller/penguin/hammer drops across native Small/Super/Mini/Propeller states,
+and immediate restoration of normal block/damage behavior when Mushroom is enabled.
+Damage hooks only the native damage downgrade call. Progressive block wrappers
+preserve the original selector and alter only a Small player's owned target form.
+The RoulettePrize hook's source address was also corrected from a PAL2 address
+to PAL1 0x80A9ACF0, mapping to the observed PAL2 routine entry 0x80A9AD10.
+Build: 3fad2397019aa8a12c21f4849568ec32. Full Dolphin verification remains pending.
+
+## Previous validation: 0.6.2
+
+The original checks only covered ordinary crouch entry and one slide query.
+Read-only inspection confirmed native base/Mario Crouch and Slip state IDs, the
+ground-pound landing's alternate Crouch argument, and checkSlip at PAL 0x8004B1C0.
+The combined build integrates its filter into Newer's existing MarioStateChanger
+and preserves the original state manager. Locked transitions select native Walk
+with argument zero; denied slides also clear horizontal slide momentum.
+All 24 binaries compile; 1,191 PAL2 cases pass, including the actual combined
+state-change wrapper, both base/derived states, independent crouch/slide rights,
+landing arguments, velocity, replay bypass and the additional slide-entry hook.
+Build: 7abe249c51dcb90125ad359e50a60d2d. Full Dolphin behavior remains unverified.
+No seed/player patch generated and no live game code or installation modified.
+
+## Previous validation: 0.6.1
+
+Live rights updates previously called unlockPaths without finalisePathUnlocks,
+leaving newly opened paths hidden at alpha zero. The update now waits for an idle
+path manager, clears completed isNew flags, recomputes rights, replaces changed
+course marker models after releasing the old model, and starts the native reveal.
+All 24 binaries compile; 1,126 compiled PAL2 cases pass. New cases cover deferred
+updates, release/rebuild/fade order, unchanged markers and rights, local removal,
+high-word rights and stale isNew flags from earlier reveals. Build:
+2a005bfb0799d1dd714de447149195a8. Tests use explicit scene/model doubles, not a
+full Dolphin playtest. No new seed/player patch or live installation was changed.
+
+## Previous validation: 0.6.0
+
+Eight roulette instances are extracted from original Newer course sprite 176,
+mapped by the supplied vanilla actor table to EN_RULETBLOCK (505), spawn offset
+(+8,-16). The native roulette prize routine at PAL revision 2 0x80A9AD10 was inspected
+read-only in the running game; an after-original hook preserves its normal prize.
+Checks match the original course/area and nearest known block position.
+All 24 binaries compile; 1,121 PAL2 cases pass, including each real catalogue
+position, disabled flag, wrong profile/area, replay rejection, deduplication and
+the actual post-original trampoline with ABI preservation. 85 targeted Python
+tests and 6,923 subtests pass, including filtering old seeds, native settings bit,
+offline journal recovery and shuffle hint destinations. Build:
+fdb9c061e868a18ba670a001873a8496. A full Dolphin check roundtrip remains pending.
+No playable seed/player patch was generated; the live game was only read.
+
+## Previous validation: 0.5.4
+
+The compiled spin gate resolves the carried actor using the native ID field and
+requires profile AC_PROP_BLOCK (413) plus Pickup before bypassing Mario's spin/
+power-up gates. Native checks cover ground/air, four current power-ups, missing
+Pickup, another carried actor, stale IDs and no carried actor. All 24 binaries
+compile; 1,073 compiled PAL2 cases pass (22e5514a2c50cc643af7c20abbd677e5).
+19 client/DeathLink/installer tests and seven subtests pass, covering the patch-only
+server address, live-game trigger, once-per-session behavior, manual disconnect
+and preservation of an existing connection. No playable seed/patch generated.
+In-game verification of the new propeller-box exception is pending.
+
+## Previous validation: 0.5.3
+
+Original WSEL path 72 is an isolated visual-control edge whose tile layer spans
+the shared route, originally conditioned on Palm Beach clear. AP now keeps this
+layer visible independently of world rights. The 40 world-specific branch paths
+remain item-gated. All 24 binaries compile; 1,054 PAL2 cases pass, including the
+base tile-layer alpha at 255 with zero world rights and every pipe branch closed.
+Build: 8c2d57f23303effc6cbdca9db3247b9a. In-game verification is pending.
+
+## Previous validation: 0.5.2
+
+The original WSEL map has five-path conditional approaches per world; earlier
+AP rules only overrode two pipe-adjacent paths, leaving the visible stop/approach
+under vanilla conditions. Metadata now assigns each complete branch to its existing
+World Access bit. All 24 native binaries compile (56ebab77730cdc2aa64ba9e3f82a4aee).
+1,052 compiled PAL2 cases pass, including each of eight individual world rights
+against all 40 hub paths and clearing all rights again. 53 targeted Python tests
+and 5,066 subtests pass. Live Dolphin playtesting of the corrected hub is pending.
+No seed/player patch generated; no live installation or process changed.
+
+## Previous validation: 0.5.1
+
+Live read-only diagnosis confirmed mailbox error 5, courseMapReady=false and a
+valid APLVL001 buffer with logical size 856 versus loader transfer size 864.
+The corrected code accepts the exact or DVD-aligned length, retaining header and
+permutation checks. All 24 native binaries compile; 729 PAL2 cases pass, including
+the actual initializer with both valid lengths and truncated/oversized buffers,
+bad magic, incorrect logical length and duplicate course IDs. Targeted shuffle
+and installer tests: 26 tests, 2,600 subtests pass. No seed/patch was generated.
+The updated code has not yet been boot-tested in Dolphin; the live instance and
+installed APWorld were left untouched.
+
+## Previous validation: 0.5.0
+
+All 24 native binaries compile (build 802ee176885bc070ea25ede618b9d710).
+722 compiled PAL2 PowerPC cases pass, including the actual goal-score trampoline,
+flagpole rejection cases/deduplication, course-node and normal/secret unlock-bytecode
+permutation, and all eight worlds' blue-pipe routes with assigned-course clears.
+90 targeted Python tests and 6,866 subtests pass. Coverage includes 127-course
+permutations/fixed exclusions, hint destinations, the 856-byte mapping resource,
+107 optional flagpole locations, and a real supplied-resource music overlay which
+keeps all 21 finite native stream references unchanged.
+No seed/player patch was generated and no running installation was modified.
+Full Dolphin playtesting of shuffled bosses/returns and the new flagpole feature
+remains outstanding; there is still no reachability logic.
+
+---
+
+## Previous validation: 0.4.2
+
+All 24 native binaries compile; 648 compiled PAL2 PowerPC checks pass. The new
+cases exercise the seed starting-node availability decision and the real native
+isUnlocked method, including closed incoming paths, unrelated nodes/maps,
+out-of-range indices, wrong save slot, absent settings and missing node tables.
+The ordinary path-based fallback still works and no completion flags are forged.
+63 targeted Python tests and 3,731 subtests pass. No new seed/seed patch was
+created; no running Dolphin/client installation was changed or playtested.
+
+---
+
+## Previous validation records
+
+# Current validation: 0.4.1
+
+63 targeted Python tests and 3,731 subtests pass. New cases verify standard Random
+as the default, removed fixed-lock options, optional mushroom default off, mandatory
+power-up/path/world items, plain names with stable IDs, ring-option dependency,
+and independent normal/hurry permutations. A supplied-resource music overlay check
+passed with 109 mappings and matching channel counts; 40 of 42 custom pairs had
+unrelated target themes in that deterministic verification permutation.
+
+Native code is unchanged from 0.4.0 (636 compiled PAL2 checks recorded below).
+No new seed or seed patch was generated and no Dolphin playtest was run.
+
+---
+
+## Previous validation records
+
+# Current validation: 0.4.0
+
+61 targeted Python tests and 3,731 subtests pass (seed output tests excluded).
+All 24 native binaries compile and 636 compiled PAL2 PowerPC checks pass with
+explicit engine test doubles. New checks cover option grouping/removal, standard
+random starting worlds, toggle baselines, per-trap relative weights, 20% inventory
+filler, DeathLink tags, duplicate reception, pending/ack transport, map/transition
+waiting, natural death reporting, journal restart deduplication, no linked-death
+echo, native common-death hook and sequence-lock nesting.
+
+No new seed or seed patch was generated and no Dolphin playtest was run.
+DeathLink's game side is exercised through compiled hooks and explicit engine
+test doubles; live cross-game multiplayer testing remains pending.
+
+---
+
+## Previous validation records
+
 # Current validation: 0.3.4
 
 51 targeted Python tests and 3,457 subtests pass (output/seed-patch tests excluded).

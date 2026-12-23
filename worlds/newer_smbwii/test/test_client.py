@@ -15,6 +15,53 @@ from .test_installer import game_manifest
 
 
 class ClientTest(unittest.IsolatedAsyncioTestCase):
+    async def test_game_connect_uses_patch_server_once_per_live_session(self):
+        data = game_manifest()
+        data['server'] = 'archipelago.gg:57628'
+        with TemporaryDirectory() as directory:
+            ctx = NewerContext(manifest=data, cache_root=directory)
+            ctx.server_address = 'old.example:1234'
+            ctx.connect = AsyncMock()
+            try:
+                await ctx.connect_for_game(dict(live=False, session=1))
+                ctx.connect.assert_not_awaited()
+                await ctx.connect_for_game(dict(live=True, session=1))
+                ctx.connect.assert_awaited_once_with('archipelago.gg:57628')
+                # Disconnecting deliberately must not immediately reconnect.
+                await ctx.connect_for_game(dict(live=True, session=1))
+                self.assertEqual(ctx.connect.await_count, 1)
+                await ctx.connect_for_game(dict(live=True, session=2))
+                self.assertEqual(ctx.connect.await_count, 2)
+            finally:
+                await ctx.shutdown()
+
+    async def test_game_connect_never_falls_back_to_last_server(self):
+        with TemporaryDirectory() as directory:
+            ctx = NewerContext(manifest=game_manifest(), cache_root=directory)
+            ctx.server_address = 'old.example:1234'
+            ctx.connect = AsyncMock()
+            try:
+                await ctx.connect_for_game(dict(live=True, session=1))
+                ctx.connect.assert_not_awaited()
+            finally:
+                await ctx.shutdown()
+
+    async def test_game_connect_preserves_an_existing_connection(self):
+        data = game_manifest()
+        data['server'] = 'archipelago.gg:57628'
+        with TemporaryDirectory() as directory:
+            ctx = NewerContext(manifest=data, cache_root=directory)
+            ctx.slot = 1
+            ctx.connect = AsyncMock()
+            try:
+                await ctx.connect_for_game(dict(live=True, session=1))
+                ctx.connect.assert_not_awaited()
+                ctx.slot = None
+                await ctx.connect_for_game(dict(live=True, session=1))
+                ctx.connect.assert_not_awaited()
+            finally:
+                await ctx.shutdown()
+
     async def test_server_address_is_loaded_from_hosted_patch(self):
         manifest = game_manifest()
         manifest["server"] = "archipelago.gg:57628"

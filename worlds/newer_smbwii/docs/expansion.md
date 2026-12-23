@@ -1,4 +1,4 @@
-# Gameplay expansion 0.3.4
+# Gameplay expansion 0.6.3
 
 Generate a new seed to change YAML options or include the new inventory filler.
 Released 0.3.0, 0.3.1 and 0.3.2 seeds can also be
@@ -9,45 +9,11 @@ Dolphin session are not replaced by building this package.
 
 ## Options
 
-- `lock_super_mushroom`: independently require the normal mushroom unlock (default on).
-  Off starts normal mushrooms and their inventory use unlocked, without adding the
-  Super Mushroom Unlock item to the pool. Independent of both power-up options below.
-- `powerup_items`: the seven special power-ups to randomize; omitted power-ups start enabled.
-  Super Mushroom now has its own toggle. Previous YAML lists containing that entry
-  are accepted, but `lock_super_mushroom` governs its lock.
-- `movement_items`: the 17 movement abilities to randomize; omitted abilities start enabled.
-  These selections have separate Power-ups and Movements groups in Options Creator.
-- `randomize_powerups`: master toggle for the seven special power-ups, normally on.
-- `lock_checkpoints`: independent checkpoint activation lock (default on).
-- `entrance_locks`: one option for both doors and pipes (default on), replacing
-  the former `lock_doors` and `lock_pipes` YAML keys. On includes the separate Doors
-  Unlock and Pipes Unlock items; off starts both unlocked and omits both items.
-  These options are independent of `randomize_interactions`. Pipe activation in
-  levels is separate from world-map path/access items.
-- `randomize_interactions`: switches, switch palaces and red rings only.
-- `red_ring_sanity`: completed challenges, excluding all 30 rings in the World 8 challenge level.
-- `challenge_red_ring_sanity`: the thirty World 8 rings as an independent optional
-  set of checks, default off. It also works when normal `red_ring_sanity` is off.
-- `checkpoint_sanity`: 130 distinct checkpoint touches, identified by course, area and position.
-  Independent of `lock_checkpoints`: checks can be enabled with unlocked checkpoints,
-  or disabled while retaining the activation unlock item.
-- `shop_sanity`: 60 one-time purchases in ten shops. Prices are 1, 2, 2, 3, 5, 8;
-  the pool contains 210 AP Star Coin items. Native Star Coin pickups send their own
-  checks but do not pay these prices. Purchase history restores spent currency on reconnect.
-- `music_shuffle`: seeded permutations of custom level/boss music, map music and
-  native streamed music including menus and fanfares. Normal/hurry pairs and channel
-  formats remain compatible; map ADPCM metadata follows its stream. Sequenced
-  layers and sound effects are excluded. Audio stays in the user's disc/mod cache.
-- `path_unlocks`: secret-exit and post-mid-tower paths use separate AP items.
-- `world_access`: World 1–8 blue pipes are gated at both ends; World 9 Access opens
-  the Yoshi's House route without the vanilla Star Coin or final-boss requirement.
-  Worlds A–E use their secret paths and have no separate World Access items.
-- `starting_world`: `random_world`, `world_1`…`world_9`, or `world_a`…`world_e`.
-  A numbered starting world's Access item starts collected. All 14 starts are supported.
-- `trap_percentage`: 0–100 percent of remaining filler slots replaced by traps
-  (default 10). Available under Traps in Options Creator. Zero disables traps;
-  100 replaces all ordinary filler, while preserving progression and shop currency.
-- `inverse_controls_duration`: active level seconds (default 30; map time is paused).
+See [options.md](options.md) for all 0.4.1 toggles, categories and YAML keys.
+The gameplay mode is now fixed, selection lists are removed, and standard
+Archipelago random is the default starting-world selection. Power-up/path/world
+locks are fixed on; the normal mushroom is optional and defaults to free. Trap types have independent
+low/medium/high weights. Music Shuffle and DeathLink are in Miscellaneous.
 
 There is no reachability logic yet. Selected ability/path items may be placed behind
 themselves, especially with random starting worlds. Use a controlled test multiworld
@@ -57,7 +23,18 @@ or local ability overrides; this is not yet a guaranteed completable randomizer.
 
 `1-Up` retains the old Extra Life item ID. `Coins` adds a seeded random amount from
 1–99 to the current counter, with normal 100-coin life rollover. `Random Power-up`
-is about 1% of non-trap filler; it grants a form or Star even without its unlock.
+is about 1% of non-trap filler. It chooses only currently enabled power-ups,
+including Star. If none are enabled, it adds one seeded random inventory power-up
+instead, requests a native save and leaves Mario's current form unchanged. Stored
+items still require their matching unlock to use.
+
+While Super Mushroom is locked, damage that would downgrade a special form to
+Super Mario instead downgrades directly to Small Mario. Progressive fire/ice/
+propeller/penguin/hammer items can spawn their unlocked form directly for Small
+Mario. Only the intended item's own unlock enables this bypass. Unlocking Super
+Mushroom immediately restores native mushroom-first progressive drops and the
+normal damage downgrade. With Include Super Mushroom off, mushrooms are enabled
+from the beginning and the native progression applies throughout.
 
 `Time Attack Trap` sets the current level timer to 100. `Inverse Controls Trap`
 swaps left/right and up/down. `Short Trap` removes the current form and Star.
@@ -71,9 +48,19 @@ Inventory Super Mushroom, Inventory Fire Flower, Inventory Propeller Mushroom,
 Inventory Ice Flower, Inventory Penguin Suit, Inventory Mini Mushroom,
 Inventory Star and Inventory Hammer Suit.
 
-They account for 4% of non-trap filler in total (0.5% each). The remaining weights
-are Coins 70%, 1-Up 25% and Random Power-up 1%. These are sampling weights;
+They account for 20% of non-trap filler in total (2.5% each). The remaining weights
+are Coins 54%, 1-Up 25% and Random Power-up 1%. These are sampling weights;
 individual seeds may contain different counts or none of a particular rare item.
+
+Inventory receipts can arrive on the map or in a level. They add to Newer's native
+stock, update the map menu counts and request a native autosave. The normal stock
+cap is 99 per type; a receipt at the cap is acknowledged without exceeding it.
+Stored power-ups do not transform Mario and do not grant any unlock. They can be
+stored while locked, but using them requires their matching power-up unlock
+(Inventory Star requires Super Star). The existing stock-use gate preserves
+the stock and rejects the action while locked. Once unlocked, the normal Newer
+menu applies and consumes the stored power-up. All seven special power-ups require their matching items; normal mushrooms use
+`lock_super_mushroom`, which defaults off.
 
 ## Pause exit, goal and one-time shops
 
@@ -93,26 +80,57 @@ debit its full AP Star Coin price immediately. Further attempts play the invalid
 action sound and do not spend currency. Known purchase history is restored before
 AP purchasing is enabled, so reconnecting does not make bought slots purchasable.
 
-Inventory receipts can arrive on the map or in a level. They add to Newer's native
-stock, update the map menu counts and request a native autosave. The normal stock
-cap is 99 per type; a receipt at the cap is acknowledged without exceeding it.
-Stored power-ups do not transform Mario and do not grant any unlock. They can be
-stored while locked, but using them requires their matching power-up unlock
-(Inventory Star uses Super Star Unlock). The existing stock-use gate preserves
-the stock and rejects the action while locked. Once unlocked, the normal Newer
-menu applies and consumes the stored power-up. A special power-up omitted from
-`powerup_items` starts unlocked; normal mushrooms use `lock_super_mushroom`.
 
 ## Verification scope
 
 Python tests cover generation, protocol, installer, persistence and reconnect behavior.
 The compiled PAL2 PowerPC hooks are exercised with explicit engine test doubles.
-These checks do not replace a Dolphin playtest of the new 0.3.0 features. Other disc
+These checks do not replace a Dolphin playtest of the new features. Other disc
 variants are compiled but have not received the same runtime coverage.
 
-Level randomization is planned, not implemented in this version.
+## Level shuffle (0.5.0)
+
+All 127 regular courses shuffle between map slots, including towers, castles and
+bosses. Shops, Challenge/Toad houses, Yoshi's House and World 8 Bowser's Castle
+stay fixed. The seed contains a validated permutation; the installer writes its
+APLevels.bin. Original course IDs remain unchanged in play, including their
+entrances, Star Coins, checkpoints, rings, goal checks and secret exits.
+The world-map HUD shows the physical slot number and assigned course name.
+AP location names include original course numbers/names; the standard hint entrance
+field identifies the destination slot. Returning from a course restores its physical
+map/node and suppresses vanilla tower/cutscene relocation assumptions.
+
+Clearing the first physical course in worlds 1-8 reveals that world's blue-pipe
+connector, including when a different course occupies that slot. World Access also
+opens those connectors; hub-side destination gates still require their items.
+Each hub destination item controls its entire five-path approach, including the
+visible stop point outside the pipe. Vanilla boss-clear requirements no longer
+hide an AP-accessible world's hub label.
+Received world/path rights refresh on the current map using the native reveal
+animation. Movement and active map animations defer the update until idle.
+Changed level-marker models are released and rebuilt with their new colour;
+completed reveal flags are reset before subsequent updates. No map reload is needed.
+World 7's pipe is on another submap: the existing route across Fullmap/StarrySky
+opens after its first course. This passes regular course nodes without marking
+them cleared; secret-exit/post-tower item gates are preserved.
+
+Flagpole Tip Sanity adds 107 locations, awarded by the native goal-score 1-Up
+popup. Ordinary 1-Ups, lower pole scores and replay/demo runs do not count.
+The HNS/hatena switch family (including the switch in 6-1) now uses the ?-Switch
+item; !-Switch and P-Switch families remain independent.
+
+Music shuffle excludes every native stream marked non-looping in its original
+BRSTM header (21 streams), including death, course-clear and intro music. Custom
+streams also require their actual looping flag. Only compatible channel formats
+mix, and normal/hurry variants remain independent.
 
 ## Star Coin persistence and Swim
+
+Crouch and Slope Slide also gate native Mario state transitions, including crouch
+after a ground-pound landing and alternate slope entries. Denied transitions go
+through the native standing/walking state so previous-state cleanup still runs.
+Denied slides clear horizontal slide momentum. Normal permitted transitions and
+ground-pound execution keep their native behavior.
 
 Each actual Star Coin pickup sets only its coin bit in the native save and starts
 an asynchronous native save immediately. If a save is already running, a pending
@@ -125,3 +143,12 @@ Swim no longer intercepts jump-button routines. Puddles and hip-deep water allow
 normal native jumping. Without Swim, the native fully-submerged flag (head below
 water) invokes forced lava damage, including when a Star is active. Unlocking Swim
 restores normal underwater movement. Native demo/death safeguards still apply.
+
+## 0.4.1 changes
+
+Normal and hurry streams now shuffle independently, within compatible channel
+formats. Custom map streams still carry their matching ADPCM metadata. Inventory
+and ability item IDs are unchanged, but their names no longer append Unlock.
+The extra Dragonride Firesea ring locations require normal Red Ring Sanity too.
+Fixed path/world-access/special-power-up locks apply to newly generated slots;
+existing seeds retain the item placements and baselines stored in their slot data.

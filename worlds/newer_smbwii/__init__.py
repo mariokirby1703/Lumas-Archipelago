@@ -6,20 +6,24 @@ from BaseClasses import ItemClassification, Tutorial
 from worlds.AutoWorld import WebWorld, World
 from .Items import GAME, NewerSMBWItem, item_name_to_id, UNLOCKS, PATH_ITEMS, MAP_DATA, TRAPS, FILLER_WEIGHTS
 from .Locations import location_name_to_id, GAMEPLAY_LOCATIONS, locations_for_slot, BOWSER_LOCATION
-from .Options import (NewerSMBWOptions, PowerupItems, RandomizePowerups, MovementItems,
-                      LockSuperMushroom, LockCheckpoints, EntranceLocks, RandomizeInteractions,
-                      TrapPercentage, InverseControlsDuration)
+from .Options import (NewerSMBWOptions, LockMovements, LockInteractables, LockSuperMushroom,
+                      LockCheckpoints, EntranceLocks, RedRingSanity, ChallengeRedRingSanity, CheckpointSanity,
+                      ShopSanity, FlagpoleTipSanity, RouletteBlockSanity, LevelShuffle, StartingWorld, TrapPercentage, TimeAttackTrapFrequency,
+                      InverseControlsTrapFrequency, ShortTrapFrequency, InverseControlsDuration, MusicShuffle, DeathLink)
 from .Regions import create_regions
 from .Rules import set_rules
 
-VERSION = "0.3.4"
+VERSION = "0.6.3"
 
 
 class NewerSMBWWeb(WebWorld):
-    option_groups = [OptionGroup("Power-ups", [LockSuperMushroom, PowerupItems, RandomizePowerups]),
-                     OptionGroup("Movements", [MovementItems]),
-                     OptionGroup("Interaction Locks", [LockCheckpoints, EntranceLocks, RandomizeInteractions]),
-                     OptionGroup("Traps", [TrapPercentage, InverseControlsDuration])]
+    option_groups = [
+        OptionGroup("Locks", [LockMovements, LockInteractables, LockSuperMushroom, LockCheckpoints, EntranceLocks]),
+        OptionGroup("Sanities", [RedRingSanity, ChallengeRedRingSanity, CheckpointSanity, ShopSanity, FlagpoleTipSanity, RouletteBlockSanity]),
+        OptionGroup("World", [StartingWorld, LevelShuffle]),
+        OptionGroup("Traps", [TrapPercentage, TimeAttackTrapFrequency, InverseControlsTrapFrequency, ShortTrapFrequency, InverseControlsDuration]),
+        OptionGroup("Miscellaneous", [MusicShuffle, DeathLink]),
+    ]
     tutorials = [Tutorial("Newer SMBW setup", "Install the prototype, launch Dolphin and connect to Archipelago.",
                           "English", "setup.md", "setup/en", ["Luma"])]
 
@@ -35,31 +39,31 @@ class NewerSMBWWorld(World):
     topology_present = False
 
     def generate_early(self):
+        from .shuffle import make_mapping
+        self.level_mapping = make_mapping(self.random, self.options.level_shuffle.value)
         names = list(UNLOCKS)
-        separate_locks = {"Super Mushroom Unlock": self.options.lock_super_mushroom.value,
-                          "Checkpoints Unlock": self.options.lock_checkpoints.value,
-                          "Doors Unlock": self.options.entrance_locks.value,
-                          "Pipes Unlock": self.options.entrance_locks.value}
+        separate_locks = {"Super Mushroom": self.options.lock_super_mushroom.value,
+                          "Checkpoints": self.options.lock_checkpoints.value,
+                          "Doors": self.options.entrance_locks.value,
+                          "Pipes": self.options.entrance_locks.value}
         self.unlock_names = []
         for i, name in enumerate(names):
             if name in separate_locks:
                 locked = separate_locks[name]
             elif i < 8:
-                locked = self.options.randomize_powerups.value and name.removesuffix(" Unlock") in self.options.powerup_items.value
+                locked = True
             elif i < 25:
-                locked = name.removesuffix(" Unlock") in self.options.movement_items.value
+                locked = self.options.lock_movements.value
             else:
-                locked = self.options.randomize_interactions.value
+                locked = self.options.lock_interactables.value
             if locked:
                 self.unlock_names.append(name)
         self.default_unlocks = sum(1 << i for i, name in enumerate(names) if name not in self.unlock_names)
-        self.path_names = [
-                               name for name, row in zip(PATH_ITEMS, MAP_DATA["rights"])
-                               if (self.options.world_access.value if row["kind"] == "world" else self.options.path_unlocks.value)]
-        self.default_paths = sum(1 << i for i, name in enumerate(PATH_ITEMS) if name not in self.path_names)
-        self.start_world = self.options.starting_world.value or self.random.randint(1, 14)
-        self.free_access = f"World {self.start_world} Access" if self.start_world <= 9 and self.options.world_access.value else None
-        if self.options.test_mode.value == 2 and self.free_access:
+        self.path_names = list(PATH_ITEMS)
+        self.default_paths = 0
+        self.start_world = self.options.starting_world.value
+        self.free_access = f"World {self.start_world} Access" if self.start_world <= 9 else None
+        if self.free_access:
             self.multiworld.push_precollected(self.create_item(self.free_access))
             self.default_paths |= 1 << (self.start_world - 1)
 
@@ -70,57 +74,53 @@ class NewerSMBWWorld(World):
         set_rules(self)
 
     def create_items(self):
-        if self.options.test_mode.value == 2:
-            required = [*self.unlock_names, *[name for name in self.path_names if name != self.free_access]]
-            if self.options.shop_sanity.value:
-                required.extend(["Star Coin"] * 210)
-            count = len(locations_for_slot(self.fill_slot_data()))
-            if len(required) > count:
-                raise ValueError("Not enough locations for selected unlocks and shop currency")
-            self.multiworld.itempool.extend(self.create_item(name) for name in required)
-            remaining = count - len(required)
-            traps = remaining * self.options.trap_percentage.value // 100
-            self.multiworld.itempool.extend(self.create_item(self.random.choice(tuple(TRAPS))) for _ in range(traps))
-            self.multiworld.itempool.extend(self.create_item(self.get_filler_item_name()) for _ in range(remaining - traps))
-            return
-        self.multiworld.itempool.extend(self.create_item(self.get_filler_item_name())
-                                       for _ in range(self.options.diagnostic_checks.value if self.options.test_mode.value else 3))
+        required = [*self.unlock_names, *[name for name in self.path_names if name != self.free_access]]
+        if self.options.shop_sanity.value:
+            required.extend(["Star Coin"] * 210)
+        count = len(locations_for_slot(self.fill_slot_data()))
+        if len(required) > count:
+            raise ValueError("Not enough locations for selected unlocks and shop currency")
+        self.multiworld.itempool.extend(self.create_item(name) for name in required)
+        remaining = count - len(required)
+        traps = remaining * self.options.trap_percentage.value // 100
+        weights = [self.options.time_attack_trap_frequency.value,
+                   self.options.inverse_controls_trap_frequency.value, self.options.short_trap_frequency.value]
+        self.multiworld.itempool.extend(self.create_item(name) for name in self.random.choices(tuple(TRAPS), weights=weights, k=traps))
+        self.multiworld.itempool.extend(self.create_item(self.get_filler_item_name()) for _ in range(remaining - traps))
 
     def create_item(self, name):
         classification = (ItemClassification.trap if name in TRAPS else
-                          ItemClassification.progression if name in UNLOCKS or name in PATH_ITEMS or name == "Diagnostic Receipt" else
-                          ItemClassification.progression_skip_balancing if name == "Star Coin" else
-                          ItemClassification.progression if self.options.test_mode.value == 0 else ItemClassification.filler)
+                          ItemClassification.progression if name in UNLOCKS or name in PATH_ITEMS else
+                          ItemClassification.progression_skip_balancing if name == "Star Coin" else ItemClassification.filler)
         return NewerSMBWItem(name, classification, item_name_to_id[name], self.player)
 
     def get_filler_item_name(self):
-        if self.options.test_mode.value == 1:
-            return "Diagnostic Receipt"
-        if self.options.test_mode.value == 0:
-            return "1-Up"
         return self.random.choices(tuple(FILLER_WEIGHTS), weights=tuple(FILLER_WEIGHTS.values()))[0]
 
     def fill_slot_data(self):
-        diagnostic = self.options.test_mode.value == 1
-        data = {"world_version": VERSION, "protocol_version": 0 if diagnostic else 1,
-                "mode": "diagnostic" if diagnostic else "star_coins",
-                "seed_name": self.multiworld.seed_name, "player": self.player,
-                "diagnostic_checks": self.options.diagnostic_checks.value if diagnostic else 3}
-        if not diagnostic:
-            from .protocol import build_id
-            data.update(game_build=build_id().hex(), native_save_slot=0)
-        if self.options.test_mode.value == 2:
-            data.update(mode="gameplay", gameplay_unlocks=1, location_schema=2,
-                        always_unlocked=self.default_unlocks, default_paths=self.default_paths,
-                        starting_world=self.start_world, inverse_controls_duration=self.options.inverse_controls_duration.value,
-                        goal="bowser", goal_location=BOWSER_LOCATION,
-                        unlock_items=self.unlock_names, path_items=self.path_names,
-                        trap_percentage=self.options.trap_percentage.value,
-                        **{name: bool(getattr(self.options, name).value) for name in
-                           ("red_ring_sanity", "challenge_red_ring_sanity", "checkpoint_sanity", "shop_sanity", "music_shuffle", "path_unlocks", "world_access",
-                            "lock_super_mushroom", "lock_checkpoints", "entrance_locks")})
-            data["diagnostic_checks"] = len(locations_for_slot(data))
+        from .protocol import build_id
+        data = dict(world_version=VERSION, protocol_version=1, mode="gameplay",
+                    seed_name=self.multiworld.seed_name, player=self.player,
+                    game_build=build_id().hex(), native_save_slot=0, gameplay_unlocks=1, location_schema=2,
+                    always_unlocked=self.default_unlocks, default_paths=self.default_paths,
+                    starting_world=self.start_world, inverse_controls_duration=self.options.inverse_controls_duration.value,
+                    goal="bowser", goal_location=BOWSER_LOCATION, level_mapping=self.level_mapping, unlock_items=self.unlock_names, path_items=self.path_names,
+                    trap_percentage=self.options.trap_percentage.value, path_unlocks=True, world_access=True, lock_powerups=True,
+                    **{name: bool(getattr(self.options, name).value) for name in
+                       ("red_ring_sanity", "challenge_red_ring_sanity", "checkpoint_sanity", "shop_sanity", "music_shuffle",
+                        "lock_super_mushroom", "lock_checkpoints", "entrance_locks",
+                        "lock_movements", "lock_interactables", "death_link", "flagpole_tip_sanity", "roulette_block_sanity", "level_shuffle")})
+        data["diagnostic_checks"] = len(locations_for_slot(data))  # Internal legacy transport count.
         return data
+
+    def extend_hint_information(self, hint_data):
+        from .shuffle import course_for_location, label, POOL
+        inverse = {content:slot for slot,content in enumerate(self.level_mapping)}
+        info = hint_data.setdefault(self.player,{})
+        for code in locations_for_slot(self.fill_slot_data()).values():
+            course = course_for_location(code)
+            if course in POOL and self.options.level_shuffle.value:
+                info[code] = label(inverse[course])
 
     def generate_output(self, output_directory):
         from .Patch import write_patch

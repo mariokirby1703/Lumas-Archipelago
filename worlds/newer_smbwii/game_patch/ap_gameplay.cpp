@@ -17,8 +17,9 @@ struct APEvents {
     u32 bits[1024];
     u32 requestPathsLow, requestPathsHigh, requestStars, requestBoughtLow, requestBoughtHigh;
     u32 walletTotal, walletSpent, inverseFrames, pathsLow, pathsHigh;
+    u32 deathRequest, deathAck, naturalDeaths, linkedDeaths;
 };
-static volatile APEvents events = {{'N','S','M','W','A','P','E','1'}, 2, sizeof(APEvents)};
+static volatile APEvents events = {{'N','S','M','W','A','P','E','1'}, 3, sizeof(APEvents)};
 static u32 unlocks[2] = {0, 0};
 static int activeRings[16];
 static void *lastStage = 0;
@@ -162,6 +163,7 @@ static void APStageTick() {
     if (!configured || !APInCourse()) return;
     int course = APStartInfo[12] * 42 + APStartInfo[13], area = GetAreaNum();
     if (StagePtr != lastStage || area != lastArea || course != lastCourse) {
+        APResetDeathLinkActor();
         for (int i = 0; i < 16; ++i) activeRings[i] = -1;
         lastStage = StagePtr; lastArea = area; lastCourse = course;
     }
@@ -194,7 +196,47 @@ extern "C" bool APPickupLocked(void *item) {
 }
 
 // Generated entry gates restore the original arguments and replay the displaced instruction.
+extern "C" void *dAcPy_c__ChangePowerupWithAnimation(void*, int);
+extern "C" int daEnItem_c__GetWhetherPlayerCanGetPowerupOrNot(void*);
+
+extern "C" void *APDamagePowerdown(void *player, int power) {
+    if (gameplay && APInCourse() && !APAllowed(0) && power == 1) power = 0;
+    return dAcPy_c__ChangePowerupWithAnimation(player, power);
+}
+
+static int APProgressiveBlockStage(void *item, int bit) {
+    int result = daEnItem_c__GetWhetherPlayerCanGetPowerupOrNot(item);
+    if (!gameplay || !APInCourse() || APAllowed(0) || !APAllowed(bit) || result != 0) return result;
+    int owner = *(int*)((u8*)item + 0xD90);
+    void *player = owner >= 0 && owner < 4 ? GetSpecificPlayerActor(owner) : 0;
+    if (player && *(u32*)((u8*)player + 0x1090) == 0) return 1;
+    return result;
+}
+
+extern "C" int APBlockFireStage(void *item) { return APProgressiveBlockStage(item, 1); }
+extern "C" int APBlockIceStage(void *item) { return APProgressiveBlockStage(item, 2); }
+extern "C" int APBlockPropellerStage(void *item) { return APProgressiveBlockStage(item, 4); }
+extern "C" int APBlockPenguinStage(void *item) { return APProgressiveBlockStage(item, 3); }
+extern "C" int APBlockHammerStage(void *item) { return APProgressiveBlockStage(item, 7); }
+
+extern "C" dStateBase_c APBaseWalkState, APBaseCrouchState, APMarioCrouchState, APBaseSlipState, APMarioSlipState;
+
+extern "C" void APFilterPlayerState(void *actor, dStateBase_c **state, u32 *argument) {
+    if (!gameplay || !APInCourse() || !actor || !state || !argument || !*state
+        || ((fBase_c*)actor)->name != PLAYER) return;
+    bool crouch = (*state == &APBaseCrouchState || *state == &APMarioCrouchState);
+    bool slide = (*state == &APBaseSlipState || *state == &APMarioSlipState);
+    if ((crouch && !APAllowed(13)) || (slide && !APAllowed(14))) {
+        // Let the native state manager clean up the previous collision/animation
+        // state, including the ground-pound landing's CrouchArg=FROM_OTHER.
+        *state = &APBaseWalkState;
+        *argument = 0;
+        if (slide) *(float*)((u8*)actor + 0x10C) = 0.0f;
+    }
+}
+
 extern "C" bool APGate(int gate, void *arg) {
+    if (gate == 109) { APRecordPlayerDeath(arg); return true; }
     if (gate == 254) return true;
     if (gate == 255) { APStageTick(); return true; }
     if (gate == 108) { // Stock selection is a map operation, not a stage action.
@@ -204,6 +246,13 @@ extern "C" bool APGate(int gate, void *arg) {
     }
     if (!gameplay || !APInCourse()) return true;
     if (gate == 100) { // Ground spin and midair spin are independent; propeller uses its own unlock.
+        // Native propeller-box detection uses the carried actor ID at 0x2A78.
+        // Its own flight belongs to Pickup, not Mario's spin or power-up rights.
+        if (APAllowed(19)) {
+            u32 heldID = *(u32*)((u8*)arg + 0x2A78);
+            fBase_c *held = heldID ? fBase_c::search(heldID) : 0;
+            if (held && held->name == AC_PROP_BLOCK) return true;
+        }
         if (*(u32*)((u8*)arg + 0x1090) == 4) return APAllowed(4);
         return APAllowed((*(u32*)((u8*)arg + 0x10D4) & 1) ? 11 : 12);
     }
@@ -248,8 +297,8 @@ extern "C" bool APGate(int gate, void *arg) {
     if (gate == 106) {
         int profile = ((fBase_c*)arg)->name;
         if (profile == EN_PSWICH || profile == EN_BLPSWICH) return APAllowed(29);
-        if (profile == EN_HNSWICH || profile == EN_BLSWICH || profile == EN_BIG_HNSWICH) return APAllowed(30);
-        if (profile == EN_QSWICH || profile == EN_BLQSWICH) return APAllowed(31);
+        if (profile == EN_HNSWICH || profile == EN_BLSWICH || profile == EN_BIG_HNSWICH) return APAllowed(31);
+        if (profile == EN_QSWICH || profile == EN_BLQSWICH) return APAllowed(30);
         return true;
     }
     return APAllowed(gate);

@@ -18,4 +18,11 @@ bool APShopCanBuy(int shop, int purchase);
 void APStageExtras();
 void APFlushCoinSave();
 void APRequestNativeSave();
+void APRecordPlayerDeath(void *player);
+void APResetDeathLinkActor();
+bool APPrepareLevelShuffle(void *worldMap);
+int APMappedCourse(int course);
+void APShuffleMap(struct dKPLayer_s *layer, unsigned char *conditions);
+void APRememberLevelOrigin(int map, int node);
+bool APLevelShuffleEnabled();
 #endif

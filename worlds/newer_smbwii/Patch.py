@@ -27,6 +27,11 @@ def validate_manifest(data):
         if slot["mode"] == "gameplay" and (slot.get("gameplay_unlocks") != 1 or slot.get("location_schema") != 2):
             raise ValueError("Unsupported gameplay location schema.")
         if slot["mode"] == "gameplay":
+            if slot.get("level_shuffle") and "level_mapping" not in slot:
+                raise ValueError("Missing level shuffle table.")
+            if "level_mapping" in slot:
+                from .shuffle import validate_mapping
+                validate_mapping(slot["level_mapping"])
             for name in ("always_unlocked", "default_paths"):
                 value = slot.get(name, 0)
                 if type(value) is not int or value < 0 or value >> 36:

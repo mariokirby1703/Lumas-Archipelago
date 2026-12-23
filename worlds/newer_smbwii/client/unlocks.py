@@ -23,9 +23,9 @@ ALIASES = {
 }
 NAMES = {}
 for name, code in UNLOCKS.items():
-    NAMES[normalize(name)] = NAMES[normalize(name.removesuffix(" Unlock"))] = code
+    NAMES[normalize(name)] = NAMES[normalize(name + " Unlock")] = code
 for alias, name in ALIASES.items():
-    NAMES[normalize(alias)] = UNLOCKS[name + " Unlock"]
+    NAMES[normalize(alias)] = UNLOCKS[name]
 
 
 def parse_unlocks(text):

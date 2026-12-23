@@ -50,7 +50,7 @@ consumables. The client preserves monotonic AP ownership separately from persist
 grant/removal masks. Effective state is `(AP | local_grants) & ~local_removals`,
 independently of the consumable cursor.
 
-The optional event extension is `NSMWAPE1`, version 2, size 4152, followed by
+The optional event extension is `NSMWAPE1`, version 3, size 4168, followed by
 1024 big-endian u32 words (32768 bits). Its pointer, size, header and the main
 mailbox sequence are validated before/after reading. Only catalogue-known bits
 produce locations. Each stage has 64 stable indices: coins 0-2, clear 3, secret 4,
@@ -62,7 +62,31 @@ Game-owned offsets 4132–4151 report wallet total/spent, inverse-control frames
 and effective path rights. The main unlock commit/ack covers the extension request.
 APSettings.bin is 64 bytes: APSET001, version/size, option flags, starting world/map/node,
 baseline ability/path words, inverse-control duration in frames and three reserved words.
+Flagpole tip indices are 29000-29106. Settings flag 32 enables these checks;
+flag 64 enables level shuffle. Existing flags 1/2/4/8/16 retain their meanings.
+Roulette blocks use indices 31000-31007 and settings flag 128. Missing flag/option
+in older seeds means disabled. The event extension size/version stays unchanged.
+APLevels.bin contains `APLVL001`, big-endian u32 version 1 and size 856, then
+420 big-endian u16 course IDs indexed by physical slot (`world*42+level`).
+The table must be a complete permutation; generation also fixes excluded courses.
+Old seeds without this option use identity mapping and omit flagpole locations.
 
 Native coin/ring/shop/challenge hooks journal actual events; level clears and
 secret exits use native save conditions. See
 [save_system.md](save_system.md) for recovery guarantees and limitations.
+
+## DeathLink extension (version 3)
+
+Client-owned u32 at 4152 is a DeathLink request token. The game acknowledges at
+4156, counts natural player deaths at 4160 and linked deaths at 4164. These fields
+are independent of AP item history. A pending token waits for a playable player;
+an already dead player acknowledges it without a second death. Native forced
+damage uses the normal death flow. The common player-down hook counts actual
+player deaths, excludes inactive/NPC/replay actors, and suppresses outgoing counts
+for a linked death. Counters participate in the mailbox sequence lock.
+
+APSettings.flags bit 4 (16) enables DeathLink; the settings file remains 64 bytes.
+The client validates version/size/session before writing only the request word.
+The client uses CommonClient's DeathLink tags/Bounce API, deduplicates received
+source/time pairs, and journals its outgoing counter before sending. Counter
+baselines survive a client restart; disconnected/stale deaths are not replayed.

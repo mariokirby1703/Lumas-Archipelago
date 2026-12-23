@@ -93,7 +93,7 @@ async def exercise_gameplay_model(port, manifest):
             super().__init__()
             self.manifest = manifest
             self.data = mailbox(manifest, checked=0)
-            struct.pack_into(">II", self.data, 88, self.event_address, 4152)
+            struct.pack_into(">II", self.data, 88, self.event_address, 4168)
             struct.pack_into(">I", self.data, 60, 2)
             self.mask = 0
             self.lives = 0
@@ -134,7 +134,7 @@ async def exercise_gameplay_model(port, manifest):
 
         ctx, watcher = await open_context()
         try:
-            await ctx.send_msgs([{"cmd": "Say", "text": "!getitem Run Unlock"}])
+            await ctx.send_msgs([{"cmd": "Say", "text": "!getitem Run"}])
             await until(lambda: engine.mask & (1 << 8), "real AP receipt -> stage unlock commit")
             inventory_test = tuple(map(int, manifest["slot_data"]["world_version"].split("."))) >= (0, 3, 2)
             if inventory_test:
@@ -164,7 +164,7 @@ async def exercise_gameplay_model(port, manifest):
             assert ctx.items_received == history and GAMEPLAY_BASE in ctx.checked_locations
             assert engine.lives == lives
             return {"server": "repository MultiServer.py", "authenticated": True,
-                    "gameplay_check_registered": True, "real_unlock_receipt": "Run Unlock",
+                    "gameplay_check_registered": True, "real_unlock_receipt": "Run",
                     "inventory_inbox_acknowledged": inventory_test,
                     "in_stage_unlock_acknowledged": True, "reconnect_restored_history": True,
                     "duplicate_check_deduplicated": True, "no_duplicate_life": True,

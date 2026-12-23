@@ -50,3 +50,5 @@ Validation: 76 Python tests/738 subtests and 217 compiled PAL2 PowerPC cases pas
 The previous build's locked mushroom and AP-unlocked mushroom were confirmed
 by the user in Dolphin. The new intro/grab behaviour has automated coverage;
 no additional hands-on playtest is claimed.
+
+Canonical item names no longer end in Unlock. Old suffixed names remain accepted as local command aliases.

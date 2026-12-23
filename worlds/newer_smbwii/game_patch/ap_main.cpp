@@ -84,3 +84,4 @@ void APMapTick(bool canApplyItems) {
 #include "archipelago/ap_gameplay.cpp"
 
 #include "archipelago/ap_expansion.cpp"
+#include "archipelago/ap_shuffle.cpp"

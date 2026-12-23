@@ -55,16 +55,22 @@ def decode_snapshot(data, manifest):
             "unlock_ready": struct.unpack_from(">I", data, 124)[0]}
 
 
-EVENT_SIZE = 4152
+EVENT_SIZE = 4168
 
 
 def settings_bytes(manifest):
     from .Items import MAP_DATA
     slot = manifest["slot_data"]
     flags = sum(int(slot.get(name, False)) << bit for bit, name in enumerate(
-        ("checkpoint_sanity", "shop_sanity", "path_unlocks", "world_access")))
+        ("checkpoint_sanity", "shop_sanity", "path_unlocks", "world_access", "death_link", "flagpole_tip_sanity", "level_shuffle", "roulette_block_sanity")))
     start = MAP_DATA["starts"][slot.get("starting_world", 1) - 1]
     mask, paths = slot.get("always_unlocked", 0), slot.get("default_paths", 0)
     return struct.pack(">8s14I", b"APSET001", 1, 64, flags, start["world"], start["map"], start["node"],
                        mask & 0xFFFFFFFF, mask >> 32, paths & 0xFFFFFFFF, paths >> 32,
                        slot.get("inverse_controls_duration", 30) * 60, 0, 0, 0)
+
+
+def level_mapping_bytes(manifest):
+    from .shuffle import validate_mapping, SLOT_COUNT
+    mapping=validate_mapping(manifest['slot_data'].get('level_mapping',list(range(SLOT_COUNT))))
+    return struct.pack('>8sII420H',b'APLVL001',1,856,*mapping)

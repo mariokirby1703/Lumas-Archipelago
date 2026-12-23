@@ -28,13 +28,13 @@ def manifest():
 
 class GameplayWorldTest(WorldTestBase):
     game = GAME
-    options = {"test_mode": "gameplay", "accessibility": "minimal"}
+    options = {"accessibility": "minimal"}
 
     def test_pool_and_schema(self):
-        self.assertEqual(sum(loc.address is not None for loc in self.multiworld.get_locations(self.player)), len(locations_for_slot({})))
-        self.assertEqual(len(self.multiworld.itempool), len(locations_for_slot({})))
+        self.assertEqual(sum(loc.address is not None for loc in self.multiworld.get_locations(self.player)), len(locations_for_slot(self.world.fill_slot_data())))
+        self.assertEqual(len(self.multiworld.itempool), len(locations_for_slot(self.world.fill_slot_data())))
         for name in UNLOCKS:
-            self.assertEqual(sum(item.name == name for item in self.multiworld.itempool), 1)
+            self.assertEqual(sum(item.name == name for item in self.multiworld.itempool), 0 if name == "Super Mushroom" else 1)
         self.assertEqual(len(UNLOCKS), 36)
         self.assertEqual(sum(item.name == "Star Coin" for item in self.multiworld.itempool), 210)
         self.assertEqual(self.world.fill_slot_data()["mode"], "gameplay")
@@ -56,8 +56,8 @@ class GameplayEngine(FakeEngine):
         super().__init__()
         self.manifest = manifest()
         self.data = mailbox(self.manifest, checked=0)
-        struct.pack_into(">II", self.data, 88, self.event_address, 4152)
-        self.events = bytearray(struct.pack(">8sII", b"NSMWAPE1", 2, 4152) + b"\0" * 4136)
+        struct.pack_into(">II", self.data, 88, self.event_address, 4168)
+        self.events = bytearray(struct.pack(">8sII", b"NSMWAPE1", 3, 4168) + b"\0" * 4152)
 
     def read_bytes(self, address, size):
         if address == self.event_address and size == len(self.events):
@@ -66,7 +66,7 @@ class GameplayEngine(FakeEngine):
 
     def write_bytes(self, address, data):
         offset = address - self.address
-        if self.event_address + 4112 <= address and address + len(data) <= self.event_address + 4132:
+        if (self.event_address + 4112 <= address and address + len(data) <= self.event_address + 4132) or (address == self.event_address + 4152 and len(data) == 4):
             self.events[address-self.event_address:address-self.event_address+len(data)] = data
             return
         assert 96 <= offset and offset + len(data) <= 120
@@ -241,7 +241,7 @@ class GameplayWatcherTest(unittest.IsolatedAsyncioTestCase):
             if connected:
                 # The unlock is behind a held consumable in AP history. It must still apply in-stage.
                 ctx.items_received = [NetworkItem(0x4E530010, 1, 1, 0),
-                                      NetworkItem(UNLOCKS["Red Rings Unlock"], 2, 1, 1)]
+                                      NetworkItem(UNLOCKS["Red Rings"], 2, 1, 1)]
             else:
                 ctx.journal.remember_unlocks(mask)
             watcher = asyncio.create_task(ctx.game_watcher())

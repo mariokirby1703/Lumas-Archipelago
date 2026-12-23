@@ -6,6 +6,10 @@
       "files": [
         2,
         3
+      ],
+      "looping": [
+        true,
+        true
       ]
     },
     {
@@ -13,6 +17,9 @@
       "channels": 2,
       "files": [
         0
+      ],
+      "looping": [
+        true
       ]
     },
     {
@@ -20,6 +27,9 @@
       "channels": 2,
       "files": [
         9
+      ],
+      "looping": [
+        true
       ]
     },
     {
@@ -27,6 +37,9 @@
       "channels": 2,
       "files": [
         10
+      ],
+      "looping": [
+        true
       ]
     },
     {
@@ -34,6 +47,9 @@
       "channels": 2,
       "files": [
         11
+      ],
+      "looping": [
+        true
       ]
     },
     {
@@ -41,6 +57,9 @@
       "channels": 2,
       "files": [
         12
+      ],
+      "looping": [
+        true
       ]
     },
     {
@@ -48,6 +67,9 @@
       "channels": 2,
       "files": [
         13
+      ],
+      "looping": [
+        true
       ]
     },
     {
@@ -55,6 +77,9 @@
       "channels": 2,
       "files": [
         14
+      ],
+      "looping": [
+        true
       ]
     },
     {
@@ -62,6 +87,9 @@
       "channels": 2,
       "files": [
         15
+      ],
+      "looping": [
+        true
       ]
     },
     {
@@ -69,6 +97,9 @@
       "channels": 2,
       "files": [
         16
+      ],
+      "looping": [
+        true
       ]
     },
     {
@@ -76,6 +107,9 @@
       "channels": 2,
       "files": [
         17
+      ],
+      "looping": [
+        true
       ]
     },
     {
@@ -83,6 +117,9 @@
       "channels": 8,
       "files": [
         18
+      ],
+      "looping": [
+        true
       ]
     },
     {
@@ -90,6 +127,9 @@
       "channels": 1,
       "files": [
         19
+      ],
+      "looping": [
+        true
       ]
     },
     {
@@ -97,6 +137,9 @@
       "channels": 2,
       "files": [
         20
+      ],
+      "looping": [
+        false
       ]
     },
     {
@@ -104,6 +147,9 @@
       "channels": 2,
       "files": [
         21
+      ],
+      "looping": [
+        false
       ]
     },
     {
@@ -114,6 +160,9 @@
       ],
       "aliases": [
         "STRM_BGM_STAFF_CREDIT"
+      ],
+      "looping": [
+        true
       ]
     },
     {
@@ -121,6 +170,9 @@
       "channels": 2,
       "files": [
         23
+      ],
+      "looping": [
+        false
       ]
     },
     {
@@ -128,6 +180,9 @@
       "channels": 2,
       "files": [
         24
+      ],
+      "looping": [
+        false
       ]
     },
     {
@@ -135,6 +190,9 @@
       "channels": 2,
       "files": [
         25
+      ],
+      "looping": [
+        false
       ]
     },
     {
@@ -142,6 +200,9 @@
       "channels": 2,
       "files": [
         26
+      ],
+      "looping": [
+        false
       ]
     },
     {
@@ -150,6 +211,10 @@
       "files": [
         27,
         28
+      ],
+      "looping": [
+        true,
+        true
       ]
     },
     {
@@ -158,6 +223,10 @@
       "files": [
         29,
         30
+      ],
+      "looping": [
+        true,
+        true
       ]
     },
     {
@@ -166,6 +235,10 @@
       "files": [
         31,
         32
+      ],
+      "looping": [
+        true,
+        true
       ]
     },
     {
@@ -174,6 +247,10 @@
       "files": [
         33,
         34
+      ],
+      "looping": [
+        true,
+        true
       ]
     },
     {
@@ -181,6 +258,9 @@
       "channels": 2,
       "files": [
         35
+      ],
+      "looping": [
+        false
       ]
     },
     {
@@ -189,6 +269,10 @@
       "files": [
         36,
         37
+      ],
+      "looping": [
+        true,
+        true
       ]
     },
     {
@@ -196,6 +280,9 @@
       "channels": 2,
       "files": [
         38
+      ],
+      "looping": [
+        false
       ]
     },
     {
@@ -203,6 +290,9 @@
       "channels": 4,
       "files": [
         39
+      ],
+      "looping": [
+        true
       ]
     },
     {
@@ -210,6 +300,9 @@
       "channels": 2,
       "files": [
         40
+      ],
+      "looping": [
+        false
       ]
     },
     {
@@ -220,6 +313,9 @@
       ],
       "aliases": [
         "STRM_BGM_MG_BTL_END"
+      ],
+      "looping": [
+        false
       ]
     },
     {
@@ -228,6 +324,10 @@
       "files": [
         42,
         43
+      ],
+      "looping": [
+        true,
+        true
       ]
     },
     {
@@ -236,6 +336,10 @@
       "files": [
         44,
         45
+      ],
+      "looping": [
+        true,
+        true
       ]
     },
     {
@@ -244,6 +348,10 @@
       "files": [
         48,
         49
+      ],
+      "looping": [
+        true,
+        true
       ]
     },
     {
@@ -252,6 +360,10 @@
       "files": [
         50,
         51
+      ],
+      "looping": [
+        true,
+        true
       ]
     },
     {
@@ -259,6 +371,9 @@
       "channels": 2,
       "files": [
         52
+      ],
+      "looping": [
+        false
       ]
     },
     {
@@ -267,6 +382,10 @@
       "files": [
         53,
         54
+      ],
+      "looping": [
+        true,
+        true
       ]
     },
     {
@@ -275,6 +394,10 @@
       "files": [
         55,
         56
+      ],
+      "looping": [
+        true,
+        true
       ]
     },
     {
@@ -282,6 +405,9 @@
       "channels": 2,
       "files": [
         57
+      ],
+      "looping": [
+        false
       ]
     },
     {
@@ -289,6 +415,9 @@
       "channels": 2,
       "files": [
         58
+      ],
+      "looping": [
+        false
       ]
     },
     {
@@ -297,6 +426,10 @@
       "files": [
         59,
         60
+      ],
+      "looping": [
+        true,
+        true
       ]
     },
     {
@@ -304,6 +437,9 @@
       "channels": 2,
       "files": [
         61
+      ],
+      "looping": [
+        false
       ]
     },
     {
@@ -311,6 +447,9 @@
       "channels": 2,
       "files": [
         62
+      ],
+      "looping": [
+        true
       ]
     },
     {
@@ -318,6 +457,9 @@
       "channels": 2,
       "files": [
         63
+      ],
+      "looping": [
+        false
       ]
     },
     {
@@ -326,6 +468,10 @@
       "files": [
         64,
         65
+      ],
+      "looping": [
+        true,
+        true
       ]
     },
     {
@@ -334,6 +480,10 @@
       "files": [
         66,
         67
+      ],
+      "looping": [
+        true,
+        true
       ]
     },
     {
@@ -342,6 +492,10 @@
       "files": [
         68,
         69
+      ],
+      "looping": [
+        true,
+        true
       ]
     },
     {
@@ -350,6 +504,10 @@
       "files": [
         70,
         71
+      ],
+      "looping": [
+        true,
+        true
       ]
     },
     {
@@ -357,6 +515,9 @@
       "channels": 2,
       "files": [
         72
+      ],
+      "looping": [
+        true
       ]
     },
     {
@@ -364,6 +525,9 @@
       "channels": 2,
       "files": [
         73
+      ],
+      "looping": [
+        false
       ]
     },
     {
@@ -371,6 +535,9 @@
       "channels": 2,
       "files": [
         74
+      ],
+      "looping": [
+        false
       ]
     },
     {
@@ -378,6 +545,9 @@
       "channels": 2,
       "files": [
         75
+      ],
+      "looping": [
+        false
       ]
     },
     {
@@ -385,6 +555,9 @@
       "channels": 2,
       "files": [
         76
+      ],
+      "looping": [
+        true
       ]
     },
     {
@@ -393,6 +566,10 @@
       "files": [
         77,
         78
+      ],
+      "looping": [
+        true,
+        true
       ]
     },
     {
@@ -400,6 +577,9 @@
       "channels": 2,
       "files": [
         79
+      ],
+      "looping": [
+        false
       ]
     },
     {
@@ -407,6 +587,9 @@
       "channels": 2,
       "files": [
         80
+      ],
+      "looping": [
+        true
       ]
     },
     {
@@ -414,6 +597,9 @@
       "channels": 2,
       "files": [
         81
+      ],
+      "looping": [
+        false
       ]
     },
     {
@@ -421,6 +607,9 @@
       "channels": 2,
       "files": [
         82
+      ],
+      "looping": [
+        false
       ]
     },
     {
@@ -429,6 +618,10 @@
       "files": [
         83,
         84
+      ],
+      "looping": [
+        true,
+        true
       ]
     }
   ]

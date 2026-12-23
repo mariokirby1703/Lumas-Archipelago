@@ -9,7 +9,7 @@ from kivy.clock import Clock
 
 
 class NewerManager(GameManager):
-    base_title = "Newer Super Mario Bros. Wii Client (Prototype)"
+    base_title = "Newer Super Mario Bros. Wii Client"
 
     def build(self):
         root = super().build()
@@ -80,7 +80,6 @@ class NewerManager(GameManager):
                 value = "Cached Newer v1.30 resources" + (f" ({value})" if value else "")
             label.text = str(value or "Not selected")
         if hasattr(self, "setup_status"):
-            self.setup_status.text = (self.ctx.game_status + "\n\nUse save slot 1. Collect Palm Beach Star Coins, "
-                                      "PAL revision 2 sends pickups immediately; other versions confirm them on map return. "
-                                      "Received Extra Life items apply on the map. "
-                                      "No gameplay logic or shuffles; native Dolphin validation is still required.")
+            self.setup_status.text = (self.ctx.game_status + "\n\nUse save slot 1. Connect to Archipelago to send checks "
+                                      "and receive items. Level Shuffle and sanity checks follow your seed options. "
+                                      "No reachability logic yet.")

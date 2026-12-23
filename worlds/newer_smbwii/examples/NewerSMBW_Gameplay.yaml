@@ -1,54 +1,31 @@
 name: Luma
 game: Newer Super Mario Bros. Wii
-description: "Gameplay hook test. No reachability logic; use AP item cheats or a test partner for unlocks."
+description: "Defeat final Bowser in World 8. No reachability logic yet."
 Newer Super Mario Bros. Wii:
-  test_mode: gameplay
   progression_balancing: 0
   accessibility: minimal
-  # No reachability logic yet; random_world chooses among all 14 worlds.
-  starting_world: random_world
-  # Power-ups and movements are independent selections. Omitted entries start unlocked.
-  powerup_items:
-    - Fire Flower
-    - Ice Flower
-    - Penguin Suit
-    - Propeller Mushroom
-    - Mini Mushroom
-    - Super Star
-    - Hammer Suit
-  movement_items:
-    - Run
-    - Double Jump
-    - Triple Jump
-    - Ground Spin
-    - Midair Spin
-    - Crouch
-    - Slope Slide
-    - Ground Pound
-    - Vine Climb
-    - Wall Jump
-    - Grab
-    - Pickup
-    - Vine Swing
-    - Swim
-    - Yoshi
-    - Yoshi Flutter
-    - Yoshi Tongue
-  randomize_powerups: true
-  # Independent lock for the normal mushroom.
-  lock_super_mushroom: true
-  randomize_interactions: true
-  # Independent entrance/checkpoint locks. false starts the ability unlocked.
+  # Locks
+  lock_movements: true
+  lock_interactables: true
+  lock_super_mushroom: false
   lock_checkpoints: true
   entrance_locks: true
+  # Sanities
   red_ring_sanity: true
-  # Optional extra: the thirty-ring World 8 challenge level.
-  challenge_red_ring_sanity: false
+  challenge_red_ring_sanity: false  # 30 Red Rings from Dragonride Firesea
   checkpoint_sanity: true
   shop_sanity: true
-  music_shuffle: true
-  path_unlocks: true
-  world_access: true
-  # 0 = no traps; 100 = all remaining filler slots become traps.
+  flagpole_tip_sanity: true
+  roulette_block_sanity: true
+  # World; path/world access items and special power-up locks are always enabled.
+  starting_world: random
+  level_shuffle: true
+  # Traps: percentage controls total count; frequencies set relative weights.
   trap_percentage: 10
+  time_attack_trap_frequency: medium
+  inverse_controls_trap_frequency: medium
+  short_trap_frequency: medium
   inverse_controls_duration: 30
+  # Miscellaneous
+  music_shuffle: true
+  death_link: false
