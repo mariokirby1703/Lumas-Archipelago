@@ -47,7 +47,19 @@ extern "C" void APResetLevelTraps() {
     apTraps.darknessFrames = apTraps.earthquakeFrames = apTraps.scrollFrames = 0;
     apTraps.fastTimer = apTraps.timerSample = false;
     apTraps.timerPointer = apTraps.timerValue = 0;
+    events.inverseFrames = 0;
     // Unused Extra Hit charges survive ordinary course changes in this session.
+}
+
+extern "C" void APLeaveLevelTraps() {
+    APSuspendTrapCamera();
+    apTraps.timerSample = false;
+}
+
+extern "C" void APTrapOnDeath() {
+    APLeaveLevelTraps();
+    // Other deaths do not cancel the challenge: only native Time Up or a clear.
+    if (GameTimer && *((u32*)GameTimer + 1) == 0) apTraps.fastTimer = false;
 }
 
 static bool APTrapClockRunning() {
@@ -65,7 +77,8 @@ static dCourse_c::zone_s *APTrapZone() {
     if (!course || course->zoneCount < 1 || course->zoneCount > 64) return 0;
     for (int i = 0; i < course->zoneCount; ++i)
         if (course->zone[i].entryID == GetZoneNum()) return &course->zone[i];
-    return 0;
+    int index = GetZoneNum();
+    return index >= 0 && index < course->zoneCount ? &course->zone[index] : 0;
 }
 
 extern "C" int APTrapScrollAxis(int width, int height) {
@@ -83,8 +96,7 @@ static void APTickTrapScroll(void *player) {
                                || BG_GM_ptr != apTraps.scrollBg)) APSuspendTrapCamera();
     // Respect level-authored scrolling and other Newer camera owners. Never
     // rewrite the native rail state, which may contain a live path pointer.
-    if (*((u8*)BG_GM_ptr + 0x900C6) || *((u8*)BG_GM_ptr + 0x900E2)
-        || (!apTraps.scrollOwned && CameraLockEnabled)) { APSuspendTrapCamera(); return; }
+    if (!apTraps.scrollOwned && CameraLockEnabled) { APSuspendTrapCamera(); return; }
     float halfW = view->screenWidth * 0.5f, halfH = view->screenHeight * 0.5f;
     float left = zone->xPos + halfW, right = zone->xPos + zone->xSize - halfW;
     float bottom = -zone->yPos - zone->ySize + halfH, top = -zone->yPos - halfH;
@@ -129,7 +141,8 @@ extern "C" void APFastTimerTick() {
         // The native routine only emits Time Up while decrementing a positive
         // value. Leave its final fraction for that routine instead of silently
         // setting zero and suppressing the native death/Time Up event.
-        if (elapsed < 4096) *raw = value > elapsed ? value - elapsed : (value ? 1 : 0);
+        u32 extra = elapsed * 3; // native step plus three extra steps = 4x
+        if (elapsed < 4096) *raw = value > extra ? value - extra : (value ? 1 : 0);
     }
     apTraps.timerPointer = GameTimer;
     apTraps.timerValue = *raw;
@@ -145,6 +158,7 @@ extern "C" void APTickLevelTraps(void *player) {
         return;
     }
     APFastTimerTick();
+    if (events.inverseFrames) --events.inverseFrames;
     if (apTraps.darknessFrames) --apTraps.darknessFrames;
     if (apTraps.earthquakeFrames) {
         if (!(apTraps.earthquakeFrames % 30) && StageScreen)
@@ -160,10 +174,38 @@ extern "C" void APTickLevelTraps(void *player) {
 // A soft spotlight mask uses only vertex colours, avoiding custom textures or
 // assumptions about which native darkness resources a course has loaded.
 extern "C" int APDarknessAlpha(int distance, int radius) {
-    if (radius <= 0) return 224;
+    if (radius <= 0) return 255;
     if (distance <= radius) return 0;
-    if (distance >= radius * 2) return 224;
-    return (distance - radius) * 224 / radius;
+    if (distance >= radius * 2) return 255;
+    return (distance - radius) * 255 / radius;
+}
+
+extern "C" int APDarknessAlphaSquared(int squared, int radius) {
+    if (radius < 1) return 255;
+    int inner = radius * radius, outerRadius = radius * 5 / 4;
+    int outer = outerRadius * outerRadius;
+    if (squared <= inner) return 0;
+    if (squared >= outer) return 255;
+    return (squared - inner) * 255 / (outer - inner);
+}
+
+extern "C" void APTrapDrawPriority(void*, unsigned int);
+extern "C" void APApplyTrapCamera() {
+    if (!gameplay || !apTraps.scrollOwned || !apTraps.scrollFrames || !APInCourse()) return;
+    ClassWithCameraInfo *view = ClassWithCameraInfo::instance;
+    void *player = GetSpecificPlayerActor(0);
+    if (!view || !player || APPlayerInDemo(player)) return;
+    float dx = apTraps.scrollX - view->screenCentreX;
+    float dy = apTraps.scrollY - view->screenCentreY;
+    // The credits injector alone updates an intermediate BG position, which
+    // ordinary camera modes need not use. Apply the final view matrix too.
+    nw4r::g3d::Camera camera(GetCameraByID(0));
+    Mtx matrix; camera.GetCameraMtx(&matrix);
+    for (int row = 0; row < 3; ++row)
+        matrix[row][3] -= matrix[row][0] * dx + matrix[row][1] * dy;
+    camera.SetCameraMtxDirectly(matrix);
+    view->screenLeft += dx; view->screenTop += dy;
+    view->screenCentreX = apTraps.scrollX; view->screenCentreY = apTraps.scrollY;
 }
 
 class APDarknessRenderer : public m3d::proc_c {
@@ -177,12 +219,14 @@ public:
 static APDarknessRenderer apDarknessRenderer;
 
 extern "C" void APDrawTrapOverlay() {
+    APApplyTrapCamera();
     if (!gameplay || !apTraps.darknessFrames || !APInCourse()) return;
     void *player = GetSpecificPlayerActor(0);
     if (!player || APPlayerInDemo(player)) return;
     if (!apDarknessRenderer.ready) {
         apDarknessRenderer.allocator.setup(GameHeaps[0], 0x20);
         apDarknessRenderer.ready = apDarknessRenderer.setup(&apDarknessRenderer.allocator);
+        if (apDarknessRenderer.ready) APTrapDrawPriority(apDarknessRenderer.scnObj, 255);
     }
     if (apDarknessRenderer.ready) apDarknessRenderer.scheduleForDrawing();
 }
@@ -218,15 +262,14 @@ void APDarknessRenderer::drawXlu() {
     Mtx matrix; camera.GetCameraMtx(&matrix);
     GXLoadPosMtxImm(matrix, 0); GXSetCurrentMtx(0);
     int radius = (int)(view->screenHeight * 0.18f);
-    float dx = view->screenWidth / 24, dy = view->screenHeight / 16;
-    for (int y = 0; y < 16; ++y) for (int x = 0; x < 24; ++x) {
+    float dx = view->screenWidth / 48, dy = view->screenHeight / 32;
+    for (int y = 0; y < 32; ++y) for (int x = 0; x < 48; ++x) {
         GXBegin(GX_QUADS, GX_VTXFMT0, 4);
         for (int corner = 0; corner < 4; ++corner) {
             float vx = view->screenLeft + (x + (corner == 1 || corner == 2)) * dx;
             float vy = view->screenTop - (y + (corner >= 2)) * dy;
             float ax = vx - player->pos.x, ay = vy - (player->pos.y + 12);
-            if (ax < 0) ax = -ax; if (ay < 0) ay = -ay;
-            int alpha = APDarknessAlpha((int)(ax + ay), radius);
+            int alpha = APDarknessAlphaSquared((int)(ax * ax + ay * ay), radius);
             GXPosition3f32(vx, vy, 9000.0f);
             GXColor4u8(0, 0, 0, alpha);
         }

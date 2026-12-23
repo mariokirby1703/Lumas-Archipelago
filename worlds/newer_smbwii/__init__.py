@@ -8,22 +8,22 @@ from .Items import GAME, NewerSMBWItem, item_name_to_id, UNLOCKS, PATH_ITEMS, BA
 from .Locations import location_name_to_id, GAMEPLAY_LOCATIONS, locations_for_slot, BOWSER_LOCATION
 from .Options import (NewerSMBWOptions, LockMovements, LockInteractables, LockSuperMushroom,
                       LockCheckpoints, EntranceLocks, RedRingSanity, ChallengeRedRingSanity, CheckpointSanity,
-                      ShopSanity, FlagpoleTipSanity, RouletteBlockSanity, LevelShuffle, StartingWorld, WorldProgression, LockAllPaths, TrapPercentage, TimeAttackTrapFrequency,
+                      ShopSanity, FlagpoleTipSanity, RouletteBlockSanity, LevelShuffle, StartingWorld, WorldProgression, TrapPercentage, TimeAttackTrapFrequency,
                       InverseControlsTrapFrequency, ShortTrapFrequency, InverseControlsDuration, MusicShuffle, DeathLink,
-                      IceblockTrapFrequency, FastTimerTrapFrequency, DarknessTrapFrequency, EarthquakeTrapFrequency, AutoscrollerTrapFrequency)
+                      IceblockTrapFrequency, FastTimerTrapFrequency, DarknessTrapFrequency, EarthquakeTrapFrequency, AutoscrollerTrapFrequency, DarknessDuration, EarthquakeDuration, AutoscrollerDuration)
 from .Regions import create_regions
 from .Rules import set_rules
 
-VERSION = "0.9.0"
+VERSION = "0.11.0"
 
 
 class NewerSMBWWeb(WebWorld):
     option_groups = [
         OptionGroup("Locks", [LockMovements, LockInteractables, LockSuperMushroom, LockCheckpoints, EntranceLocks]),
         OptionGroup("Sanities", [RedRingSanity, ChallengeRedRingSanity, CheckpointSanity, ShopSanity, FlagpoleTipSanity, RouletteBlockSanity]),
-        OptionGroup("World", [StartingWorld, WorldProgression, LockAllPaths, LevelShuffle]),
+        OptionGroup("World", [StartingWorld, WorldProgression, LevelShuffle]),
         OptionGroup("Traps", [TrapPercentage, TimeAttackTrapFrequency, InverseControlsTrapFrequency, ShortTrapFrequency, IceblockTrapFrequency, FastTimerTrapFrequency,
-                              DarknessTrapFrequency, EarthquakeTrapFrequency, AutoscrollerTrapFrequency, InverseControlsDuration]),
+                              DarknessTrapFrequency, EarthquakeTrapFrequency, AutoscrollerTrapFrequency, InverseControlsDuration, DarknessDuration, EarthquakeDuration, AutoscrollerDuration]),
         OptionGroup("Miscellaneous", [MusicShuffle, DeathLink]),
     ]
     tutorials = [Tutorial("Newer SMBW setup", "Install the prototype, launch Dolphin and connect to Archipelago.",
@@ -61,9 +61,9 @@ class NewerSMBWWorld(World):
             if locked:
                 self.unlock_names.append(name)
         self.default_unlocks = sum(1 << i for i, name in enumerate(names) if name not in self.unlock_names)
-        self.path_names = list(PATH_ITEMS if self.options.lock_all_paths.value else BASE_PATH_ITEMS)
+        self.path_names = list(PATH_ITEMS if self.options.world_progression.value == WorldProgression.option_progressive_path_locks else BASE_PATH_ITEMS)
         self.default_paths = 0
-        if self.options.world_progression.value == 1 and not self.options.lock_all_paths.value:
+        if self.options.world_progression.value == WorldProgression.option_open:
             for bit, row in enumerate(MAP_DATA['rights']):
                 if row['kind'] == 'tower':
                     self.path_names.remove(row['name'])
@@ -109,9 +109,11 @@ class NewerSMBWWorld(World):
                     seed_name=self.multiworld.seed_name, player=self.player,
                     game_build=build_id().hex(), native_save_slot=0, gameplay_unlocks=1, location_schema=2,
                     always_unlocked=self.default_unlocks, default_paths=self.default_paths,
-                    starting_world=self.start_world, world_progression=self.options.world_progression.value, lock_all_paths=bool(self.options.lock_all_paths.value),
+                    starting_world=self.start_world, path_layout=2, world_progression=self.options.world_progression.value, lock_all_paths=bool(self.options.world_progression.value == WorldProgression.option_progressive_path_locks),
                     verified_goal_checks=True, secret_exit_flagpoles=True, extended_hub=True, finale_fixed=True, space_gravity_lock=True,
                     inverse_controls_duration=self.options.inverse_controls_duration.value,
+                    darkness_duration=self.options.darkness_duration.value, earthquake_duration=self.options.earthquake_duration.value,
+                    autoscroller_duration=self.options.autoscroller_duration.value,
                     goal="bowser", goal_location=BOWSER_LOCATION, level_mapping=self.level_mapping, unlock_items=self.unlock_names, path_items=self.path_names,
                     trap_percentage=self.options.trap_percentage.value, path_unlocks=True, world_access=True, lock_powerups=True,
                     **{name: bool(getattr(self.options, name).value) for name in

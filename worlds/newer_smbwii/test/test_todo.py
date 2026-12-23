@@ -125,9 +125,9 @@ class ExtendedMapsTest(unittest.TestCase):
 
     def test_fourteen_stops_and_reciprocal_new_pipes(self):
         hub=self.maps['WSEL.kpbin.LZ']
-        self.assertEqual(len(hub.nodes),122)
+        self.assertEqual(len(hub.nodes),146)
         self.assertEqual(hub.u(40),14)
-        self.assertEqual(hub.u(hub.layers[19]+8),14)
+        self.assertEqual(hub.u(hub.layers[1]+8),14)
         seen={hub.nodes[1]};queue=list(seen)
         while queue:
             node=queue.pop()

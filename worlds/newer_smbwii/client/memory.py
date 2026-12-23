@@ -2,7 +2,7 @@
 import struct
 import time
 
-from ..protocol import MAGIC, SIZE, decode_snapshot, EVENT_SIZE, EXTENDED_EVENT_SIZE, EXTRA_PATH_WORDS
+from ..protocol import MAGIC, SIZE, decode_snapshot, EVENT_SIZE, EXTENDED_EVENT_SIZE, EXTRA_PATH_WORDS, path_locks_enabled
 
 
 class GameMemory:
@@ -22,6 +22,21 @@ class GameMemory:
         self.unlock_mask = None
         self.unlock_session = None
         self.unlock_commit = 0
+
+    def reset_hook(self):
+        """Discard stale process/RAM pointers without modifying emulated memory."""
+        release = getattr(self.engine, 'un_hook', None)
+        if release:
+            try:
+                release()
+            except (RuntimeError, OSError):
+                pass  # The old process may already have exited.
+        self.address = None
+        self.last_scan = 0
+        self.session = self.last_heartbeat = self.unlock_session = None
+        self.heartbeat_time = 0
+        self.unlock_mask = None
+        self.progression_request = None
 
     def read_at(self, address):
         first = bytes(self.engine.read_bytes(address, SIZE))
@@ -49,7 +64,7 @@ class GameMemory:
             if snapshot['extended_paths']:
                 extra = struct.unpack_from('>' + 'I' * EXTRA_PATH_WORDS, events, 4232)
                 snapshot['path_unlocks'] |= sum(word << (64 + i * 32) for i, word in enumerate(extra))
-            elif self.manifest['slot_data'].get('lock_all_paths'):
+            elif path_locks_enabled(self.manifest['slot_data']):
                 raise ValueError('Lock All Paths requires updated game code; use Prepare Seed.')
             request, ack, deaths, linked = struct.unpack_from(">4I", events, 4152)
             snapshot.update(death_request=request, death_ack=ack, natural_deaths=deaths, linked_deaths=linked)
@@ -63,9 +78,13 @@ class GameMemory:
             self.engine.hook()
             if not self.engine.is_hooked():
                 raise ValueError("Waiting for Dolphin.")
-        game_id = bytes(self.engine.read_bytes(0x80000000, 6))
+        try:
+            game_id = bytes(self.engine.read_bytes(0x80000000, 6))
+        except (RuntimeError, OSError) as error:
+            self.reset_hook()
+            raise ValueError('Dolphin memory changed; reconnecting automatically.') from error
         if game_id not in (b"SMNP01", b"SMNE01", b"SMNJ01", b"SMNK01", b"SMNW01"):
-            self.address = None
+            self.reset_hook()
             raise ValueError("Waiting for New Super Mario Bros. Wii.")
         if self.address is None:
             now = time.monotonic()
@@ -99,7 +118,10 @@ class GameMemory:
             self.address = candidates[0]
         try:
             snapshot = self.read_at(self.address)
-        except (ValueError, RuntimeError):
+        except (RuntimeError, OSError) as error:
+            self.reset_hook()
+            raise ValueError('Dolphin memory changed; reconnecting automatically.') from error
+        except ValueError:
             self.address = None
             raise
         now = time.monotonic()
@@ -120,13 +142,13 @@ class GameMemory:
         return snapshot
 
     def sync_unlocks(self, mask, snapshot, paths=0, stars=0, purchases=0):
-        from ..Items import UNLOCKS, PATH_ITEMS
+        from ..Items import UNLOCKS, PATH_BIT_COUNT
         if type(mask) is not int or mask < 0 or mask >> len(UNLOCKS):
             raise ValueError("Invalid unlock mask")
         if self.manifest["slot_data"]["mode"] != "gameplay" or not snapshot["live"]:
             return False
         request = (mask, paths, stars, purchases)
-        if paths < 0 or paths >> len(PATH_ITEMS) or not 0 <= stars <= 100000 or purchases < 0 or purchases >> 60:
+        if paths < 0 or paths >> PATH_BIT_COUNT or not 0 <= stars <= 100000 or purchases < 0 or purchases >> 60:
             raise ValueError("Invalid progression snapshot")
         if getattr(self, "progression_request", None) != request or self.unlock_session != snapshot["session"]:
             current = self.read_at(self.address)

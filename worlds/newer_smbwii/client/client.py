@@ -94,6 +94,18 @@ class NewerCommandProcessor(ClientCommandProcessor):
         if ctx.journal:
             self.output(f"Applied item cursor: {ctx.journal.data['cursor']}; pending: {ctx.journal.data['pending']}")
 
+    def _cmd_rehook(self):
+        """Reconnect the Dolphin memory reader without restarting the game or AP connection."""
+        if not self.ctx.manifest:
+            self.output('Select a seed patch first.')
+            return
+        if self.ctx.memory is None:
+            from .memory import GameMemory
+            self.ctx.memory = GameMemory(self.ctx.manifest)
+        self.ctx.memory.reset_hook()
+        self.ctx.unlocks_acknowledged = False
+        self.output('Dolphin memory hook reset. Reconnecting on the next game poll.')
+
     def _cmd_check(self, number: str):
         """/check N: send a manual check in diagnostic mode only."""
         try:

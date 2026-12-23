@@ -12,7 +12,7 @@ extern "C" bool APForcedDamage(void*, void*, int);
 struct APSettings {
     char magic[8];
     u32 version, size, flags, startWorld, startMap, startNode, unlockLow, unlockHigh;
-    u32 pathsLow, pathsHigh, inverseDuration, reserved[3];
+    u32 pathsLow, pathsHigh, inverseDuration, darknessDuration, earthquakeDuration, scrollDuration;
 };
 static APSettings apSettings;
 static dDvdLoader_c settingsLoader;
@@ -206,6 +206,140 @@ bool APPathAllowed(int bit) {
     return ((bit < 32 ? events.pathsLow : events.pathsHigh) & (1U << (bit & 31))) != 0;
 }
 
+static bool APClearExpression(const u16 *&cursor) {
+    u16 token = *cursor++;
+    if (!(token & 0xC000)) return APPathAllowed(token);
+    bool both = (token & 0x8000) != 0, result = both;
+    for (int i = 0; i < (token & 0x3FFF); ++i) {
+        bool value = APClearExpression(cursor); // Always consume every operand.
+        result = both ? result && value : result || value;
+    }
+    return result;
+}
+
+extern "C" bool APSkipSavePrompt() {
+    if (!gameplay) return false;
+    APRequestNativeSave();
+    return true;
+}
+
+extern "C" void APRestoreLevelFacts(SaveBlock *save) {
+    if (!gameplay || !save) return;
+    bool restored = false;
+    dScKoopatlas_c *wm = dScKoopatlas_c::instance;
+    if (wm && !(wm->settings & 0x10000000) && wm->mapData.pathLayer
+        && save->current_path_node >= wm->mapData.pathLayer->nodeCount) {
+        dKPLayer_s *layer = wm->mapData.pathLayer;
+        for (int i = 0; i < layer->nodeCount; ++i) {
+            dKPNode_s *node = layer->nodes[i];
+            bool usable = node->type == dKPNode_s::LEVEL;
+            if (wm->currentMapID == 13 && node->type == dKPNode_s::STOP)
+                for (int d = 0; d < 4; ++d)
+                    if (node->exits[d] && node->exits[d]->isAvailable == dKPPath_s::ALWAYS_AVAILABLE) usable = true;
+            if (usable) { save->current_path_node = i; restored = true; break; }
+        }
+    }
+    // Older hub saves can point at a shared marker retired by the new layout.
+    // Move only isolated cursors onto the nearest free shared stop, never a pipe.
+    if (wm && wm->currentMapID == 13 && !(wm->settings & 0x10000000)) {
+        dKPLayer_s *layer = wm->mapData.pathLayer;
+        int old = save->current_path_node;
+        if (layer && old >= 0 && old < layer->nodeCount && !layer->nodes[old]->getAnyExit()) {
+            dKPNode_s *from = layer->nodes[old]; int best = -1, distance = 0x7FFFFFFF;
+            for (int i = 0; i < layer->nodeCount; ++i) {
+                dKPNode_s *node = layer->nodes[i];
+                if (node->type != dKPNode_s::STOP) continue;
+                bool free = false;
+                for (int d = 0; d < 4; ++d)
+                    if (node->exits[d] && node->exits[d]->isAvailable == dKPPath_s::ALWAYS_AVAILABLE) free = true;
+                int dx = node->x - from->x, dy = node->y - from->y, value = dx * dx + dy * dy;
+                if (free && value < distance) { best = i; distance = value; }
+            }
+            if (best >= 0) { save->current_path_node = best; restored = true; }
+        }
+    }
+    for (int i = 0; i < AP_LEVEL_COUNT; ++i) {
+        const APLevel &level = apLevels[i];
+        int base = (level.world * 42 + level.level) * 64;
+        u32 known = 0;
+        if (level.flags & 2) for (int coin = 0; coin < 3; ++coin)
+            if (APHasEvent(base + coin)) known |= 1U << coin;
+        if ((level.flags & 16) && APHasEvent(base + 3)) known |= 16;
+        if ((level.flags & 32) && APHasEvent(base + 4)) known |= 32;
+        u32 missing = known & ~save->GetLevelCondition(level.world, level.level);
+        if (missing) { save->SetLevelCondition(level.world, level.level, missing); restored = true; }
+    }
+    if (restored) APRequestNativeSave();
+}
+
+static dKPLayer_s *reachableLayer = 0;
+static int reachableRoot = -1;
+static bool reachValid = false, reachableNodes[4096];
+static int reachQueue[4096];
+extern "C" void APInvalidateMapReachability() { reachValid = false; }
+
+extern "C" int APReachableNode(dKPLayer_s *layer, dKPNode_s *node, int root) {
+    if (!layer || layer->nodeCount < 1 || layer->nodeCount > 4096 || root < 0 || root >= layer->nodeCount) return -1;
+    int target = layer->findNodeID(node);
+    if (target < 0) return -1;
+    if (!reachValid || reachableLayer != layer || reachableRoot != root) {
+        for (int i = 0; i < layer->nodeCount; ++i) reachableNodes[i] = false;
+        int head = 0, tail = 1; reachQueue[0] = root; reachableNodes[root] = true;
+        while (head < tail) {
+            int current = reachQueue[head++];
+            dKPNode_s *at = layer->nodes[current];
+            if (current != root && at->type == dKPNode_s::CHANGE) continue;
+            for (int direction = 0; direction < 4; ++direction) {
+                dKPPath_s *path = at->exits[direction];
+                if (!path || !path->isAvailable) continue;
+                int next = layer->findNodeID(path->getOtherNodeTo(at));
+                if (next >= 0 && !reachableNodes[next]) {
+                    reachableNodes[next] = true; reachQueue[tail++] = next;
+                }
+            }
+        }
+        reachableLayer = layer; reachableRoot = root; reachValid = true;
+    }
+    return reachableNodes[target] ? 1 : 0;
+}
+
+extern "C" int APNodeAvailability(dKPNode_s *node) {
+    if (!gameplay || !node || !dScKoopatlas_c::instance) return -1;
+    dScKoopatlas_c *wm = dScKoopatlas_c::instance;
+    dKPLayer_s *layer = wm->mapData.pathLayer;
+    if (!layer || layer->nodeCount < 1 || layer->nodeCount > 4096) return -1;
+    int target = layer->findNodeID(node);
+    if (target < 0) return -1;
+    int root = wm->pathManager.currentNode ? layer->findNodeID(wm->pathManager.currentNode) : -1;
+    if (root < 0 && (wm->settings & 0x10000000)) {
+        int entrance = (wm->settings >> 20) & 255;
+        for (int i = 0; i < layer->nodeCount; ++i)
+            if (layer->nodes[i]->type == dKPNode_s::CHANGE && layer->nodes[i]->thisID == entrance) { root = i; break; }
+    }
+    if (root < 0) {
+        SaveFile *file = GetSaveFile();
+        SaveBlock *save = file ? file->GetBlock(0) : 0;
+        if (save && save->current_world == wm->currentMapID && save->current_path_node < layer->nodeCount)
+            root = save->current_path_node;
+    }
+    if (root < 0 && settingsReady && wm->currentMapID == (int)apSettings.startMap
+        && apSettings.startNode < (u32)layer->nodeCount) root = apSettings.startNode;
+    if (root < 0) return -1;
+    return APReachableNode(layer, node, root);
+}
+
+extern "C" void APRefreshAllMapMarkers() {
+    if (!gameplay || !dScKoopatlas_c::instance) return;
+    APInvalidateMapReachability();
+    dKPLayer_s *layer = dScKoopatlas_c::instance->mapData.pathLayer;
+    if (!layer) return;
+    for (int i = 0; i < layer->nodeCount; ++i) {
+        dKPNode_s *node = layer->nodes[i];
+        if (node->type != dKPNode_s::LEVEL || !node->extra) continue;
+        node->extra->model._vf10(); node->setupNodeExtra();
+    }
+}
+
 // Vanilla hub labels depend on beating a previous world's boss. AP uses the
 // world-access branch gates instead, including starts in a later world.
 bool APUseWorldAccess() { return gameplay; }
@@ -213,6 +347,7 @@ bool APExtendedHub() { return gameplay && (apSettings.flags & 1024); }
 
 void APApplyMapRights(dKPLayer_s *layer, u8 *availability, int map) {
     if (!gameplay || !layer) return;
+    APInvalidateMapReachability();
     // WSEL path 72 is an isolated visual-control edge: its tile layer draws
     // the shared walking route between all eight world stops. Vanilla hides
     // it until Palm Beach clears. Show that route independently of pipe rights.
@@ -243,30 +378,42 @@ void APApplyMapRights(dKPLayer_s *layer, u8 *availability, int map) {
         availability[rule.path] = path->isAvailable;
         path->setLayerAlpha(available ? 255 : 0);
     }
-    SaveFile *file = GetSaveFile();
-    SaveBlock *save = file && file->header.current_file == 0 ? file->GetBlock(0) : 0;
-    for (int i = 0; i < AP_BLUE_ROUTE_COUNT; ++i) {
-        const APBlueRoute &route = apBlueRoutes[i];
-        if (route.map != map || route.path >= layer->pathCount) continue;
-        int content = APMappedCourse(route.world * 42 + route.level);
-        bool cleared = save && (save->GetLevelCondition(content / 42, content % 42) & (COND_NORMAL | COND_SECRET));
-        if (!cleared && !APPathAllowed(route.bit)) continue;
-        dKPPath_s *path = layer->paths[route.path];
-        path->isAvailable = dKPPath_s::ALWAYS_AVAILABLE;
-        availability[route.path] = path->isAvailable;
-        path->setLayerAlpha(255);
-    }
     if (apSettings.flags & 4096) {
-        // Last writer wins: neither clear conditions, Open mode nor blue-route
-        // convenience reveals may bypass an individual normal route item.
-        for (int i = 0; i < AP_REGULAR_PATH_RULE_COUNT; ++i) {
-            const APPathRule &rule = apRegularPathRules[i];
+        // Clear facts cannot bypass route items. Native junction AND/OR rules
+        // operate on complete routes; local blue-pipe exits are exempt below.
+        bool grouped = (apSettings.flags & 8192) != 0;
+        int count = grouped ? AP_CLEAR_PATH_RULE_COUNT : AP_REGULAR_PATH_RULE_COUNT;
+        for (int i = 0; i < count; ++i) {
+            const APPathRule &rule = grouped ? apClearPathRules[i] : apRegularPathRules[i];
             if (rule.map != map || rule.path >= layer->pathCount) continue;
-            bool available = APPathAllowed(rule.bit);
+            const u16 *expression = apClearExpressions + (grouped ? rule.bit : 0);
+            bool available = grouped ? APClearExpression(expression) : APPathAllowed(rule.bit);
             dKPPath_s *path = layer->paths[rule.path];
             path->isAvailable = available ? dKPPath_s::ALWAYS_AVAILABLE : dKPPath_s::NOT_AVAILABLE;
             availability[rule.path] = path->isAvailable;
             path->setLayerAlpha(available ? 255 : 0);
+        }
+    }
+    {
+        // These local hub exits are deliberately exempt from ordinary route
+        // locks, including legacy segment-item seeds. Hub entrances stay gated.
+        for (int i = 0; i < AP_BLUE_ROUTE_COUNT; ++i) {
+            const APBlueRoute &route = apBlueRoutes[i];
+            if (route.map != map || route.path >= layer->pathCount) continue;
+            dKPPath_s *path = layer->paths[route.path];
+            path->isAvailable = dKPPath_s::ALWAYS_AVAILABLE;
+            availability[route.path] = path->isAvailable;
+            path->setLayerAlpha(255);
+        }
+        // Local exits to the pipe hub stay usable even when entering a bonus
+        // world through a secret path without owning that world's hub entrance.
+        for (int i = 0; i < AP_EXTRA_BLUE_ROUTE_COUNT; ++i) {
+            const APPathRule &route = apExtraBlueRoutes[i];
+            if (route.map != map || route.path >= layer->pathCount) continue;
+            dKPPath_s *path = layer->paths[route.path];
+            path->isAvailable = dKPPath_s::ALWAYS_AVAILABLE;
+            availability[route.path] = path->isAvailable;
+            path->setLayerAlpha(255);
         }
     }
 }
@@ -411,13 +558,13 @@ void APHandleInbox(bool allowed, bool inCourse) {
             apTraps.timerSample = false;
             break;
         case 0x4E530015:
-            apTraps.darknessFrames = 3600;
+            apTraps.darknessFrames = apSettings.darknessDuration ? apSettings.darknessDuration : 3600;
             break;
         case 0x4E530016:
-            apTraps.earthquakeFrames = 1800;
+            apTraps.earthquakeFrames = apSettings.earthquakeDuration ? apSettings.earthquakeDuration : 1800;
             break;
         case 0x4E530017:
-            apTraps.scrollFrames = 10800;
+            apTraps.scrollFrames = apSettings.scrollDuration ? apSettings.scrollDuration : 10800;
             break;
         case 0x4E530010:
             if (!GameTimer) return;
@@ -425,8 +572,8 @@ void APHandleInbox(bool allowed, bool inCourse) {
             apTraps.timerSample = false;
             break;
         case 0x4E530011:
-            events.inverseFrames += apSettings.inverseDuration ? apSettings.inverseDuration : 1800;
-            if (events.inverseFrames > 7200) events.inverseFrames = 7200;
+            events.inverseFrames = apSettings.inverseDuration ? apSettings.inverseDuration : 1800;
+            if (events.inverseFrames > 36000) events.inverseFrames = 36000;
             break;
         case 0x4E530012:
             APEndStar(actor);
@@ -452,7 +599,6 @@ void APStageExtras() {
     APDeathLinkTick();
     if (GlobalTickCount != lastExtraTick) {
         lastExtraTick = GlobalTickCount;
-        if (events.inverseFrames) --events.inverseFrames;
         APTickLevelTraps(GetSpecificPlayerActor(0));
         for (int i = 0; i < 4; ++i) APCheckSwimHazard(GetSpecificPlayerActor(i));
     }

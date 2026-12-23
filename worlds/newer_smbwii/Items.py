@@ -48,6 +48,11 @@ REGULAR_PATHS = json.loads(pkgutil.get_data(__package__, "data/regular_paths.jso
 REGULAR_PATH_ITEMS = {row['name']: 0x4E560000 + index for index, row in enumerate(REGULAR_PATHS)}
 PATH_ITEMS = {**BASE_PATH_ITEMS, **REGULAR_PATH_ITEMS}
 PATH_BITS = {code: bit for bit, code in enumerate(PATH_ITEMS.values())}
+# Old patches used 282 individual segment-group IDs. Keep their transport bits
+# readable without exposing obsolete items in new worlds or the item creator.
+LEGACY_REGULAR_PATHS = json.loads(pkgutil.get_data(__package__, "data/legacy_regular_paths.json"))
+PATH_BITS.update({0x4E560000+i: len(BASE_PATH_ITEMS)+i for i in range(len(LEGACY_REGULAR_PATHS))})
+PATH_BIT_COUNT = max(PATH_BITS.values()) + 1
 item_name_to_id.update({"Coins": COINS_ID, "Random Power-up": POWERUP_ID, "Star Coin": STAR_COIN_ID, "Extra Hit": EXTRA_HIT_ID,
                         **TRAPS, **PATH_ITEMS, **INVENTORY_ITEMS})
 

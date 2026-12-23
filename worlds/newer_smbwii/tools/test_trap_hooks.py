@@ -123,7 +123,7 @@ def main():
     assert not n.call('APInterceptHit', actor, 0, 0)
     cases += 1
 
-    # Double only native fractional countdown, preserving pause, scripted clock
+    # Quadruple only native fractional countdown, preserving pause, scripted clock
     # changes and hurry/death processing in the original timer routine.
     n.call('APResetLevelTraps')
     n.cpu.mem_write(state + FAST, b'\x01')
@@ -134,7 +134,7 @@ def main():
         previous = n.read(timer + 4)
         n.write(timer + 4, previous - 64)
         n.call('APFastTimerTick')
-        assert n.read(timer + 4) == previous - 128
+        assert n.read(timer + 4) == previous - 256
         cases += 1
     n.cpu.mem_write(timer + 12, b'\x01')
     before = n.read(timer + 4)
@@ -149,7 +149,8 @@ def main():
     assert n.read(timer + 4) == 300 * 4096
     n.write(timer + 4, 80); n.write(state + 20, 144)
     n.call('APFastTimerTick')
-    assert n.read(timer + 4) == 16
+    assert n.read(timer + 4) == 1
+    n.write(state + 20, 48)
     n.write(timer + 4, 8)
     n.call('APFastTimerTick')
     assert n.read(timer + 4) == 1  # native update must still emit its Time Up event
@@ -180,9 +181,9 @@ def main():
     for radius in (0, 1, 32, 64):
         for distance in (0, radius, radius + 1, 2 * radius, 10000):
             value = n.call('APDarknessAlpha', distance, radius)
-            assert 0 <= value <= 224
+            assert 0 <= value <= 255
             if radius and distance <= radius: assert value == 0
-            if radius and distance >= 2 * radius: assert value == 224
+            if radius and distance >= 2 * radius: assert value == 255
             cases += 1
     cases += 4
 
@@ -233,7 +234,9 @@ def main():
     for off in (0x900C6, 0x900E2):
         n.cpu.mem_write(bg + off, b'\x01')
         n.call('APTickLevelTraps', actor)
-        assert not byte(state + OWNED) and not byte(n.address('CameraLockEnabled'))
+        assert byte(state + OWNED) and byte(n.address('CameraLockEnabled'))
+        n.call('APLeaveLevelTraps')
+        n.write(state + 12, 10800)
         n.cpu.mem_write(bg + off, b'\0')
         cases += 1
     setup_zone(320, 224, 160, -112)
@@ -277,14 +280,14 @@ def main():
         n.cpu.reg_read(getattr(reg, f'UC_PPC_REG_{r}')) for r in (3, 4, 5)))
     n.write(state + 4, 3600)
     n.call('drawXlu__18APDarknessRendererFv', n.address('apDarknessRenderer'))
-    assert len(submissions) == 24 * 16 and all(args[2] == 4 for args in submissions)
+    assert len(submissions) == 48 * 32 and all(args[2] == 4 for args in submissions)
     n.intercepts[n.address('APPlayerInDemo')] = lambda: 1
     n.call('drawXlu__18APDarknessRendererFv', n.address('apDarknessRenderer'))
-    assert len(submissions) == 24 * 16
+    assert len(submissions) == 48 * 32
     n.intercepts[n.address('APPlayerInDemo')] = lambda: 0
     n.write(state + 4, 0)
     n.call('drawXlu__18APDarknessRendererFv', n.address('apDarknessRenderer'))
-    assert len(submissions) == 24 * 16
+    assert len(submissions) == 48 * 32
     cases += 3
     print(json.dumps(dict(build_id=json.loads((ROOT/'data/game_build.json').read_text())['build_id'],
                           trap_cases_passed=cases, active_duration_ticks=3600,

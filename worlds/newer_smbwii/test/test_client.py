@@ -15,6 +15,20 @@ from .test_installer import game_manifest
 
 
 class ClientTest(unittest.IsolatedAsyncioTestCase):
+    async def test_rehook_preserves_connection_and_resyncs_unlocks(self):
+        with TemporaryDirectory() as directory:
+            ctx = NewerContext(manifest=game_manifest(), cache_root=directory)
+            ctx.memory = Mock()
+            ctx.slot = 1
+            ctx.unlocks_acknowledged = True
+            try:
+                NewerCommandProcessor(ctx)._cmd_rehook()
+                ctx.memory.reset_hook.assert_called_once_with()
+                self.assertFalse(ctx.unlocks_acknowledged)
+                self.assertEqual(ctx.slot, 1)
+            finally:
+                await ctx.shutdown()
+
     async def test_game_connect_uses_patch_server_once_per_live_session(self):
         data = game_manifest()
         data['server'] = 'archipelago.gg:57628'

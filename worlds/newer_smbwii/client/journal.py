@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 from ..Installer import atomic_json
-from ..Items import UNLOCKS, PATH_ITEMS
+from ..Items import UNLOCKS, PATH_BIT_COUNT
 
 
 class RecoveryRequired(RuntimeError):
@@ -37,7 +37,7 @@ class Journal:
             if (not isinstance(locations, list) or len(locations) > len(GAMEPLAY_LOCATIONS)
                     or any(type(code) is not int or code not in GAMEPLAY_LOCATIONS.values() for code in locations)
                     or any(type(mask) is not int or mask < 0 or mask >> len(UNLOCKS) for mask in (unlocks, grants, removals))
-                    or grants & removals or type(paths) is not int or paths < 0 or paths >> len(PATH_ITEMS)
+                    or grants & removals or type(paths) is not int or paths < 0 or paths >> PATH_BIT_COUNT
                     or type(stars) is not int or not 0 <= stars <= 100000
                     or death_session is not None and not isinstance(death_session, str)
                     or type(death_counter) is not int or not 0 <= death_counter <= 0xFFFFFFFF):

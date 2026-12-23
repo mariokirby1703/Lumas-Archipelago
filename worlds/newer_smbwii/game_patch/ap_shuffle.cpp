@@ -3,6 +3,23 @@ static u16 apCourseMap[420];
 static bool courseMapReady = false;
 static dDvdLoader_c courseMapLoader;
 static int originMap = -1, originNode = -1;
+static bool awaitingCourseReturn = false;
+extern "C" void APCourseReturned(bool cleared) {
+    if (!gameplay || !awaitingCourseReturn) return;
+    awaitingCourseReturn = false;
+    if (cleared) {
+        bool ownSequence = !(gAPMailbox.sequence & 1);
+        if (ownSequence) ++gAPMailbox.sequence;
+        barrier();
+        APResetLevelTraps();
+        SaveFile *file = GetSaveFile();
+        SaveBlock *save = file ? file->GetBlock(0) : 0;
+        if (save) APObserveSave(save);
+        barrier();
+        if (ownSequence) ++gAPMailbox.sequence;
+        APRequestNativeSave();
+    }
+}
 bool APLevelShuffleEnabled() { return gameplay && (apSettings.flags & 64); }
 
 int APMappedCourse(int course) {
@@ -10,6 +27,7 @@ int APMappedCourse(int course) {
 }
 
 void APRememberLevelOrigin(int map, int node) {
+    if (gameplay) awaitingCourseReturn = true;
     if (gameplay && (apSettings.flags & 64)) { originMap = map; originNode = node; }
 }
 
@@ -65,6 +83,7 @@ static u8 *APShuffleCondition(u8 *data, int depth) {
 }
 
 void APShuffleMap(dKPLayer_s *layer, u8 *conditions) {
+    APInvalidateMapReachability();
     if (!gameplay || !(apSettings.flags & 64) || !courseMapReady || !layer) return;
     // The hub's world-selection markers are not course entrances.
     if (dScKoopatlas_c::instance && dScKoopatlas_c::instance->currentMapID == 13) return;

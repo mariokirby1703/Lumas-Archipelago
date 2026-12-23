@@ -120,18 +120,32 @@ def location_header(root):
 def expansion_header(root):
     points = json.loads((root / "data/checkpoints.json").read_text())
     maps = json.loads((root / "data/map_catalogue.json").read_text(encoding="utf-8"))
-    paths = maps['paths'] + json.loads((root / 'data/extended_hub.json').read_text())
+    extra = json.loads((root / 'data/extended_hub.json').read_text())
+    paths = maps['paths'] + extra
     text = "struct APCheckpoint { int world, level, area, x, y, index; };\nstatic const APCheckpoint apCheckpoints[] = {\n"
     text += "".join("{%d,%d,%d,%d,%d,%d},\n" % tuple(p[k] for k in ("world", "level", "area", "x", "y", "index")) for p in points)
     text += f"}};\n#define AP_CHECKPOINT_COUNT {len(points)}\n"
     text += "struct APPathRule { int map, path, bit; };\nstatic const APPathRule apPathRules[] = {\n"
     text += "".join("{%d,%d,%d},\n" % (p["map"], p["path"], p["bit"]) for p in paths)
-    regular = json.loads((root / 'data/regular_paths.json').read_text(encoding='utf-8'))
+    regular = json.loads((root / 'data/legacy_regular_paths.json').read_text(encoding='utf-8'))
     text += f"}};\n#define AP_PATH_RULE_COUNT {len(paths)}\n#define AP_PATH_RIGHT_COUNT {len(maps['rights']) + len(regular)}\n"
     text += 'static const APPathRule apRegularPathRules[] = {\n'
     rules = [(row['map'], path, len(maps['rights']) + i) for i, row in enumerate(regular) for path in row['paths']]
     text += ''.join('{%d,%d,%d},\n' % rule for rule in rules)
     text += f'}};\n#define AP_REGULAR_PATH_RULE_COUNT {len(rules)}\n'
+    clear_rules = json.loads((root / 'data/regular_path_rules.json').read_text())
+    expressions, offsets, conditions = [], {}, []
+    def encode(expr):
+        if 'bit' in expr:return [expr['bit']]
+        return [(0x8000 if expr['kind']=='and' else 0x4000) | len(expr['terms'])] + [v for term in expr['terms'] for v in encode(term)]
+    for row in clear_rules:
+        values=tuple(encode(row['expression']))
+        if values not in offsets:
+            offsets[values]=len(expressions);expressions.extend(values)
+        conditions.extend((row['map'],path,offsets[values]) for path in row['paths'])
+    text += 'static const unsigned short apClearExpressions[] = {' + ','.join(map(str,expressions)) + '};\n'
+    text += 'static const APPathRule apClearPathRules[] = {\n' + ''.join('{%d,%d,%d},\n'%r for r in conditions)
+    text += f'}};\n#define AP_CLEAR_PATH_RULE_COUNT {len(conditions)}\n'
 
     text += 'struct APOpenRoute { int map, path; unsigned int low, high; };\nstatic const APOpenRoute apOpenRoutes[] = {\n'
     text += ''.join('{%d,%d,%dU,%dU},\n' % (p['map'],p['path'],p['mask']&0xffffffff,p['mask']>>32) for p in maps['open_routes'])
@@ -139,6 +153,9 @@ def expansion_header(root):
     text += "struct APBlueRoute { int map, path, world, level, bit; };\nstatic const APBlueRoute apBlueRoutes[] = {\n"
     text += "".join("{%d,%d,%d,%d,%d},\n" % tuple(p[k] for k in ('map','path','world','level','bit')) for p in maps['blue_routes'])
     text += f"}};\n#define AP_BLUE_ROUTE_COUNT {len(maps['blue_routes'])}\n"
+    free_blue = [r for r in extra if r['map'] != 13]
+    text += 'static const APPathRule apExtraBlueRoutes[] = {\n' + ''.join('{%d,%d,%d},\n'%(r['map'],r['path'],r['bit']) for r in free_blue)
+    text += f'}};\n#define AP_EXTRA_BLUE_ROUTE_COUNT {len(free_blue)}\n'
     flags = json.loads((root / 'data/flagpoles.json').read_text())
     roulette = json.loads((root / 'data/roulette_blocks.json').read_text())
     text += 'struct APRoulette { int world, level, area, x, y, index; };\nstatic const APRoulette apRoulettes[] = {\n'

@@ -89,7 +89,7 @@ class Native:
         self.write(self.address("SaveFileInstance"), 0x81008000)
         self.intercepts[self.address("APPlayerIsStatus")] = lambda: 0
 
-    def call(self, name, *args, stops=()):
+    def call(self, name, *args, stops=(), max_instructions=1000000):
         self.stops = {STOP, *stops}
         self.stopped = None
         self.cpu.reg_write(reg.UC_PPC_REG_1, STACK)
@@ -97,7 +97,7 @@ class Native:
         for i in range(3, 11):
             self.cpu.reg_write(getattr(reg, f"UC_PPC_REG_{i}"), args[i - 3] if i - 3 < len(args) else 0x12340000 + i)
         try:
-            self.cpu.emu_start(self.address(name), STOP, count=200000)
+            self.cpu.emu_start(self.address(name), STOP, count=max_instructions)
         except Exception as error:
             pc = self.cpu.reg_read(reg.UC_PPC_REG_PC)
             raise RuntimeError(f'{name} failed at PC {pc:#x}') from error
@@ -615,7 +615,7 @@ def main():
     assert native.call("APSeedStartNode", layer, nodes[1], 1) == 0
     native.write(layer + 12, pointers)
     wrapper = next(n for n in native.symbols if n.startswith("APStartingNodeUnlocked__"))
-    native.intercepts[native.address(wrapper)] = lambda: int(native.cpu.reg_read(reg.UC_PPC_REG_3) == nodes[1])
+    native.intercepts[native.address("APNodeAvailability")] = lambda: 1 if native.cpu.reg_read(reg.UC_PPC_REG_3) == nodes[1] else -1
     method = next(n for n in native.symbols if n.startswith("isUnlocked__9dKPNode_s"))
     assert native.call(method, nodes[1]) == 1
     assert native.call(method, nodes[0]) == 0

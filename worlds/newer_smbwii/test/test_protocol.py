@@ -50,6 +50,51 @@ class FakeEngine:
 
 
 class ProtocolTest(unittest.TestCase):
+    def test_stale_hook_is_released_and_recovered_without_writes(self):
+        class RestartedEngine(FakeEngine):
+            hooked = True
+            stale = False
+            releases = 0
+            attaches = 0
+
+            def is_hooked(self):
+                return self.hooked
+
+            def un_hook(self):
+                self.hooked = False
+                self.releases += 1
+
+            def hook(self):
+                self.hooked = True
+                self.stale = False
+                self.attaches += 1
+
+            def read_bytes(self, address, size):
+                if self.stale and address == self.failure_address:
+                    raise RuntimeError('Could not read memory')
+                return super().read_bytes(address, size)
+
+        for fail_header in (True, False):
+            with self.subTest(fail_header=fail_header):
+                engine = RestartedEngine()
+                memory = GameMemory(game_manifest(), engine)
+                memory.poll()
+                memory.unlock_session = 17
+                memory.unlock_mask = 123
+                memory.progression_request = (1, 2, 3, 4)
+                engine.failure_address = 0x80000000 if fail_header else engine.address
+                engine.stale = True
+                with self.assertRaisesRegex(ValueError, 'reconnecting automatically'):
+                    memory.poll()
+                self.assertIsNone(memory.address)
+                self.assertIsNone(memory.unlock_session)
+                self.assertIsNone(memory.unlock_mask)
+                self.assertIsNone(memory.progression_request)
+                self.assertEqual(engine.releases, 1)
+                self.assertTrue(memory.poll()['live'])
+                self.assertEqual(engine.attaches, 1)
+                self.assertEqual(engine.writes, [])
+
     def test_layout_and_reject_wrong_identity(self):
         manifest = game_manifest()
         self.assertEqual(len(config_bytes(manifest)), 64)

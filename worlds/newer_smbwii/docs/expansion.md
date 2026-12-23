@@ -1,8 +1,65 @@
-# Gameplay expansion 0.9.0
+# Gameplay expansion 0.11.0
 
-## Optional regular route locks (0.9.0)
+New seeds use path_layout=2 (APSettings flag 8192). The native clear predicates
+are compiled into bounded prefix expressions over complete route-item bits.
+Single-course forks split into independent destination items with shared OR
+approaches; compound native AND/OR junction predicates are preserved. Only normal
+clear-controlled edges are replaced. Secret/tower base-item IDs remain stable.
+The 282 old regular-item bits and their original native table remain readable for
+old seeds without exposing obsolete names in new generation. Local blue-pipe
+connectors override either route table; world access is enforced at hub entrances.
 
-Lock All Paths defaults to off. On adds one item per contiguous normal route
+Map patch version 7 uses native rounded hub bends and explicit v1.30 doodad
+references for A-E and 9. Props never include separate shadows. Destination
+links leave 72 pixels clear around the original level marker, then use a native
+108-pixel jump to the pipe rim and a 60-pixel vertical PIPE segment. Sprite
+placement is relative to the rim, not the hidden map-change node. Node exit slots
+mirror native pipe geometry even when two geometric segments point downward.
+The map cache includes both landmark selections and hub order in its signature.
+
+0.10.1 replaces the separate path-lock YAML toggle with one World Progression
+choice: progressive, progressive_path_locks, or open. Numeric Open=1 is retained
+for old patches; Progressive + Path Locks uses 2. New patches still include the
+computed internal lock flag so existing transport/native code remains compatible.
+No native game-code or item-ID change is needed for this UI/option consolidation.
+
+
+## Save, camera and map corrections (0.10.0)
+
+Normal, quick and automatic Save prompts request a full asynchronous native save
+and return to the map without confirmation/completion dialogs. Unrelated quit
+confirmations remain. Course/secret clear facts queue saves as soon as observed,
+and successful course returns also request a save. Previously observed native
+coin/normal/secret facts are reapplied before path conditions are evaluated if
+Game Over rolls the native block back. This does not manufacture unobserved checks.
+
+Level markers now use the component actually reachable from Mario's current map
+point, not just the presence of any available adjacent path. Thus disconnected
+World 9 islands stay locked. Models are refreshed after initial path setup as well
+as after received rights. An isolated saved cursor from the old hub layout is
+moved to a nearby free shared stop. Bamboo/pole grab and pipe-cannon initialization
+are gated before native state capture by Vine Climb and Pipes respectively.
+
+The hub's top row is 1,A,2,B,3,4,C; traversing the bottom from right to left gives
+5,D,6,E,7,8,9. Blue pipes remain visible, while their approach strips and themed
+landmarks use their World Access rights. New names retain the native "To ..."
+style. A/C destination pipes sit left of the starting course, B/D right, E above,
+and World 9 below, each with a straight link. Imported paths/pipes draw in front
+of destination terrain. Connected graph references, layer placement and static
+software previews are verified; no Dolphin screenshot/playthrough is claimed.
+
+Darkness uses a denser circular mask with fully opaque black outside its feathered
+edge and late translucent draw priority. Autoscroll now updates the final camera
+matrix and viewport bounds as well as Newer's intermediate camera position; native
+rail structures are left untouched. Native autoscroll flags alone no longer
+silently suppress the trap. Timed durations pause on maps, survive ordinary
+deaths/manual exits, and end on a course clear. Fast Timer is 4x and remains until
+Time Up or a clear. See options.md for the four independent duration options.
+
+
+## Optional regular route locks
+
+World Progression defaults to Progressive. Progressive + Path Locks adds one item per contiguous normal route
 between map endpoints/junctions, including routes to houses, shops and ordinary
 map transitions. The 282 items cover 765 original segments across the thirteen
 course maps. Already gated secret-exit/tower/world segments retain their existing
@@ -13,8 +70,8 @@ Regular item gates are applied after native clear conditions, Open progression
 and blue-pipe convenience reveals. Thus clearing 6-1 does not open its route to
 6-2 without `6-1 Bonechill Shaft to 6-2 Pumpkin Road - Path`. Receiving the item
 opens all segments of that route; normal idle-time reveal refresh handles the
-visual update without changing maps. Open progression does not pregrant tower
-rights when Lock All Paths is on. The physical route identity stays stable with
+visual update without changing maps. Progressive + Path Locks retains the required tower items, while Open grants
+regular/tower routes with World Access. These modes are now mutually exclusive. The physical route identity stays stable with
 Level Shuffle; a route item does not depend on which course occupies the slot.
 
 Existing path item IDs and the first 41 mask bits remain unchanged. Normal route
@@ -49,7 +106,7 @@ Dolphin session are not replaced by building this package.
 
 ## Options
 
-See [options.md](options.md) for all 0.9.0 toggles, categories and YAML keys.
+See [options.md](options.md) for all 0.10.0 toggles, categories and YAML keys.
 The gameplay mode is now fixed, selection lists are removed, and standard
 Archipelago random is the default starting-world selection. Power-up/path/world
 locks are fixed on; the normal mushroom is optional and defaults to free. Trap types have independent
@@ -97,28 +154,28 @@ states rather than spending the receipt without applying it. Native ice break/
 escape and subsequent invulnerability remain intact. Environmental hazards can
 still harm the player during/after the freeze as in the original game.
 
-Fast Timer Trap mirrors fractional native countdown for 2x speed until course
-exit. Pause, scripted time changes, clock pickups and native hurry/Time Up handling
+Fast Timer Trap mirrors fractional native countdown for 4x speed until Time Up
+or a level clear. Pause, scripted time changes, clock pickups and native hurry/Time Up handling
 remain native. It leaves the final positive fraction for the original timer to
 emit Time Up; setting the counter to zero directly would suppress that event.
 
 Darkness Trap draws a soft spotlight around Mario for 60 active level seconds,
 using a vertex-colour mesh rather than additional native darkness assets.
-Earthquake Trap uses the native screen-shake effect periodically for 30 active
-level seconds. No falling rocks or terrain changes are spawned.
+Earthquake Trap uses the native screen-shake effect periodically for a configurable
+number of active level seconds (default 30). No falling rocks or terrain changes are spawned.
 
-Autoscroller Trap uses Newer's existing camera-position override for at most
-180 active level seconds. The current zone's aspect ratio selects horizontal
+Autoscroller Trap uses Newer's camera-position override plus final view-matrix
+application for a configurable duration (default 180 active level seconds). The current zone's aspect ratio selects horizontal
 rightward or vertical upward movement at 0.5 world units per frame. The camera
 stays within zone bounds. Falling behind its left/bottom edge uses native death.
-Screen-sized rooms have no forced motion; authored autoscrollers and external
-camera locks take priority. Zone changes rebind the camera to the new viewport.
+Screen-sized rooms have no forced motion; external cinematic camera locks take
+priority while native rail data remains intact. Zone changes rebind the camera to the new viewport.
 The effect timer still runs in such rooms during active gameplay, so the trap
 cannot wait indefinitely. It does not infer a complete route through each level.
 
 All new receipts wait on the map. Darkness, earthquake and scrolling refresh on
-repeat receipts; Fast Timer stays at 2x. Timed effects pause with the level timer
-and end when the course is left; camera ownership is released on exit/death.
+repeat receipts; Fast Timer stays at 4x. Timed effects pause with the level timer
+and on maps, and end on a clear. Camera ownership is released on exit/death.
 They are transient effects, not persistent save fields. Automated native tests
 cover the state transitions and mesh submission using engine doubles. Actual
 rendering, camera interaction and course completion require a Dolphin playtest.

@@ -7,7 +7,7 @@ from test_native_hooks import Native, ROOT
 def main():
     n = Native()
     data = json.loads((ROOT/'data/map_catalogue.json').read_text(encoding='utf-8'))
-    regular = json.loads((ROOT/'data/regular_paths.json').read_text(encoding='utf-8'))
+    regular = json.loads((ROOT/'data/legacy_regular_paths.json').read_text(encoding='utf-8'))
     base = len(data['rights'])
     events = n.address('events')
     layer, pointers, available = 0x81400000, 0x81401000, 0x81402000
@@ -32,6 +32,7 @@ def main():
     cases += 2
 
     for mid in sorted({row['map'] for row in regular}):
+        free = {r['path'] for r in data['blue_routes'] if r['map'] == mid}
         routes = [(base + i, row) for i, row in enumerate(regular) if row['map'] == mid]
         count = max([p['path'] for p in data['paths'] if p['map'] == mid]
                     + [p for _, row in routes for p in row['paths']]) + 1
@@ -54,14 +55,14 @@ def main():
         all_available(); apply()
         for _, row in routes:
             for path in row['paths']:
-                assert bytes(n.cpu.mem_read(available + path, 1)) == b'\0', (mid, path)
+                assert bytes(n.cpu.mem_read(available + path, 1)) == bytes([3 if path in free else 0]), (mid, path)
                 cases += 1
         for bit, route in routes:
             mask(((1 << base) - 1) | (1 << bit))
             all_available(); apply()
             for other_bit, other in routes:
                 for path in other['paths']:
-                    expected = 3 if bit == other_bit else 0
+                    expected = 3 if bit == other_bit or path in free else 0
                     assert bytes(n.cpu.mem_read(available + path, 1)) == bytes([expected]), (route, other)
             cases += 1
         # With the toggle off, regular-route item masks do not replace native

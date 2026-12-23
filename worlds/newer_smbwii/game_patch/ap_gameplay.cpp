@@ -116,10 +116,14 @@ void APObserveSave(SaveBlock *save) {
         int base = (level.world * 42 + level.level) * 64;
         if (level.flags & 2) for (int coin = 0; coin < 3; ++coin)
             if (flags & (1 << coin)) events.bits[(base + coin) >> 5] |= 1U << ((base + coin) & 31);
-        if ((level.flags & 0x10) && (flags & COND_NORMAL))
+        if ((level.flags & 0x10) && (flags & COND_NORMAL)) {
+            if (!(events.bits[(base + 3) >> 5] & (1U << ((base + 3) & 31)))) coinSavePending = true;
             events.bits[(base + 3) >> 5] |= 1U << ((base + 3) & 31);
-        if ((level.flags & 0x20) && (flags & COND_SECRET))
+        }
+        if ((level.flags & 0x20) && (flags & COND_SECRET)) {
+            if (!(events.bits[(base + 4) >> 5] & (1U << ((base + 4) & 31)))) coinSavePending = true;
             events.bits[(base + 4) >> 5] |= 1U << ((base + 4) & 31);
+        }
     }
 }
 
@@ -239,7 +243,7 @@ extern "C" void APFilterPlayerState(void *actor, dStateBase_c **state, u32 *argu
 
 extern "C" bool APGate(int gate, void *arg) {
     if (gate == 111) return !gameplay; // Checkpoint growth only; activation/check stays native.
-    if (gate == 109) { APRecordPlayerDeath(arg); return true; }
+    if (gate == 109) { if (gameplay && arg == GetSpecificPlayerActor(0)) APTrapOnDeath(); APRecordPlayerDeath(arg); return true; }
     if (gate == 254) return true;
     if (gate == 255) { APStageTick(); return true; }
     if (gate == 108) { // Stock selection is a map operation, not a stage action.

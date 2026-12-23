@@ -1,4 +1,4 @@
-# Options (0.9.0)
+# Options (0.11.0)
 
 Options Creator uses these categories. Optional movement/interactable/entrance/checkpoint locks default to on.
 Super Mushroom, DeathLink and the thirty-ring option default to off. New generation is always gameplay;
@@ -43,24 +43,27 @@ Use Options Creator's normal **random** selection or `starting_world: random`.
 The standard Random toggle is selected by default (`StartingWorld.default = "random"`).
 There is no custom random_world entry. Path and world-access item locks are always enabled.
 
-world_progression accepts progressive (default) or open. Open makes regular
-routes available with the corresponding World Access item and grants tower-path
-rights; secret-exit paths still require their items. All fourteen worlds have their
-own Access items and blue hub pipes. World 7 enters at 7-4; the backward route
-toward 7-3 follows normal progression in progressive mode.
+world_progression is one choice with three mutually exclusive modes:
 
-lock_all_paths is a toggle, default false (**Lock All Paths**, World category).
-When enabled, every regular route between map points needs its own AP item:
-282 items cover 765 connected original path segments. Completing a level alone
-cannot open its next route. Existing secret-exit, tower and World Access gates
-keep their current items; the same segment is never assigned two path items.
-Shared walking in the pipe hub stays free. This option takes priority over
-world_progression: open, including its normally free tower rights. Route names
-refer to the physical map slots, independently of Level Shuffle. Unlabelled
-junctions are distinguished by a nearby course and junction number.
-As with the existing unlock pool, generation checks that enabled locations can
-hold all required items and shop currency; very sparse sanity settings may need
-more checks enabled. Reachability logic is still not implemented.
+- progressive (default): normal progression, with the existing secret/tower/world items.
+- progressive_path_locks (**Progressive + Path Locks**): additionally require an
+  AP item for each complete clear-controlled route. The 128 items cover 580
+  normal-clear-controlled segments; a normal clear alone cannot open its route.
+  Initially available segments do not get items. Fork arms have separate items,
+  while shared approaches open with either arm; native junction AND/OR rules
+  refer to the route items. Cross-map connections are included.
+- open: regular routes open with the corresponding World Access item, including
+  tower routes. Secret-exit paths retain their required items.
+
+The separate lock_all_paths YAML option has been removed. Older seed patches
+keep their original segment-item mapping. Shared hub walking and local paths
+from each world's first level to its blue pipe stay free in all modes, including
+legacy seeds. The hub's world entrance branches still require World Access.
+Route names refer to physical map slots independently of Level Shuffle, e.g.
+`3-Airship to 4-1 Path`. Secret names include the full course label, e.g.
+`1-8 Switch Shift Grove - Secret Exit Path`. Generation verifies enough locations are
+enabled for required items/shop currency. Reachability logic remains absent.
+All fourteen worlds have Access items and blue hub pipes. World 7 enters at 7-4.
 
 level_shuffle defaults to on. All 130 eligible courses mix, including towers,
 castles, bosses and all four switch palaces. Challenge/Toad houses, shops, Yoshi's House and World 8
@@ -76,15 +79,26 @@ short_trap_frequency, iceblock_trap_frequency, fast_timer_trap_frequency,
 darkness_trap_frequency, earthquake_trap_frequency and autoscroller_trap_frequency
 accepts low, medium or high. These are relative weights
 1, 2 and 4 within that fixed trap pool. They do not replace progression or shop
-currency. inverse_controls_duration controls active-level seconds (5-120).
+currency. inverse_controls_duration controls active-level seconds (5-600).
 
 Iceblock freezes Mario through the native damage-free ice state. Fast Timer
-doubles the countdown until leaving the course. Darkness reduces visibility to
-a soft spotlight for 60 active seconds; Earthquake shakes the screen for 30.
-Autoscroller forces rightward scrolling in wide zones or upward scrolling in tall
-zones for at most 180 active seconds, ending on course exit. It respects native
-scrolling/camera locks and waits for a scrollable zone. Repeated timed traps
-refresh their duration; Fast Timer does not stack into 4x speed.
+runs the countdown at 4x until native Time Up or a level clear; ordinary deaths
+and manual exits do not cancel it. Darkness, Earthquake, Autoscroller and Inverse
+Controls have their own active-level durations (5-600 seconds):
+
+- inverse_controls_duration: default 30.
+- darkness_duration: default 60.
+- earthquake_duration: default 30.
+- autoscroller_duration: default 180.
+
+Remaining duration pauses on the map and during native pause/demo states, carries
+into the next course, and ends on any level clear. Repeated receipts refresh the
+affected timer. These timers are session state, not persistent across restarting
+Dolphin. Time Attack is an immediate timer change; Iceblock retains its native
+break/escape lifecycle rather than using an AP map-persistent timer.
+Autoscroller moves right in wide zones or up in tall zones, with bounded camera
+position and a final view-matrix update. It preserves native rail state and yields
+to external cinematic camera locks. Fast Timer never stacks into 16x speed.
 
 Extra Hit is filler (5% of non-trap filler weight). It banks one normal hit,
 replacing power loss/death with native damage invulnerability. Unused charges

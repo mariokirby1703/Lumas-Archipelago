@@ -184,5 +184,17 @@
     "gate": 254,
     "original": "9421ffc0",
     "after": "APAfterRoulettePrize"
+  },
+  {
+    "name": "BambooClimb",
+    "address": 2148745968,
+    "gate": 16,
+    "original": "9421fff0"
+  },
+  {
+    "name": "PipeCannon",
+    "address": 2148793120,
+    "gate": 33,
+    "original": "9421ffe0"
   }
 ]

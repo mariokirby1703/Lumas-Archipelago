@@ -39,7 +39,9 @@ def validate_manifest(data):
                 if type(value) is not int or value < 0 or value >> width:
                     raise ValueError(f"Invalid {name} mask.")
             for name, low, high, default in (("starting_world", 1, 14, 1),
-                                              ("inverse_controls_duration", 5, 120, 30)):
+                                              ("path_layout", 1, 2, 1),
+                                              ("inverse_controls_duration", 5, 600, 30), ("darkness_duration", 5, 600, 60),
+                                              ("earthquake_duration", 5, 600, 30), ("autoscroller_duration", 5, 600, 180)):
                 value = slot.get(name, default)
                 if type(value) is not int or not low <= value <= high:
                     raise ValueError(f"Invalid {name}.")

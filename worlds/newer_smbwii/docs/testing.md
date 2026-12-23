@@ -1,4 +1,74 @@
-# Current validation: 0.6.3
+# Current validation: 0.11.0
+
+## 0.11.0 pipe visuals and clear-controlled routes
+
+Software previews of the actual supplied textures verify the rounded hub corners
+and curated autumn trees/fences, normal tree/shells, star posts/gear, varied
+crystals, Bob-ombs/blasters and single speech bubble. This is not a Dolphin render.
+Geometry regressions check walk/jump/PIPE order, rim/portal/sprite alignment,
+marker clearance, reciprocal entrances, free shared hub topology and map caching.
+Route tests cover independent 1-2 fork arms, cross-map airship naming, no overlap
+with secret gates/free blue connectors, and preservation of old high item bits.
+Emitted PAL2 tests compare all generated junction predicates against an independent
+evaluator for empty, full, single-item and deterministic mixed masks. Existing
+native hook and legacy-path suites also run. A Dolphin playtest is still needed
+for the final in-game layering and pipe movement.
+
+Final build 82a59f3e5b7be1305d2a206f5dd240cd: all 24 variant binaries compiled.
+167 Python tests passed (4 playable-output tests deselected; 11,659 subtests).
+126,705 emitted PAL2 cases passed: 118,932 grouped-route predicates/connectors,
+4,607 general hooks, 2,460 legacy path cases, 670 trap cases and 36 regressions.
+No playable seed/seed patch was generated and no running installation was changed.
+
+## 0.10.3 shuffled airship post-clear crash
+
+Read-only inspection mapped the reported PC 0x80e198f8 in build
+fb3e7dd8867ae6dc903999003d0e138e to startMovementTo reading path->isAvailable
+through a null pointer. The post-clear endLevels table still used the original
+airship/fortress course ID and direction on shuffled map slots. Both native
+auto-walk entry points now defer to AP gameplay, and startMovementTo rejects null
+paths. Native regressions execute null and locked path calls without changing
+movement state. The updated payload requires Prepare Seed and a Dolphin restart;
+the existing seed remains compatible. Recovery has not been playtested in Dolphin.
+
+## 0.10.2 Dolphin reconnect
+
+Read-only inspection confirmed a live, matching native mailbox while the old client
+kept reporting an unreadable MEM1 header after launching Dolphin. The reader now
+unhooks stale mappings and clears cached session/ability synchronization state on
+memory read errors. Regression tests cover header and mailbox failures followed
+by automatic recovery without memory writes, plus the local `/rehook` command.
+The native game payload is unchanged; live recovery with the updated client still
+needs user verification after restarting that client.
+
+## 0.10.1 consolidated progression choice
+
+92 targeted Python tests passed (one playable output test deselected, 8,080
+subtests). Coverage includes all three choice flags, route-item pool inclusion,
+tower behavior, World A starting access and legacy explicit path-lock flags.
+Options Creator displays Progressive, Progressive + Path Locks, Open in that
+order and has no separate path-lock toggle. YAML uses progressive_path_locks.
+Native code/build remains `fb3e7dd8867ae6dc903999003d0e138e`; the settings encoder
+selects existing native flags. No new seed or playable patch was generated.
+
+
+## 0.10.0 reported gameplay regressions
+
+Native build `fb3e7dd8867ae6dc903999003d0e138e`: all 24 variant binaries compiled.
+Python: 154 passed, four playable output-generation tests intentionally deselected,
+11,657 subtests. Emitted PAL2 suites: 4,607 existing cases, 670 trap cases,
+2,460 regular-path cases and 34 new regression cases (7,771 total). New tests
+exercise save queuing/rollback restoration, disconnected-island reachability,
+bamboo/cannon entry gates, map/death/clear trap lifetimes, final camera-matrix
+translation and circular fully opaque darkness. Engine/graphics calls use doubles.
+Independent duration words, the fourteen-stop hub order, reciprocal portals,
+foreground destination layers and nonempty conditional world landmarks pass the
+Python checks. Map generator version 6 invalidates old prepared layouts. A static
+software preview of the hub was inspected from the player's supplied resources;
+it is not a Dolphin render. Dolphin was not running for a live playtest, so actual
+camera/render behavior and complete course returns still require confirmation.
+No playable seed/patch was generated, installed APWorld replaced or game restarted.
+
 
 ## 0.9.0 all-path locks
 

@@ -18,8 +18,7 @@ Newer Super Mario Bros. Wii:
   flagpole_tip_sanity: true
   roulette_block_sanity: true
   # World; path/world access items and special power-up locks are always enabled.
-  world_progression: progressive
-  lock_all_paths: false
+  world_progression: progressive  # progressive / progressive_path_locks / open
   starting_world: random
   level_shuffle: true
   # Traps: percentage controls total count; frequencies set relative weights.
@@ -33,6 +32,9 @@ Newer Super Mario Bros. Wii:
   earthquake_trap_frequency: medium
   autoscroller_trap_frequency: medium
   inverse_controls_duration: 30
+  darkness_duration: 60
+  earthquake_duration: 30
+  autoscroller_duration: 180
   # Miscellaneous
   music_shuffle: true
   death_link: false

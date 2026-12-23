@@ -57,7 +57,7 @@ def main():
     # Add only documented PAL symbols; makeGame's existing address mapper produces all variants.
     symbols.update(APStartInfo=0x80315E90, APStageFlags=0x8042A4E0, APCollectionCoins=0x803744B0,
                    APPlayerIsStatus=0x80056CF0, APSetTimer=0x800E3A00, APIncCoin=0x80060250,
-                   APPlayerInDemo=0x8004DD00, APSetStar=0x80145C90, APEndStar=0x80145D90, APForcedDamage=0x80146310)
+                   APTrapDrawPriority=0x802577B0, APPlayerInDemo=0x8004DD00, APSetStar=0x80145C90, APEndStar=0x80145D90, APForcedDamage=0x80146310)
     symbols.update(APBaseWalkState=0x8035455C, APBaseCrouchState=0x8035469C, APMarioCrouchState=0x8037602C,
                    APBaseSlipState=0x803546DC, APMarioSlipState=0x803760AC)
     linker = (source / "Kamek/kamek_pal.x").read_text()
@@ -77,9 +77,9 @@ def main():
     if special.count(low_gravity) != 1:
         raise RuntimeError('Space gravity integration marker changed')
     special = special.replace(low_gravity, '\t\t\t\t\tAPSetSpaceGravity(true);')
-    special = 'extern \"C\" void APResetLevelTraps();\n' + special
+    special = 'extern \"C\" void APLeaveLevelTraps();\n' + special
     special = special.replace('bool ResetAfterLevel(bool didItWork) {',
-        'bool ResetAfterLevel(bool didItWork) {\n\tAPResetLevelTraps();\n\tAPSetSpaceGravity(false);')
+        'bool ResetAfterLevel(bool didItWork) {\n\tAPLeaveLevelTraps();\n\tAPSetSpaceGravity(false);')
     special = special.replace('\t\t\t\tMarioDescentRate = -4;',
         '\t\t\t\tAPSetSpaceGravity(false);\n\t\t\t\tMarioDescentRate = -4;')
     special = special.replace('\t\t\t\t\tMarioDescentRate = 0.5;',
@@ -109,8 +109,8 @@ def main():
     marker = 'bool dKPNode_s::isUnlocked() {'
     if mapdata.count(marker) != 1:
         raise RuntimeError("Seed starting-node availability marker changed")
-    (kamek / "src/koopatlas/mapdata.cpp").write_text('extern bool APStartingNodeUnlocked(struct dKPNode_s*);\n' + mapdata.replace(
-        marker, marker + '\n\tif (APStartingNodeUnlocked(this)) return true;'))
+    (kamek / "src/koopatlas/mapdata.cpp").write_text('extern \"C\" int APNodeAvailability(struct dKPNode_s*);\n' + mapdata.replace(
+        marker, marker + '\n\tint apAvailability = APNodeAvailability(this);\n\tif (apAvailability >= 0) return apAvailability != 0;'))
     mapdata_path = kamek / "src/koopatlas/mapdata.cpp"
     mapdata = mapdata_path.read_text()
     marker_shuffle = "\t// before we finish here, create the Node Extra classes"
@@ -124,9 +124,19 @@ def main():
         raise RuntimeError("Level origin marker changed")
     path_source = 'extern bool APLevelShuffleEnabled();\nextern void APRememberLevelOrigin(int,int);\n' + path_source.replace(
         marker_origin, '\t\tAPRememberLevelOrigin(dScKoopatlas_c::instance->currentMapID, pathLayer->findNodeID(currentNode));\n' + marker_origin)
-    # Hard-coded tower exit directions refer to vanilla physical positions.
+    # Native fortress/airship auto-walking uses content IDs and hard-coded
+    # directions. Neither matches shuffled slots, and AP route items must remain
+    # authoritative even without shuffle. Disable both native entry points.
     path_source = path_source.replace('afterFortressMode = ((wm->settings & 0x20000) != 0);',
-        'afterFortressMode = !APLevelShuffleEnabled() && ((wm->settings & 0x20000) != 0);')
+        'afterFortressMode = !APUseWorldAccess() && ((wm->settings & 0x20000) != 0);')
+    marker_auto_walk = 'if (shouldRequestSave && !checkedForMoveAfterEndLevel) {'
+    marker_movement = 'void dWMPathManager_c::startMovementTo(dKPPath_s *path) {'
+    if path_source.count(marker_auto_walk) != 1 or path_source.count(marker_movement) != 1:
+        raise RuntimeError('Native post-clear movement integration marker changed')
+    path_source = path_source.replace(marker_auto_walk,
+        'if (shouldRequestSave && !checkedForMoveAfterEndLevel && !APUseWorldAccess()) {')
+    path_source = path_source.replace(marker_movement,
+        marker_movement + '\n\tif (!path) return; // A shuffled slot may have no exit in the native direction.')
     marker_hub = '\t\t\t\tif (wzHack) {'
     if path_source.count(marker_hub) != 1:
         raise RuntimeError('Hub world-label integration marker changed')
@@ -193,6 +203,24 @@ def main():
         raise RuntimeError("Stage overlay integration marker changed")
     (kamek / "src/apDebug.cpp").write_text('extern "C" void APDrawTrapOverlay();\n' + debug_draw.replace(
         marker, marker + '\n\tAPDrawTrapOverlay();'))
+    # Automatic save prompts become persistent queued saves. Keep unrelated
+    # quit/continue confirmation windows intact.
+    core_path = kamek / "src/koopatlas/core.cpp"
+    core = core_path.read_text()
+    core = 'extern "C" bool APSkipSavePrompt();\nextern "C" void APRefreshAllMapMarkers();\n' + core
+    for marker in ('void dScKoopatlas_c::showSaveWindow() {', 'void dScKoopatlas_c::executeState_SaveOpen() {',
+                   'void dScKoopatlas_c::executeState_QuickSaveOpen() {'):
+        if core.count(marker) != 1: raise RuntimeError('Save prompt integration changed')
+        action = 'if (APSkipSavePrompt()) { state.setState(&StateID_Normal); hud->unhideAll(); return; }'
+        core = core.replace(marker, marker + '\n\t' + action)
+    core = core.replace('wm->pathManager.setup();', 'wm->pathManager.setup();\n\tAPRefreshAllMapMarkers();')
+    core_path.write_text(core)
+    path_file = kamek / "src/koopatlas/pathmanager.cpp"
+    body = path_file.read_text()
+    marker = 'SaveBlock *save = GetSaveFile()->GetBlock(-1);'
+    # First occurrence belongs to path-manager setup, before unlock conditions.
+    body = body.replace(marker, marker + '\n\tAPRestoreLevelFacts(save);\n\tAPCourseReturned(LastPowerupStoreType == BEAT_LEVEL && LastLevelPlayed[0] < 0x80);', 1)
+    path_file.write_text('extern "C" void APRestoreLevelFacts(struct SaveBlock*);\nextern "C" void APCourseReturned(bool);\n' + body)
     log_path = ROOT / "local/combined-build.log"
     with log_path.open("w") as log:
         result = subprocess.run([sys.executable, "makeGame.py", "NewerProject.yaml"], cwd=kamek,
@@ -209,7 +237,7 @@ def main():
     manifest = {"protocol_version": 1, "build_id": build_id.hex(), "upstream_commit": expected,
                 # Schema 2 defaults still expose the same 788 checks. The extra
                 # thirty rings are opt-in, so existing 0.3.0 seeds retain identity.
-                "compatible_seed_builds": ["caa7a4adbdc1abab00e3dafb2e551746", "ea2c9595250aae7a6e743a700f78bfa2", "5390126fe1b2084031829606ccebdad1", "3fad2397019aa8a12c21f4849568ec32", "7abe249c51dcb90125ad359e50a60d2d", "2a005bfb0799d1dd714de447149195a8", "fdb9c061e868a18ba670a001873a8496", "22e5514a2c50cc643af7c20abbd677e5", "8c2d57f23303effc6cbdca9db3247b9a", "56ebab77730cdc2aa64ba9e3f82a4aee", "e97132a8d23f7803258587615c5b69c5", "802ee176885bc070ea25ede618b9d710", "c46e6ea7a04c539a27dd711e72471d75", "3da8031fa6171be4bfb4cf30b14c9553", "d11b2f9261138471ed05e9a441e08619", "3c84dc32ac19a2a7ad24ff9bd77d13ca",
+                "compatible_seed_builds": ["927ebbf32f69eba81e0f4e9380398a03", "fb3e7dd8867ae6dc903999003d0e138e", "a4958a5a0009611052d3c14258fd30a8", "caa7a4adbdc1abab00e3dafb2e551746", "ea2c9595250aae7a6e743a700f78bfa2", "5390126fe1b2084031829606ccebdad1", "3fad2397019aa8a12c21f4849568ec32", "7abe249c51dcb90125ad359e50a60d2d", "2a005bfb0799d1dd714de447149195a8", "fdb9c061e868a18ba670a001873a8496", "22e5514a2c50cc643af7c20abbd677e5", "8c2d57f23303effc6cbdca9db3247b9a", "56ebab77730cdc2aa64ba9e3f82a4aee", "e97132a8d23f7803258587615c5b69c5", "802ee176885bc070ea25ede618b9d710", "c46e6ea7a04c539a27dd711e72471d75", "3da8031fa6171be4bfb4cf30b14c9553", "d11b2f9261138471ed05e9a441e08619", "3c84dc32ac19a2a7ad24ff9bd77d13ca",
                                            "bcf989a3a1a73c556d55c262ad997667", "58acb31d8f47b7d3e974a5666ee4193a"],
                 "status": "experimental; compiled, not Dolphin validated", "files": {
                     name: hashlib.sha256((output / name).read_bytes()).hexdigest() for name in binary_names}}

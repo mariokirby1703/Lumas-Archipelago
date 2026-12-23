@@ -104,163 +104,163 @@
       "world": 9
     },
     {
-      "name": "1 Timber Tower - Tower Path",
+      "name": "1-Tower to 1-5 Path",
       "kind": "tower",
       "world": 0,
       "level": 14
     },
     {
-      "name": "1 Rainshed Pond - Secret Exit Path",
+      "name": "1-6 Rainshed Pond - Secret Exit Path",
       "kind": "secret",
       "world": 0,
       "level": 5
     },
     {
-      "name": "1 Switch Shift Grove - Secret Exit Path",
+      "name": "1-8 Switch Shift Grove - Secret Exit Path",
       "kind": "secret",
       "world": 0,
       "level": 7
     },
     {
-      "name": "2 Pipeline Tower - Tower Path",
+      "name": "2-Tower to 2-5 Path",
       "kind": "tower",
       "world": 1,
       "level": 14
     },
     {
-      "name": "2 Barrelband Wilds - Secret Exit Path",
+      "name": "2-5 Barrelband Wilds - Secret Exit Path",
       "kind": "secret",
       "world": 1,
       "level": 4
     },
     {
-      "name": "6 Fog Cemetery - Secret Exit Path",
+      "name": "6-3 Fog Cemetery - Secret Exit Path",
       "kind": "secret",
       "world": 5,
       "level": 2
     },
     {
-      "name": "3 Burnblaze Tower - Tower Path",
+      "name": "3-Tower to 3-5 Path",
       "kind": "tower",
       "world": 2,
       "level": 14
     },
     {
-      "name": "3 Butterwood Crossing - Secret Exit Path",
+      "name": "3-3 Butterwood Crossing - Secret Exit Path",
       "kind": "secret",
       "world": 2,
       "level": 1
     },
     {
-      "name": "C Clockwork Tower - Tower Path",
+      "name": "C-Tower to 7-2 Path",
       "kind": "tower",
       "world": 9,
       "level": 24
     },
     {
-      "name": "2 Pillar Pass - Secret Exit Path",
+      "name": "2-9 Pillar Pass - Secret Exit Path",
       "kind": "secret",
       "world": 1,
       "level": 8
     },
     {
-      "name": "6 Cawcaw Treeway - Secret Exit Path",
+      "name": "6-6 Cawcaw Treeway - Secret Exit Path",
       "kind": "secret",
       "world": 5,
       "level": 5
     },
     {
-      "name": "7 Shy Guy Peaks - Secret Exit Path",
+      "name": "7-1 Shy Guy Peaks - Secret Exit Path",
       "kind": "secret",
       "world": 6,
       "level": 0
     },
     {
-      "name": "6 Spookloft Tower - Tower Path",
+      "name": "6-Tower to 6-4 Path",
       "kind": "tower",
       "world": 5,
       "level": 14
     },
     {
-      "name": "4 Blossom Tower - Tower Path",
+      "name": "4-Tower to 4-5 Path",
       "kind": "tower",
       "world": 3,
       "level": 14
     },
     {
-      "name": "5 Snowfall Peak - Secret Exit Path",
+      "name": "5-5 Snowfall Peak - Secret Exit Path",
       "kind": "secret",
       "world": 4,
       "level": 4
     },
     {
-      "name": "5 Crystalfrost Tower - Tower Path",
+      "name": "5-Tower to 5-6 Path",
       "kind": "tower",
       "world": 4,
       "level": 14
     },
     {
-      "name": "4 Hilltop Town - Secret Exit Path",
+      "name": "4-A Hilltop Town - Secret Exit Path",
       "kind": "secret",
       "world": 3,
       "level": 5
     },
     {
-      "name": "4 Petal Lake - Secret Exit Path",
+      "name": "4-4 Petal Lake - Secret Exit Path",
       "kind": "secret",
       "world": 3,
       "level": 3
     },
     {
-      "name": "5 Magma Iceburrow - Secret Exit Path",
+      "name": "5-8 Magma Iceburrow - Secret Exit Path",
       "kind": "secret",
       "world": 4,
       "level": 8
     },
     {
-      "name": "7 Asteroid Belt - Secret Exit Path",
+      "name": "7-5 Asteroid Belt - Secret Exit Path",
       "kind": "secret",
       "world": 6,
       "level": 4
     },
     {
-      "name": "7 Electron Tower - Tower Path",
+      "name": "7-Tower to 7-5 Path",
       "kind": "tower",
       "world": 6,
       "level": 14
     },
     {
-      "name": "8 Factory Tower - Tower Path",
+      "name": "8-Tower to 8-4 Path",
       "kind": "tower",
       "world": 7,
       "level": 14
     },
     {
-      "name": "8 Pendulum Tower - Tower Path",
+      "name": "8-Tower 2 to 8-8 Path",
       "kind": "tower",
       "world": 7,
       "level": 15
     },
     {
-      "name": "A Appletree Woods - Secret Exit Path",
+      "name": "A-2 Appletree Woods - Secret Exit Path",
       "kind": "secret",
       "world": 9,
       "level": 1
     },
     {
-      "name": "A Goldbuzz Forest - Secret Exit Path",
+      "name": "A-A Goldbuzz Forest - Secret Exit Path",
       "kind": "secret",
       "world": 9,
       "level": 3
     },
     {
-      "name": "B Pintsized Plains - Secret Exit Path",
+      "name": "B-2 Pintsized Plains - Secret Exit Path",
       "kind": "secret",
       "world": 9,
       "level": 6
     },
     {
-      "name": "D Toxic Wigglershaft - Secret Exit Path",
+      "name": "D-2 Toxic Wigglershaft - Secret Exit Path",
       "kind": "secret",
       "world": 9,
       "level": 11

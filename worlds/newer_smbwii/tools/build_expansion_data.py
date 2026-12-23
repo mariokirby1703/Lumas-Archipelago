@@ -58,7 +58,8 @@ def read_map(name):
     paths = []
     for i in range(pc):
         off = u32(data, pp+i*4)
-        paths.append(dict(id=i, start=offsets.index(u32(data, off)), end=offsets.index(u32(data, off+4))))
+        paths.append(dict(id=i, start=offsets.index(u32(data, off)), end=offsets.index(u32(data, off+4)),
+                          available=data[off+16]))
     pos = u32(data, 24)
 
     def expression():

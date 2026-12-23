@@ -78,19 +78,20 @@ class StartingWorld(Choice):
     option_world_e = 14
     default = "random"
 
-class LockAllPaths(Toggle):
-    """Require AP items for every regular route between world-map points, in
-    addition to the existing secret/tower/world locks. Overrides Open progression.
-    Connected segments share one route item. Shared pipe-hub walking stays free."""
-    display_name = "Lock All Paths"
-
 class WorldProgression(Choice):
-    """Progressive keeps normal level progression. Open makes a world's regular
-    routes available with its World Access item. Secret-exit paths still need their items."""
+    """Progressive keeps normal level progression. Progressive + Path Locks also
+    requires AP route items for ordinary paths. Open enables regular routes with
+    World Access; secret-exit paths still require their items. Shared hub walking
+    stays free in every mode."""
     display_name = "World Progression"
     option_progressive = 0
-    option_open = 1
+    option_progressive_path_locks = 2
+    option_open = 1  # Retain the numeric value used by existing seed patches.
     default = 0
+
+    @classmethod
+    def get_option_name(cls, value):
+        return {0: "Progressive", 2: "Progressive + Path Locks", 1: "Open"}[value]
 
 class TrapPercentage(Range):
     """Percentage of ordinary filler replaced by traps. Progression and AP shop currency are preserved."""
@@ -126,28 +127,45 @@ class IceblockTrapFrequency(TrapFrequency):
     display_name = "Iceblock Trap Frequency"
 
 class FastTimerTrapFrequency(TrapFrequency):
-    """Relative frequency of a doubled level timer until leaving the course."""
+    """Relative frequency of a 4x level timer until Time Up or a level clear."""
     display_name = "Fast Timer Trap Frequency"
 
 class DarknessTrapFrequency(TrapFrequency):
-    """Relative frequency of reduced visibility for 60 active level seconds."""
+    """Relative frequency of reduced visibility for the configured Darkness Duration."""
     display_name = "Darkness Trap Frequency"
 
 class EarthquakeTrapFrequency(TrapFrequency):
-    """Relative frequency of screen shakes for 30 active level seconds."""
+    """Relative frequency of screen shakes for the configured Earthquake Duration."""
     display_name = "Earthquake Trap Frequency"
 
 class AutoscrollerTrapFrequency(TrapFrequency):
-    """Relative frequency of forced scrolling for up to 180 active level seconds.
-    Uses the current zone orientation; native autoscrollers and locked cameras take priority."""
+    """Relative frequency of forced scrolling for the configured Autoscroller Duration.
+    Uses the current zone orientation and yields to cinematic camera locks."""
     display_name = "Autoscroller Trap Frequency"
 
 class InverseControlsDuration(Range):
-    """Inverse-control duration in active level seconds, paused on the world map."""
+    """Inverse-control duration in active level seconds. Pauses on the map; ends on a level clear."""
     display_name = "Inverse Controls Duration"
     range_start = 5
-    range_end = 120
+    range_end = 600
     default = 30
+
+class DarknessDuration(Range):
+    """Darkness duration in active level seconds. Pauses on the map; ends on a level clear."""
+    display_name = "Darkness Duration"
+    range_start = 5
+    range_end = 600
+    default = 60
+
+class EarthquakeDuration(DarknessDuration):
+    """Earthquake duration in active level seconds. Pauses on the map; ends on a level clear."""
+    display_name = "Earthquake Duration"
+    default = 30
+
+class AutoscrollerDuration(DarknessDuration):
+    """Autoscroller duration in active level seconds. Pauses on the map; ends on a level clear."""
+    display_name = "Autoscroller Duration"
+    default = 180
 
 @dataclass
 class NewerSMBWOptions(PerGameCommonOptions):
@@ -167,7 +185,6 @@ class NewerSMBWOptions(PerGameCommonOptions):
     death_link: DeathLink
     starting_world: StartingWorld
     world_progression: WorldProgression
-    lock_all_paths: LockAllPaths
     trap_percentage: TrapPercentage
     time_attack_trap_frequency: TimeAttackTrapFrequency
     inverse_controls_trap_frequency: InverseControlsTrapFrequency
@@ -178,3 +195,6 @@ class NewerSMBWOptions(PerGameCommonOptions):
     earthquake_trap_frequency: EarthquakeTrapFrequency
     autoscroller_trap_frequency: AutoscrollerTrapFrequency
     inverse_controls_duration: InverseControlsDuration
+    darkness_duration: DarknessDuration
+    earthquake_duration: EarthquakeDuration
+    autoscroller_duration: AutoscrollerDuration

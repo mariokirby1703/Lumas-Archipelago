@@ -1,10 +1,12 @@
 import json
 import struct
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from test.bases import WorldTestBase
 from ..Items import (GAME, BASE_PATH_ITEMS, PATH_ITEMS, PATH_BITS, REGULAR_PATHS,
                      REGULAR_PATH_ITEMS, MAP_DATA, progression_snapshot)
-from ..Options import LockAllPaths
+from ..Options import WorldProgression, NewerSMBWOptions
 from ..protocol import settings_bytes, EXTENDED_EVENT_SIZE
 from ..client.memory import GameMemory
 from .test_gameplay import GameplayEngine, manifest
@@ -26,16 +28,85 @@ class ExtendedEngine(GameplayEngine):
 
 
 class AllPathsDataTest(unittest.TestCase):
+    def test_legacy_high_route_bit_survives_new_smaller_catalogue(self):
+        from ..Items import PATH_BIT_COUNT
+        from ..client.journal import Journal
+        bit=len(BASE_PATH_ITEMS)+281
+        self.assertGreaterEqual(bit,len(PATH_ITEMS))
+        self.assertEqual(PATH_BIT_COUNT,323)
+        self.assertEqual(progression_snapshot([0x4E560000+281])[0],1<<bit)
+        with TemporaryDirectory() as directory:
+            path=Path(directory)/'journal.json'
+            journal=Journal(path,manifest());journal.data['paths']=1<<bit;journal.save()
+            self.assertEqual(Journal(path,manifest()).data['paths'],1<<bit)
+
+    def test_fork_routes_share_approach_but_gate_each_destination(self):
+        from ..map_patch import MapFile
+        root=Path(__file__).resolve().parents[1]
+        path=root/'notes/Newer Super Mario Bros Wii Mod Files/NewerSMBW/Maps/YoshiIsland.kpbin.LZ'
+        if not path.exists():self.skipTest('Optional original Newer map unavailable')
+        m=MapFile(path.read_bytes())
+        rules=json.loads((root/'data/regular_path_rules.json').read_text())
+        def evaluate(expr,mask):
+            if 'bit' in expr:return bool(mask&(1<<expr['bit']))
+            values=[evaluate(t,mask) for t in expr['terms']]
+            return all(values) if expr['kind']=='and' else any(values)
+        def reachable(mask):
+            available={i:bool(m.data[p+16]) for i,p in enumerate(m.paths)}
+            for r in MAP_DATA['paths']:
+                if r['map']==0:available[r['path']]=bool(mask&(1<<r['bit']))
+            for r in rules:
+                if r['map']==0:
+                    for p in r['paths']:available[p]=evaluate(r['expression'],mask)
+            for r in MAP_DATA['blue_routes']:
+                if r['map']==0:available[r['path']]=True
+            seen={m.nodes[7]};queue=list(seen)
+            while queue:
+                node=queue.pop()
+                for i,p in enumerate(m.paths):
+                    if not available[i] or node not in(m.u(p),m.u(p+4)):continue
+                    other=m.u(p+4) if m.u(p)==node else m.u(p)
+                    if other not in seen:seen.add(other);queue.append(other)
+            return seen
+        left=1<<PATH_BITS[PATH_ITEMS['1-2 to 1-3 Path']]
+        right=1<<PATH_BITS[PATH_ITEMS['1-2 to 1-4 Path']]
+        self.assertIn(m.nodes[15],reachable(left));self.assertNotIn(m.nodes[17],reachable(left))
+        self.assertIn(m.nodes[17],reachable(right));self.assertNotIn(m.nodes[15],reachable(right))
+        self.assertTrue({m.nodes[15],m.nodes[17]}<=reachable(left|right))
+
+    def test_choice_modes_and_legacy_patch_flags(self):
+        for choice, expected in ((0, 0), (2, 4096), (1, 256)):
+            data = settings_bytes({'slot_data': {'world_progression': choice}})
+            self.assertEqual(struct.unpack_from('>I', data, 16)[0] & (256 | 4096), expected)
+        for old_mode in (0, 1):
+            data = settings_bytes({'slot_data': {'world_progression': old_mode, 'lock_all_paths': True}})
+            self.assertTrue(struct.unpack_from('>I', data, 16)[0] & 4096)
+
     def test_routes_have_one_item_without_overlapping_special_paths(self):
-        self.assertEqual(LockAllPaths.default, 0)
-        self.assertEqual(len(REGULAR_PATH_ITEMS), 282)
+        self.assertEqual(WorldProgression.default, 0)
+        self.assertNotIn("lock_all_paths", NewerSMBWOptions.type_hints)
+        self.assertEqual(list(WorldProgression.name_lookup.values()), ["progressive", "progressive_path_locks", "open"])
+        self.assertEqual(WorldProgression.get_option_name(2), "Progressive + Path Locks")
+        self.assertEqual(len(REGULAR_PATH_ITEMS), 128)
         self.assertEqual(len(PATH_ITEMS), len(BASE_PATH_ITEMS) + len(REGULAR_PATH_ITEMS))
         existing = {(row['map'], row['path']) for row in MAP_DATA['paths']}
-        added = [(row['map'], path) for row in REGULAR_PATHS for path in row['paths']]
+        rules = json.loads(__import__('pkgutil').get_data('worlds.newer_smbwii', 'data/regular_path_rules.json'))
+        added = [(row['map'], path) for row in rules for path in row['paths']]
         self.assertEqual(len(added), len(set(added)))
         self.assertFalse(existing & set(added))
+        self.assertFalse({(r['map'],r['path']) for r in MAP_DATA['blue_routes']} & set(added))
         self.assertFalse(any(mid == 13 for mid, _ in added))
-        self.assertIn('6-1 Bonechill Shaft to 6-2 Pumpkin Road - Path', REGULAR_PATH_ITEMS)
+        self.assertIn('6-1 to 6-2 Path', REGULAR_PATH_ITEMS)
+        self.assertIn('3-Airship to 4-1 Path', REGULAR_PATH_ITEMS)
+        self.assertIn('1-8 Switch Shift Grove - Secret Exit Path', BASE_PATH_ITEMS)
+        self.assertFalse(any('Junction' in name or ' - Path' in name for name in REGULAR_PATH_ITEMS))
+        for rule in rules:
+            def validate(expr):
+                if 'bit' in expr:self.assertLess(expr['bit'],len(PATH_ITEMS))
+                else:
+                    self.assertIn(expr['kind'],('and','or'))
+                    for term in expr['terms']:validate(term)
+            validate(rule['expression'])
         codes = list(REGULAR_PATH_ITEMS.values())
         self.assertEqual(PATH_BITS[codes[0]], len(BASE_PATH_ITEMS))
         self.assertEqual(progression_snapshot(codes)[0], sum(1 << PATH_BITS[code] for code in codes))
@@ -80,11 +151,12 @@ class AllPathsOffTest(WorldTestBase):
 
 class AllPathsOnTest(WorldTestBase):
     game = GAME
-    options = dict(lock_all_paths=True, starting_world='world_6', accessibility='minimal')
+    options = dict(world_progression='progressive_path_locks', starting_world='world_6', accessibility='minimal')
 
     def test_on_adds_every_route_once_and_sets_native_flag(self):
         slot = self.world.fill_slot_data()
         self.assertTrue(slot['lock_all_paths'])
+        self.assertEqual(slot['path_layout'], 2)
         flags = struct.unpack_from('>I', settings_bytes({'slot_data': slot}), 16)[0]
         self.assertTrue(flags & 4096)
         names = [item.name for item in self.multiworld.itempool]
@@ -97,8 +169,8 @@ class AllPathsOnTest(WorldTestBase):
         self.assertLessEqual(len(json.dumps(data).encode()), MAX_MANIFEST)
 
 
-class AllPathsOverridesOpenTest(AllPathsOnTest):
-    options = dict(lock_all_paths=True, world_progression='open', starting_world='world_a', accessibility='minimal')
+class ProgressivePathLocksStartingWorldATest(AllPathsOnTest):
+    options = dict(world_progression='progressive_path_locks', starting_world='world_a', accessibility='minimal')
 
     def test_tower_routes_stay_item_gated(self):
         slot = self.world.fill_slot_data()

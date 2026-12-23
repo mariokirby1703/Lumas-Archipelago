@@ -1,12 +1,23 @@
 # Newer AP mailbox protocol 1
 
+0.10.0 retains main protocol 1, event extension v4/4296 bytes and the 64-byte
+APSettings.bin. Former reserved settings words 52/56/60 now store Darkness,
+Earthquake and Autoscroller durations in frames; the existing inverse duration
+stays at 48. A zero value keeps the legacy duration fallback. The route-item bits
+and event indices do not change. Trap remaining times stay in module state across
+map visits, and course-return state distinguishes a real clear from hub travel.
+Native save recovery reuses observed event bits; no synthetic network locations
+or new persistent Wii save fields are introduced.
+
+
 0.9.0 keeps main protocol 1 (128 bytes) and APSettings.bin at 64 bytes. Settings
 flag 4096 enables regular route locks. NSMWAPE1 version 4 is **4296 bytes**; the
 first 4168 bytes preserve every v3 offset. Sixteen u32 request words are appended
 at 4168 and sixteen applied words at 4232. Each word stores path bits
 64 + 32*word through 95 + 32*word, least-significant bit first. The original
-low/high fields still store bits 0-63. The current catalogue uses 323 total bits
-(41 special/world rights, 282 regular routes); the storage capacity is 576 bits.
+low/high fields still store bits 0-63. The reserved legacy range is 323 bits
+(41 special/world rights and 282 legacy regular routes); the capacity is 576 bits.
+New layout-2 seeds use 169 of those bits: 41 base rights and 128 complete routes.
 All words remain big endian. Progression requests use the same zero-commit/write/
 nonzero-commit/acknowledgement ordering as existing masks. Visual refresh compares
 all appended applied words as well as the original two. The client accepts v3
@@ -119,3 +130,13 @@ The client validates version/size/session before writing only the request word.
 The client uses CommonClient's DeathLink tags/Bounce API, deduplicates received
 source/time pairs, and journals its outgoing counter before sending. Counter
 baselines survive a client restart; disconnected/stale deaths are not replayed.
+
+## Clear-controlled route layout (0.11.0)
+
+The 64-byte settings file reserves flags bit 13 (8192) for path_layout=2. It
+selects clear-controlled route predicates instead of the legacy segment table;
+bit 12 (4096) still enables optional ordinary route locks. Both layouts keep the
+same numeric item/transport bit range and 4296-byte gameplay mailbox. The client
+continues accepting all 323 legacy bits in journals and writes, even though new
+generation exposes fewer route items. Local blue-pipe connectors are exempt from
+both lock tables; hub entry branches still use the corresponding world bits.

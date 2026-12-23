@@ -1,10 +1,10 @@
-"""Catalogue contiguous original map routes; preserve existing special path IDs."""
+"""Legacy catalogue extractor; the default entry point builds clear-based routes."""
 import collections
 import json
 from build_expansion_data import ROOT, read_map
 
 
-def build():
+def build_legacy():
     catalogue = json.loads((ROOT/'data/map_catalogue.json').read_text(encoding='utf-8'))
     levels = {(r['world_slot'], r['level_slot']): r for r in
               json.loads((ROOT/'data/level_catalogue.json').read_text(encoding='utf-8'))}
@@ -71,9 +71,10 @@ def build():
         assert seen == {p['id'] for p in edges}
     assert len(catalogue['rights']) + len(routes) <= 64 + 16 * 32
     assert len({r['name'] for r in routes}) == len(routes)
-    (ROOT/'data/regular_paths.json').write_text(json.dumps(routes, indent=2)+'\n', encoding='utf-8')
+    (ROOT/'data/legacy_regular_paths.json').write_text(json.dumps(routes, indent=2)+'\n', encoding='utf-8')
     print(f'{len(routes)} regular route items; {sum(len(r["paths"]) for r in routes)} original path segments')
 
 
 if __name__ == '__main__':
+    from build_clear_paths import build
     build()

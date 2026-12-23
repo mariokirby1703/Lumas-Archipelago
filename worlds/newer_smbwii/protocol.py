@@ -60,6 +60,11 @@ EXTENDED_EVENT_SIZE = 4296  # version 4, append-only path masks
 EXTRA_PATH_WORDS = 16
 
 
+def path_locks_enabled(slot):
+    # Old seed patches keep their explicit internal flag. New YAML uses one choice.
+    return slot.get('world_progression', 0) == 2 or bool(slot.get('lock_all_paths', False))
+
+
 def settings_bytes(manifest):
     from .Items import MAP_DATA
     slot = manifest["slot_data"]
@@ -69,12 +74,14 @@ def settings_bytes(manifest):
     flags |= int(slot.get('secret_exit_flagpoles', False)) << 9
     flags |= int(slot.get('extended_hub', False)) << 10
     flags |= int(slot.get('space_gravity_lock', False)) << 11
-    flags |= int(slot.get('lock_all_paths', False)) << 12
+    flags |= int(path_locks_enabled(slot)) << 12
+    flags |= int(slot.get('path_layout', 1) >= 2) << 13
     start = MAP_DATA["starts"][slot.get("starting_world", 1) - 1]
     mask, paths = slot.get("always_unlocked", 0), slot.get("default_paths", 0)
     return struct.pack(">8s14I", b"APSET001", 1, 64, flags, start["world"], start["map"], start["node"],
                        mask & 0xFFFFFFFF, mask >> 32, paths & 0xFFFFFFFF, paths >> 32,
-                       slot.get("inverse_controls_duration", 30) * 60, 0, 0, 0)
+                       slot.get("inverse_controls_duration", 30) * 60, slot.get("darkness_duration", 60) * 60,
+                       slot.get("earthquake_duration", 30) * 60, slot.get("autoscroller_duration", 180) * 60)
 
 
 def level_mapping_bytes(manifest):
