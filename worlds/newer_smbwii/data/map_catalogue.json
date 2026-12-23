@@ -264,6 +264,31 @@
       "kind": "secret",
       "world": 9,
       "level": 11
+    },
+    {
+      "name": "World A Access",
+      "kind": "world",
+      "world": 10
+    },
+    {
+      "name": "World B Access",
+      "kind": "world",
+      "world": 11
+    },
+    {
+      "name": "World C Access",
+      "kind": "world",
+      "world": 12
+    },
+    {
+      "name": "World D Access",
+      "kind": "world",
+      "world": 13
+    },
+    {
+      "name": "World E Access",
+      "kind": "world",
+      "world": 14
     }
   ],
   "paths": [
@@ -1396,8 +1421,8 @@
     },
     {
       "world": 7,
-      "map": 1,
-      "node": 129
+      "map": 5,
+      "node": 3
     },
     {
       "world": 8,
@@ -1657,196 +1682,28 @@
       "map": 5,
       "path": 72,
       "world": 6,
-      "level": 0,
+      "level": 3,
       "bit": 6
     },
     {
       "map": 5,
       "path": 68,
       "world": 6,
-      "level": 0,
+      "level": 3,
       "bit": 6
     },
     {
       "map": 5,
       "path": 69,
       "world": 6,
-      "level": 0,
+      "level": 3,
       "bit": 6
     },
     {
       "map": 5,
       "path": 66,
       "world": 6,
-      "level": 0,
-      "bit": 6
-    },
-    {
-      "map": 5,
-      "path": 70,
-      "world": 6,
-      "level": 0,
-      "bit": 6
-    },
-    {
-      "map": 5,
-      "path": 71,
-      "world": 6,
-      "level": 0,
-      "bit": 6
-    },
-    {
-      "map": 5,
-      "path": 1,
-      "world": 6,
-      "level": 0,
-      "bit": 6
-    },
-    {
-      "map": 5,
-      "path": 0,
-      "world": 6,
-      "level": 0,
-      "bit": 6
-    },
-    {
-      "map": 5,
-      "path": 61,
-      "world": 6,
-      "level": 0,
-      "bit": 6
-    },
-    {
-      "map": 1,
-      "path": 197,
-      "world": 6,
-      "level": 0,
-      "bit": 6
-    },
-    {
-      "map": 1,
-      "path": 196,
-      "world": 6,
-      "level": 0,
-      "bit": 6
-    },
-    {
-      "map": 1,
-      "path": 195,
-      "world": 6,
-      "level": 0,
-      "bit": 6
-    },
-    {
-      "map": 1,
-      "path": 242,
-      "world": 6,
-      "level": 0,
-      "bit": 6
-    },
-    {
-      "map": 1,
-      "path": 193,
-      "world": 6,
-      "level": 0,
-      "bit": 6
-    },
-    {
-      "map": 1,
-      "path": 194,
-      "world": 6,
-      "level": 0,
-      "bit": 6
-    },
-    {
-      "map": 1,
-      "path": 130,
-      "world": 6,
-      "level": 0,
-      "bit": 6
-    },
-    {
-      "map": 1,
-      "path": 108,
-      "world": 6,
-      "level": 0,
-      "bit": 6
-    },
-    {
-      "map": 1,
-      "path": 105,
-      "world": 6,
-      "level": 0,
-      "bit": 6
-    },
-    {
-      "map": 1,
-      "path": 192,
-      "world": 6,
-      "level": 0,
-      "bit": 6
-    },
-    {
-      "map": 1,
-      "path": 107,
-      "world": 6,
-      "level": 0,
-      "bit": 6
-    },
-    {
-      "map": 1,
-      "path": 104,
-      "world": 6,
-      "level": 0,
-      "bit": 6
-    },
-    {
-      "map": 1,
-      "path": 117,
-      "world": 6,
-      "level": 0,
-      "bit": 6
-    },
-    {
-      "map": 1,
-      "path": 116,
-      "world": 6,
-      "level": 0,
-      "bit": 6
-    },
-    {
-      "map": 1,
-      "path": 115,
-      "world": 6,
-      "level": 0,
-      "bit": 6
-    },
-    {
-      "map": 1,
-      "path": 114,
-      "world": 6,
-      "level": 0,
-      "bit": 6
-    },
-    {
-      "map": 1,
-      "path": 113,
-      "world": 6,
-      "level": 0,
-      "bit": 6
-    },
-    {
-      "map": 1,
-      "path": 112,
-      "world": 6,
-      "level": 0,
-      "bit": 6
-    },
-    {
-      "map": 1,
-      "path": 103,
-      "world": 6,
-      "level": 0,
+      "level": 3,
       "bit": 6
     },
     {
@@ -1898,11 +1755,6395 @@
     },
     {
       "world": 6,
-      "level": 0
+      "level": 3
     },
     {
       "world": 7,
       "level": 0
+    }
+  ],
+  "open_routes": [
+    {
+      "map": 0,
+      "path": 0,
+      "worlds": [
+        1
+      ],
+      "mask": 1
+    },
+    {
+      "map": 0,
+      "path": 1,
+      "worlds": [
+        1
+      ],
+      "mask": 1
+    },
+    {
+      "map": 0,
+      "path": 2,
+      "worlds": [
+        1
+      ],
+      "mask": 1
+    },
+    {
+      "map": 0,
+      "path": 3,
+      "worlds": [
+        1
+      ],
+      "mask": 1
+    },
+    {
+      "map": 0,
+      "path": 4,
+      "worlds": [
+        1
+      ],
+      "mask": 1
+    },
+    {
+      "map": 0,
+      "path": 5,
+      "worlds": [
+        1
+      ],
+      "mask": 1
+    },
+    {
+      "map": 0,
+      "path": 6,
+      "worlds": [
+        1
+      ],
+      "mask": 1
+    },
+    {
+      "map": 0,
+      "path": 7,
+      "worlds": [
+        1
+      ],
+      "mask": 1
+    },
+    {
+      "map": 0,
+      "path": 8,
+      "worlds": [
+        1
+      ],
+      "mask": 1
+    },
+    {
+      "map": 0,
+      "path": 9,
+      "worlds": [
+        1
+      ],
+      "mask": 1
+    },
+    {
+      "map": 0,
+      "path": 10,
+      "worlds": [
+        1
+      ],
+      "mask": 1
+    },
+    {
+      "map": 0,
+      "path": 11,
+      "worlds": [
+        1
+      ],
+      "mask": 1
+    },
+    {
+      "map": 0,
+      "path": 12,
+      "worlds": [
+        1
+      ],
+      "mask": 1
+    },
+    {
+      "map": 0,
+      "path": 13,
+      "worlds": [
+        1
+      ],
+      "mask": 1
+    },
+    {
+      "map": 0,
+      "path": 14,
+      "worlds": [
+        1
+      ],
+      "mask": 1
+    },
+    {
+      "map": 0,
+      "path": 15,
+      "worlds": [
+        1
+      ],
+      "mask": 1
+    },
+    {
+      "map": 0,
+      "path": 16,
+      "worlds": [
+        1
+      ],
+      "mask": 1
+    },
+    {
+      "map": 0,
+      "path": 17,
+      "worlds": [
+        1
+      ],
+      "mask": 1
+    },
+    {
+      "map": 0,
+      "path": 18,
+      "worlds": [
+        1
+      ],
+      "mask": 1
+    },
+    {
+      "map": 0,
+      "path": 19,
+      "worlds": [
+        1
+      ],
+      "mask": 1
+    },
+    {
+      "map": 0,
+      "path": 20,
+      "worlds": [
+        1
+      ],
+      "mask": 1
+    },
+    {
+      "map": 0,
+      "path": 21,
+      "worlds": [
+        1
+      ],
+      "mask": 1
+    },
+    {
+      "map": 0,
+      "path": 22,
+      "worlds": [
+        1
+      ],
+      "mask": 1
+    },
+    {
+      "map": 0,
+      "path": 23,
+      "worlds": [
+        1
+      ],
+      "mask": 1
+    },
+    {
+      "map": 0,
+      "path": 25,
+      "worlds": [
+        1
+      ],
+      "mask": 1
+    },
+    {
+      "map": 0,
+      "path": 26,
+      "worlds": [
+        1
+      ],
+      "mask": 1
+    },
+    {
+      "map": 0,
+      "path": 27,
+      "worlds": [
+        1
+      ],
+      "mask": 1
+    },
+    {
+      "map": 0,
+      "path": 28,
+      "worlds": [
+        1
+      ],
+      "mask": 1
+    },
+    {
+      "map": 0,
+      "path": 29,
+      "worlds": [
+        1
+      ],
+      "mask": 1
+    },
+    {
+      "map": 0,
+      "path": 30,
+      "worlds": [
+        1
+      ],
+      "mask": 1
+    },
+    {
+      "map": 0,
+      "path": 31,
+      "worlds": [
+        1
+      ],
+      "mask": 1
+    },
+    {
+      "map": 0,
+      "path": 32,
+      "worlds": [
+        1
+      ],
+      "mask": 1
+    },
+    {
+      "map": 0,
+      "path": 33,
+      "worlds": [
+        1
+      ],
+      "mask": 1
+    },
+    {
+      "map": 0,
+      "path": 34,
+      "worlds": [
+        1
+      ],
+      "mask": 1
+    },
+    {
+      "map": 0,
+      "path": 35,
+      "worlds": [
+        1
+      ],
+      "mask": 1
+    },
+    {
+      "map": 0,
+      "path": 36,
+      "worlds": [
+        1
+      ],
+      "mask": 1
+    },
+    {
+      "map": 0,
+      "path": 37,
+      "worlds": [
+        1
+      ],
+      "mask": 1
+    },
+    {
+      "map": 0,
+      "path": 38,
+      "worlds": [
+        1
+      ],
+      "mask": 1
+    },
+    {
+      "map": 0,
+      "path": 39,
+      "worlds": [
+        1
+      ],
+      "mask": 1
+    },
+    {
+      "map": 0,
+      "path": 49,
+      "worlds": [
+        1
+      ],
+      "mask": 1
+    },
+    {
+      "map": 0,
+      "path": 50,
+      "worlds": [
+        1
+      ],
+      "mask": 1
+    },
+    {
+      "map": 0,
+      "path": 51,
+      "worlds": [
+        1
+      ],
+      "mask": 1
+    },
+    {
+      "map": 0,
+      "path": 52,
+      "worlds": [
+        1
+      ],
+      "mask": 1
+    },
+    {
+      "map": 0,
+      "path": 53,
+      "worlds": [
+        1
+      ],
+      "mask": 1
+    },
+    {
+      "map": 0,
+      "path": 54,
+      "worlds": [
+        1
+      ],
+      "mask": 1
+    },
+    {
+      "map": 0,
+      "path": 55,
+      "worlds": [
+        1
+      ],
+      "mask": 1
+    },
+    {
+      "map": 0,
+      "path": 58,
+      "worlds": [
+        1
+      ],
+      "mask": 1
+    },
+    {
+      "map": 0,
+      "path": 59,
+      "worlds": [
+        1
+      ],
+      "mask": 1
+    },
+    {
+      "map": 0,
+      "path": 60,
+      "worlds": [
+        1
+      ],
+      "mask": 1
+    },
+    {
+      "map": 0,
+      "path": 61,
+      "worlds": [
+        1
+      ],
+      "mask": 1
+    },
+    {
+      "map": 0,
+      "path": 62,
+      "worlds": [
+        1
+      ],
+      "mask": 1
+    },
+    {
+      "map": 0,
+      "path": 64,
+      "worlds": [
+        1
+      ],
+      "mask": 1
+    },
+    {
+      "map": 0,
+      "path": 65,
+      "worlds": [
+        1
+      ],
+      "mask": 1
+    },
+    {
+      "map": 0,
+      "path": 66,
+      "worlds": [
+        1
+      ],
+      "mask": 1
+    },
+    {
+      "map": 0,
+      "path": 67,
+      "worlds": [
+        1
+      ],
+      "mask": 1
+    },
+    {
+      "map": 0,
+      "path": 68,
+      "worlds": [
+        1
+      ],
+      "mask": 1
+    },
+    {
+      "map": 0,
+      "path": 71,
+      "worlds": [
+        1
+      ],
+      "mask": 1
+    },
+    {
+      "map": 0,
+      "path": 72,
+      "worlds": [
+        1
+      ],
+      "mask": 1
+    },
+    {
+      "map": 0,
+      "path": 73,
+      "worlds": [
+        1
+      ],
+      "mask": 1
+    },
+    {
+      "map": 0,
+      "path": 74,
+      "worlds": [
+        1
+      ],
+      "mask": 1
+    },
+    {
+      "map": 0,
+      "path": 75,
+      "worlds": [
+        1
+      ],
+      "mask": 1
+    },
+    {
+      "map": 0,
+      "path": 76,
+      "worlds": [
+        1
+      ],
+      "mask": 1
+    },
+    {
+      "map": 0,
+      "path": 79,
+      "worlds": [
+        1
+      ],
+      "mask": 1
+    },
+    {
+      "map": 0,
+      "path": 80,
+      "worlds": [
+        1
+      ],
+      "mask": 1
+    },
+    {
+      "map": 0,
+      "path": 83,
+      "worlds": [
+        1
+      ],
+      "mask": 1
+    },
+    {
+      "map": 0,
+      "path": 84,
+      "worlds": [
+        1
+      ],
+      "mask": 1
+    },
+    {
+      "map": 0,
+      "path": 85,
+      "worlds": [
+        1
+      ],
+      "mask": 1
+    },
+    {
+      "map": 0,
+      "path": 86,
+      "worlds": [
+        1
+      ],
+      "mask": 1
+    },
+    {
+      "map": 1,
+      "path": 0,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 1,
+      "path": 1,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 1,
+      "path": 2,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 1,
+      "path": 3,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 1,
+      "path": 4,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 1,
+      "path": 5,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 1,
+      "path": 6,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 1,
+      "path": 7,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 1,
+      "path": 10,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 1,
+      "path": 11,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 1,
+      "path": 12,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 1,
+      "path": 13,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 1,
+      "path": 14,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 1,
+      "path": 15,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 1,
+      "path": 16,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 1,
+      "path": 17,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 1,
+      "path": 18,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 1,
+      "path": 19,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 1,
+      "path": 20,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 1,
+      "path": 21,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 1,
+      "path": 22,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 1,
+      "path": 23,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 1,
+      "path": 24,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 1,
+      "path": 25,
+      "worlds": [
+        2,
+        3
+      ],
+      "mask": 6
+    },
+    {
+      "map": 1,
+      "path": 26,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 1,
+      "path": 31,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 1,
+      "path": 32,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 1,
+      "path": 33,
+      "worlds": [
+        2,
+        3
+      ],
+      "mask": 6
+    },
+    {
+      "map": 1,
+      "path": 34,
+      "worlds": [
+        2,
+        3
+      ],
+      "mask": 6
+    },
+    {
+      "map": 1,
+      "path": 35,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 1,
+      "path": 36,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 1,
+      "path": 41,
+      "worlds": [
+        3
+      ],
+      "mask": 4
+    },
+    {
+      "map": 1,
+      "path": 42,
+      "worlds": [
+        3
+      ],
+      "mask": 4
+    },
+    {
+      "map": 1,
+      "path": 43,
+      "worlds": [
+        3
+      ],
+      "mask": 4
+    },
+    {
+      "map": 1,
+      "path": 44,
+      "worlds": [
+        3
+      ],
+      "mask": 4
+    },
+    {
+      "map": 1,
+      "path": 45,
+      "worlds": [
+        3
+      ],
+      "mask": 4
+    },
+    {
+      "map": 1,
+      "path": 46,
+      "worlds": [
+        3
+      ],
+      "mask": 4
+    },
+    {
+      "map": 1,
+      "path": 47,
+      "worlds": [
+        3
+      ],
+      "mask": 4
+    },
+    {
+      "map": 1,
+      "path": 48,
+      "worlds": [
+        3
+      ],
+      "mask": 4
+    },
+    {
+      "map": 1,
+      "path": 49,
+      "worlds": [
+        3
+      ],
+      "mask": 4
+    },
+    {
+      "map": 1,
+      "path": 50,
+      "worlds": [
+        3
+      ],
+      "mask": 4
+    },
+    {
+      "map": 1,
+      "path": 51,
+      "worlds": [
+        3
+      ],
+      "mask": 4
+    },
+    {
+      "map": 1,
+      "path": 52,
+      "worlds": [
+        3
+      ],
+      "mask": 4
+    },
+    {
+      "map": 1,
+      "path": 53,
+      "worlds": [
+        3
+      ],
+      "mask": 4
+    },
+    {
+      "map": 1,
+      "path": 56,
+      "worlds": [
+        3
+      ],
+      "mask": 4
+    },
+    {
+      "map": 1,
+      "path": 58,
+      "worlds": [
+        3
+      ],
+      "mask": 4
+    },
+    {
+      "map": 1,
+      "path": 59,
+      "worlds": [
+        3
+      ],
+      "mask": 4
+    },
+    {
+      "map": 1,
+      "path": 60,
+      "worlds": [
+        3
+      ],
+      "mask": 4
+    },
+    {
+      "map": 1,
+      "path": 61,
+      "worlds": [
+        3
+      ],
+      "mask": 4
+    },
+    {
+      "map": 1,
+      "path": 63,
+      "worlds": [
+        3
+      ],
+      "mask": 4
+    },
+    {
+      "map": 1,
+      "path": 64,
+      "worlds": [
+        3
+      ],
+      "mask": 4
+    },
+    {
+      "map": 1,
+      "path": 65,
+      "worlds": [
+        3
+      ],
+      "mask": 4
+    },
+    {
+      "map": 1,
+      "path": 66,
+      "worlds": [
+        3
+      ],
+      "mask": 4
+    },
+    {
+      "map": 1,
+      "path": 67,
+      "worlds": [
+        3
+      ],
+      "mask": 4
+    },
+    {
+      "map": 1,
+      "path": 68,
+      "worlds": [
+        3
+      ],
+      "mask": 4
+    },
+    {
+      "map": 1,
+      "path": 69,
+      "worlds": [
+        3
+      ],
+      "mask": 4
+    },
+    {
+      "map": 1,
+      "path": 70,
+      "worlds": [
+        3
+      ],
+      "mask": 4
+    },
+    {
+      "map": 1,
+      "path": 71,
+      "worlds": [
+        3
+      ],
+      "mask": 4
+    },
+    {
+      "map": 1,
+      "path": 72,
+      "worlds": [
+        3
+      ],
+      "mask": 4
+    },
+    {
+      "map": 1,
+      "path": 73,
+      "worlds": [
+        3
+      ],
+      "mask": 4
+    },
+    {
+      "map": 1,
+      "path": 74,
+      "worlds": [
+        3
+      ],
+      "mask": 4
+    },
+    {
+      "map": 1,
+      "path": 75,
+      "worlds": [
+        3
+      ],
+      "mask": 4
+    },
+    {
+      "map": 1,
+      "path": 76,
+      "worlds": [
+        3
+      ],
+      "mask": 4
+    },
+    {
+      "map": 1,
+      "path": 77,
+      "worlds": [
+        3
+      ],
+      "mask": 4
+    },
+    {
+      "map": 1,
+      "path": 78,
+      "worlds": [
+        3
+      ],
+      "mask": 4
+    },
+    {
+      "map": 1,
+      "path": 80,
+      "worlds": [
+        3
+      ],
+      "mask": 4
+    },
+    {
+      "map": 1,
+      "path": 81,
+      "worlds": [
+        3
+      ],
+      "mask": 4
+    },
+    {
+      "map": 1,
+      "path": 82,
+      "worlds": [
+        3
+      ],
+      "mask": 4
+    },
+    {
+      "map": 1,
+      "path": 83,
+      "worlds": [
+        3
+      ],
+      "mask": 4
+    },
+    {
+      "map": 1,
+      "path": 84,
+      "worlds": [
+        6
+      ],
+      "mask": 32
+    },
+    {
+      "map": 1,
+      "path": 85,
+      "worlds": [
+        6
+      ],
+      "mask": 32
+    },
+    {
+      "map": 1,
+      "path": 86,
+      "worlds": [
+        6
+      ],
+      "mask": 32
+    },
+    {
+      "map": 1,
+      "path": 87,
+      "worlds": [
+        6
+      ],
+      "mask": 32
+    },
+    {
+      "map": 1,
+      "path": 89,
+      "worlds": [
+        6
+      ],
+      "mask": 32
+    },
+    {
+      "map": 1,
+      "path": 90,
+      "worlds": [
+        6
+      ],
+      "mask": 32
+    },
+    {
+      "map": 1,
+      "path": 91,
+      "worlds": [
+        6
+      ],
+      "mask": 32
+    },
+    {
+      "map": 1,
+      "path": 92,
+      "worlds": [
+        6
+      ],
+      "mask": 32
+    },
+    {
+      "map": 1,
+      "path": 93,
+      "worlds": [
+        6
+      ],
+      "mask": 32
+    },
+    {
+      "map": 1,
+      "path": 96,
+      "worlds": [
+        6
+      ],
+      "mask": 32
+    },
+    {
+      "map": 1,
+      "path": 97,
+      "worlds": [
+        6
+      ],
+      "mask": 32
+    },
+    {
+      "map": 1,
+      "path": 98,
+      "worlds": [
+        6
+      ],
+      "mask": 32
+    },
+    {
+      "map": 1,
+      "path": 99,
+      "worlds": [
+        6
+      ],
+      "mask": 32
+    },
+    {
+      "map": 1,
+      "path": 100,
+      "worlds": [
+        6
+      ],
+      "mask": 32
+    },
+    {
+      "map": 1,
+      "path": 101,
+      "worlds": [
+        6,
+        7
+      ],
+      "mask": 96
+    },
+    {
+      "map": 1,
+      "path": 103,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 1,
+      "path": 104,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 1,
+      "path": 105,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 1,
+      "path": 106,
+      "worlds": [
+        6,
+        7
+      ],
+      "mask": 96
+    },
+    {
+      "map": 1,
+      "path": 107,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 1,
+      "path": 108,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 1,
+      "path": 112,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 1,
+      "path": 113,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 1,
+      "path": 114,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 1,
+      "path": 115,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 1,
+      "path": 116,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 1,
+      "path": 117,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 1,
+      "path": 118,
+      "worlds": [
+        6,
+        7
+      ],
+      "mask": 96
+    },
+    {
+      "map": 1,
+      "path": 119,
+      "worlds": [
+        6,
+        7
+      ],
+      "mask": 96
+    },
+    {
+      "map": 1,
+      "path": 121,
+      "worlds": [
+        6
+      ],
+      "mask": 32
+    },
+    {
+      "map": 1,
+      "path": 122,
+      "worlds": [
+        6
+      ],
+      "mask": 32
+    },
+    {
+      "map": 1,
+      "path": 124,
+      "worlds": [
+        6
+      ],
+      "mask": 32
+    },
+    {
+      "map": 1,
+      "path": 126,
+      "worlds": [
+        6
+      ],
+      "mask": 32
+    },
+    {
+      "map": 1,
+      "path": 127,
+      "worlds": [
+        6
+      ],
+      "mask": 32
+    },
+    {
+      "map": 1,
+      "path": 128,
+      "worlds": [
+        6
+      ],
+      "mask": 32
+    },
+    {
+      "map": 1,
+      "path": 129,
+      "worlds": [
+        6
+      ],
+      "mask": 32
+    },
+    {
+      "map": 1,
+      "path": 130,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 1,
+      "path": 131,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 1,
+      "path": 132,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 1,
+      "path": 133,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 1,
+      "path": 134,
+      "worlds": [
+        2,
+        3
+      ],
+      "mask": 6
+    },
+    {
+      "map": 1,
+      "path": 135,
+      "worlds": [
+        2,
+        3
+      ],
+      "mask": 6
+    },
+    {
+      "map": 1,
+      "path": 136,
+      "worlds": [
+        2,
+        3
+      ],
+      "mask": 6
+    },
+    {
+      "map": 1,
+      "path": 137,
+      "worlds": [
+        3
+      ],
+      "mask": 4
+    },
+    {
+      "map": 1,
+      "path": 138,
+      "worlds": [
+        3
+      ],
+      "mask": 4
+    },
+    {
+      "map": 1,
+      "path": 139,
+      "worlds": [
+        3
+      ],
+      "mask": 4
+    },
+    {
+      "map": 1,
+      "path": 140,
+      "worlds": [
+        3
+      ],
+      "mask": 4
+    },
+    {
+      "map": 1,
+      "path": 141,
+      "worlds": [
+        3
+      ],
+      "mask": 4
+    },
+    {
+      "map": 1,
+      "path": 143,
+      "worlds": [
+        3
+      ],
+      "mask": 4
+    },
+    {
+      "map": 1,
+      "path": 146,
+      "worlds": [
+        3
+      ],
+      "mask": 4
+    },
+    {
+      "map": 1,
+      "path": 147,
+      "worlds": [
+        3
+      ],
+      "mask": 4
+    },
+    {
+      "map": 1,
+      "path": 149,
+      "worlds": [
+        6
+      ],
+      "mask": 32
+    },
+    {
+      "map": 1,
+      "path": 150,
+      "worlds": [
+        6
+      ],
+      "mask": 32
+    },
+    {
+      "map": 1,
+      "path": 151,
+      "worlds": [
+        6
+      ],
+      "mask": 32
+    },
+    {
+      "map": 1,
+      "path": 152,
+      "worlds": [
+        6
+      ],
+      "mask": 32
+    },
+    {
+      "map": 1,
+      "path": 153,
+      "worlds": [
+        6
+      ],
+      "mask": 32
+    },
+    {
+      "map": 1,
+      "path": 155,
+      "worlds": [
+        6
+      ],
+      "mask": 32
+    },
+    {
+      "map": 1,
+      "path": 156,
+      "worlds": [
+        6
+      ],
+      "mask": 32
+    },
+    {
+      "map": 1,
+      "path": 157,
+      "worlds": [
+        6
+      ],
+      "mask": 32
+    },
+    {
+      "map": 1,
+      "path": 158,
+      "worlds": [
+        14
+      ],
+      "mask": 1099511627776
+    },
+    {
+      "map": 1,
+      "path": 159,
+      "worlds": [
+        14
+      ],
+      "mask": 1099511627776
+    },
+    {
+      "map": 1,
+      "path": 160,
+      "worlds": [
+        6
+      ],
+      "mask": 32
+    },
+    {
+      "map": 1,
+      "path": 161,
+      "worlds": [
+        6
+      ],
+      "mask": 32
+    },
+    {
+      "map": 1,
+      "path": 162,
+      "worlds": [
+        6
+      ],
+      "mask": 32
+    },
+    {
+      "map": 1,
+      "path": 163,
+      "worlds": [
+        6
+      ],
+      "mask": 32
+    },
+    {
+      "map": 1,
+      "path": 164,
+      "worlds": [
+        6
+      ],
+      "mask": 32
+    },
+    {
+      "map": 1,
+      "path": 165,
+      "worlds": [
+        6
+      ],
+      "mask": 32
+    },
+    {
+      "map": 1,
+      "path": 166,
+      "worlds": [
+        14
+      ],
+      "mask": 1099511627776
+    },
+    {
+      "map": 1,
+      "path": 167,
+      "worlds": [
+        6,
+        14
+      ],
+      "mask": 1099511627808
+    },
+    {
+      "map": 1,
+      "path": 168,
+      "worlds": [
+        14
+      ],
+      "mask": 1099511627776
+    },
+    {
+      "map": 1,
+      "path": 169,
+      "worlds": [
+        14
+      ],
+      "mask": 1099511627776
+    },
+    {
+      "map": 1,
+      "path": 170,
+      "worlds": [
+        14
+      ],
+      "mask": 1099511627776
+    },
+    {
+      "map": 1,
+      "path": 171,
+      "worlds": [
+        6
+      ],
+      "mask": 32
+    },
+    {
+      "map": 1,
+      "path": 172,
+      "worlds": [
+        6
+      ],
+      "mask": 32
+    },
+    {
+      "map": 1,
+      "path": 173,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 1,
+      "path": 174,
+      "worlds": [
+        3
+      ],
+      "mask": 4
+    },
+    {
+      "map": 1,
+      "path": 175,
+      "worlds": [
+        6
+      ],
+      "mask": 32
+    },
+    {
+      "map": 1,
+      "path": 176,
+      "worlds": [
+        14
+      ],
+      "mask": 1099511627776
+    },
+    {
+      "map": 1,
+      "path": 177,
+      "worlds": [
+        14
+      ],
+      "mask": 1099511627776
+    },
+    {
+      "map": 1,
+      "path": 178,
+      "worlds": [
+        14
+      ],
+      "mask": 1099511627776
+    },
+    {
+      "map": 1,
+      "path": 179,
+      "worlds": [
+        14
+      ],
+      "mask": 1099511627776
+    },
+    {
+      "map": 1,
+      "path": 180,
+      "worlds": [
+        14
+      ],
+      "mask": 1099511627776
+    },
+    {
+      "map": 1,
+      "path": 181,
+      "worlds": [
+        14
+      ],
+      "mask": 1099511627776
+    },
+    {
+      "map": 1,
+      "path": 182,
+      "worlds": [
+        14
+      ],
+      "mask": 1099511627776
+    },
+    {
+      "map": 1,
+      "path": 183,
+      "worlds": [
+        6,
+        14
+      ],
+      "mask": 1099511627808
+    },
+    {
+      "map": 1,
+      "path": 184,
+      "worlds": [
+        14
+      ],
+      "mask": 1099511627776
+    },
+    {
+      "map": 1,
+      "path": 186,
+      "worlds": [
+        14
+      ],
+      "mask": 1099511627776
+    },
+    {
+      "map": 1,
+      "path": 187,
+      "worlds": [
+        14
+      ],
+      "mask": 1099511627776
+    },
+    {
+      "map": 1,
+      "path": 188,
+      "worlds": [
+        14
+      ],
+      "mask": 1099511627776
+    },
+    {
+      "map": 1,
+      "path": 189,
+      "worlds": [
+        14
+      ],
+      "mask": 1099511627776
+    },
+    {
+      "map": 1,
+      "path": 190,
+      "worlds": [
+        14
+      ],
+      "mask": 1099511627776
+    },
+    {
+      "map": 1,
+      "path": 191,
+      "worlds": [
+        14
+      ],
+      "mask": 1099511627776
+    },
+    {
+      "map": 1,
+      "path": 192,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 1,
+      "path": 193,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 1,
+      "path": 194,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 1,
+      "path": 195,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 1,
+      "path": 196,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 1,
+      "path": 197,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 1,
+      "path": 200,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 1,
+      "path": 201,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 1,
+      "path": 203,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 1,
+      "path": 204,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 1,
+      "path": 205,
+      "worlds": [
+        3
+      ],
+      "mask": 4
+    },
+    {
+      "map": 1,
+      "path": 206,
+      "worlds": [
+        3
+      ],
+      "mask": 4
+    },
+    {
+      "map": 1,
+      "path": 207,
+      "worlds": [
+        3
+      ],
+      "mask": 4
+    },
+    {
+      "map": 1,
+      "path": 208,
+      "worlds": [
+        3
+      ],
+      "mask": 4
+    },
+    {
+      "map": 1,
+      "path": 209,
+      "worlds": [
+        6
+      ],
+      "mask": 32
+    },
+    {
+      "map": 1,
+      "path": 210,
+      "worlds": [
+        6
+      ],
+      "mask": 32
+    },
+    {
+      "map": 1,
+      "path": 211,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 1,
+      "path": 212,
+      "worlds": [
+        3
+      ],
+      "mask": 4
+    },
+    {
+      "map": 1,
+      "path": 213,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 1,
+      "path": 214,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 1,
+      "path": 215,
+      "worlds": [
+        3
+      ],
+      "mask": 4
+    },
+    {
+      "map": 1,
+      "path": 216,
+      "worlds": [
+        3
+      ],
+      "mask": 4
+    },
+    {
+      "map": 1,
+      "path": 217,
+      "worlds": [
+        3
+      ],
+      "mask": 4
+    },
+    {
+      "map": 1,
+      "path": 218,
+      "worlds": [
+        6,
+        14
+      ],
+      "mask": 1099511627808
+    },
+    {
+      "map": 1,
+      "path": 223,
+      "worlds": [
+        14
+      ],
+      "mask": 1099511627776
+    },
+    {
+      "map": 1,
+      "path": 224,
+      "worlds": [
+        14
+      ],
+      "mask": 1099511627776
+    },
+    {
+      "map": 1,
+      "path": 225,
+      "worlds": [
+        6,
+        14
+      ],
+      "mask": 1099511627808
+    },
+    {
+      "map": 1,
+      "path": 226,
+      "worlds": [
+        6,
+        14
+      ],
+      "mask": 1099511627808
+    },
+    {
+      "map": 1,
+      "path": 227,
+      "worlds": [
+        6,
+        14
+      ],
+      "mask": 1099511627808
+    },
+    {
+      "map": 1,
+      "path": 228,
+      "worlds": [
+        6
+      ],
+      "mask": 32
+    },
+    {
+      "map": 1,
+      "path": 229,
+      "worlds": [
+        6
+      ],
+      "mask": 32
+    },
+    {
+      "map": 1,
+      "path": 230,
+      "worlds": [
+        6
+      ],
+      "mask": 32
+    },
+    {
+      "map": 1,
+      "path": 231,
+      "worlds": [
+        6,
+        7
+      ],
+      "mask": 96
+    },
+    {
+      "map": 1,
+      "path": 232,
+      "worlds": [
+        6,
+        7
+      ],
+      "mask": 96
+    },
+    {
+      "map": 1,
+      "path": 233,
+      "worlds": [
+        6
+      ],
+      "mask": 32
+    },
+    {
+      "map": 1,
+      "path": 234,
+      "worlds": [
+        6
+      ],
+      "mask": 32
+    },
+    {
+      "map": 1,
+      "path": 235,
+      "worlds": [
+        2,
+        3
+      ],
+      "mask": 6
+    },
+    {
+      "map": 1,
+      "path": 236,
+      "worlds": [
+        3
+      ],
+      "mask": 4
+    },
+    {
+      "map": 1,
+      "path": 237,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 1,
+      "path": 238,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 1,
+      "path": 239,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 1,
+      "path": 240,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 1,
+      "path": 241,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 1,
+      "path": 242,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 1,
+      "path": 243,
+      "worlds": [
+        3
+      ],
+      "mask": 4
+    },
+    {
+      "map": 1,
+      "path": 246,
+      "worlds": [
+        6
+      ],
+      "mask": 32
+    },
+    {
+      "map": 1,
+      "path": 247,
+      "worlds": [
+        6
+      ],
+      "mask": 32
+    },
+    {
+      "map": 1,
+      "path": 248,
+      "worlds": [
+        6
+      ],
+      "mask": 32
+    },
+    {
+      "map": 1,
+      "path": 250,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 1,
+      "path": 251,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 1,
+      "path": 254,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 1,
+      "path": 255,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 1,
+      "path": 256,
+      "worlds": [
+        3
+      ],
+      "mask": 4
+    },
+    {
+      "map": 1,
+      "path": 258,
+      "worlds": [
+        6
+      ],
+      "mask": 32
+    },
+    {
+      "map": 1,
+      "path": 259,
+      "worlds": [
+        6
+      ],
+      "mask": 32
+    },
+    {
+      "map": 1,
+      "path": 261,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 1,
+      "path": 262,
+      "worlds": [
+        14
+      ],
+      "mask": 1099511627776
+    },
+    {
+      "map": 1,
+      "path": 270,
+      "worlds": [
+        3
+      ],
+      "mask": 4
+    },
+    {
+      "map": 1,
+      "path": 271,
+      "worlds": [
+        3
+      ],
+      "mask": 4
+    },
+    {
+      "map": 1,
+      "path": 272,
+      "worlds": [
+        3
+      ],
+      "mask": 4
+    },
+    {
+      "map": 1,
+      "path": 274,
+      "worlds": [
+        14
+      ],
+      "mask": 1099511627776
+    },
+    {
+      "map": 1,
+      "path": 278,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 1,
+      "path": 279,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 1,
+      "path": 280,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 1,
+      "path": 282,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 1,
+      "path": 283,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 1,
+      "path": 284,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 1,
+      "path": 285,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 1,
+      "path": 286,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 1,
+      "path": 287,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 1,
+      "path": 288,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 1,
+      "path": 289,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 2,
+      "path": 0,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 2,
+      "path": 1,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 2,
+      "path": 2,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 2,
+      "path": 3,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 2,
+      "path": 4,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 2,
+      "path": 5,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 2,
+      "path": 6,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 2,
+      "path": 7,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 2,
+      "path": 8,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 2,
+      "path": 9,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 2,
+      "path": 10,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 2,
+      "path": 11,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 2,
+      "path": 12,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 2,
+      "path": 13,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 2,
+      "path": 14,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 2,
+      "path": 15,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 2,
+      "path": 18,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 2,
+      "path": 19,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 2,
+      "path": 20,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 2,
+      "path": 22,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 2,
+      "path": 23,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 2,
+      "path": 24,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 2,
+      "path": 25,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 2,
+      "path": 26,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 2,
+      "path": 28,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 2,
+      "path": 29,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 2,
+      "path": 30,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 2,
+      "path": 31,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 2,
+      "path": 32,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 2,
+      "path": 33,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 2,
+      "path": 34,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 2,
+      "path": 35,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 2,
+      "path": 36,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 2,
+      "path": 37,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 2,
+      "path": 38,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 2,
+      "path": 39,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 2,
+      "path": 40,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 2,
+      "path": 41,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 2,
+      "path": 42,
+      "worlds": [
+        2
+      ],
+      "mask": 2
+    },
+    {
+      "map": 3,
+      "path": 0,
+      "worlds": [
+        4
+      ],
+      "mask": 8
+    },
+    {
+      "map": 3,
+      "path": 1,
+      "worlds": [
+        4
+      ],
+      "mask": 8
+    },
+    {
+      "map": 3,
+      "path": 2,
+      "worlds": [
+        4
+      ],
+      "mask": 8
+    },
+    {
+      "map": 3,
+      "path": 3,
+      "worlds": [
+        4
+      ],
+      "mask": 8
+    },
+    {
+      "map": 3,
+      "path": 4,
+      "worlds": [
+        4
+      ],
+      "mask": 8
+    },
+    {
+      "map": 3,
+      "path": 5,
+      "worlds": [
+        4
+      ],
+      "mask": 8
+    },
+    {
+      "map": 3,
+      "path": 6,
+      "worlds": [
+        4
+      ],
+      "mask": 8
+    },
+    {
+      "map": 3,
+      "path": 7,
+      "worlds": [
+        4
+      ],
+      "mask": 8
+    },
+    {
+      "map": 3,
+      "path": 8,
+      "worlds": [
+        4
+      ],
+      "mask": 8
+    },
+    {
+      "map": 3,
+      "path": 9,
+      "worlds": [
+        4
+      ],
+      "mask": 8
+    },
+    {
+      "map": 3,
+      "path": 10,
+      "worlds": [
+        4
+      ],
+      "mask": 8
+    },
+    {
+      "map": 3,
+      "path": 11,
+      "worlds": [
+        4
+      ],
+      "mask": 8
+    },
+    {
+      "map": 3,
+      "path": 12,
+      "worlds": [
+        4
+      ],
+      "mask": 8
+    },
+    {
+      "map": 3,
+      "path": 13,
+      "worlds": [
+        4
+      ],
+      "mask": 8
+    },
+    {
+      "map": 3,
+      "path": 14,
+      "worlds": [
+        4
+      ],
+      "mask": 8
+    },
+    {
+      "map": 3,
+      "path": 17,
+      "worlds": [
+        4
+      ],
+      "mask": 8
+    },
+    {
+      "map": 3,
+      "path": 18,
+      "worlds": [
+        4
+      ],
+      "mask": 8
+    },
+    {
+      "map": 3,
+      "path": 19,
+      "worlds": [
+        4
+      ],
+      "mask": 8
+    },
+    {
+      "map": 3,
+      "path": 20,
+      "worlds": [
+        4
+      ],
+      "mask": 8
+    },
+    {
+      "map": 3,
+      "path": 22,
+      "worlds": [
+        4
+      ],
+      "mask": 8
+    },
+    {
+      "map": 3,
+      "path": 23,
+      "worlds": [
+        4
+      ],
+      "mask": 8
+    },
+    {
+      "map": 3,
+      "path": 24,
+      "worlds": [
+        4
+      ],
+      "mask": 8
+    },
+    {
+      "map": 3,
+      "path": 25,
+      "worlds": [
+        4
+      ],
+      "mask": 8
+    },
+    {
+      "map": 3,
+      "path": 26,
+      "worlds": [
+        4
+      ],
+      "mask": 8
+    },
+    {
+      "map": 3,
+      "path": 27,
+      "worlds": [
+        4
+      ],
+      "mask": 8
+    },
+    {
+      "map": 3,
+      "path": 28,
+      "worlds": [
+        4
+      ],
+      "mask": 8
+    },
+    {
+      "map": 3,
+      "path": 29,
+      "worlds": [
+        4
+      ],
+      "mask": 8
+    },
+    {
+      "map": 3,
+      "path": 30,
+      "worlds": [
+        4
+      ],
+      "mask": 8
+    },
+    {
+      "map": 3,
+      "path": 31,
+      "worlds": [
+        4
+      ],
+      "mask": 8
+    },
+    {
+      "map": 3,
+      "path": 32,
+      "worlds": [
+        4
+      ],
+      "mask": 8
+    },
+    {
+      "map": 3,
+      "path": 33,
+      "worlds": [
+        4
+      ],
+      "mask": 8
+    },
+    {
+      "map": 3,
+      "path": 34,
+      "worlds": [
+        4
+      ],
+      "mask": 8
+    },
+    {
+      "map": 3,
+      "path": 35,
+      "worlds": [
+        4
+      ],
+      "mask": 8
+    },
+    {
+      "map": 3,
+      "path": 36,
+      "worlds": [
+        4
+      ],
+      "mask": 8
+    },
+    {
+      "map": 3,
+      "path": 37,
+      "worlds": [
+        4
+      ],
+      "mask": 8
+    },
+    {
+      "map": 3,
+      "path": 38,
+      "worlds": [
+        4
+      ],
+      "mask": 8
+    },
+    {
+      "map": 3,
+      "path": 39,
+      "worlds": [
+        4
+      ],
+      "mask": 8
+    },
+    {
+      "map": 3,
+      "path": 40,
+      "worlds": [
+        4
+      ],
+      "mask": 8
+    },
+    {
+      "map": 3,
+      "path": 41,
+      "worlds": [
+        4
+      ],
+      "mask": 8
+    },
+    {
+      "map": 3,
+      "path": 42,
+      "worlds": [
+        4
+      ],
+      "mask": 8
+    },
+    {
+      "map": 3,
+      "path": 45,
+      "worlds": [
+        4
+      ],
+      "mask": 8
+    },
+    {
+      "map": 3,
+      "path": 46,
+      "worlds": [
+        4
+      ],
+      "mask": 8
+    },
+    {
+      "map": 3,
+      "path": 47,
+      "worlds": [
+        4
+      ],
+      "mask": 8
+    },
+    {
+      "map": 3,
+      "path": 48,
+      "worlds": [
+        4
+      ],
+      "mask": 8
+    },
+    {
+      "map": 3,
+      "path": 49,
+      "worlds": [
+        4
+      ],
+      "mask": 8
+    },
+    {
+      "map": 3,
+      "path": 50,
+      "worlds": [
+        4
+      ],
+      "mask": 8
+    },
+    {
+      "map": 3,
+      "path": 51,
+      "worlds": [
+        4
+      ],
+      "mask": 8
+    },
+    {
+      "map": 3,
+      "path": 52,
+      "worlds": [
+        4
+      ],
+      "mask": 8
+    },
+    {
+      "map": 3,
+      "path": 53,
+      "worlds": [
+        4
+      ],
+      "mask": 8
+    },
+    {
+      "map": 3,
+      "path": 54,
+      "worlds": [
+        4
+      ],
+      "mask": 8
+    },
+    {
+      "map": 3,
+      "path": 55,
+      "worlds": [
+        4
+      ],
+      "mask": 8
+    },
+    {
+      "map": 3,
+      "path": 56,
+      "worlds": [
+        4
+      ],
+      "mask": 8
+    },
+    {
+      "map": 3,
+      "path": 57,
+      "worlds": [
+        4
+      ],
+      "mask": 8
+    },
+    {
+      "map": 3,
+      "path": 58,
+      "worlds": [
+        4,
+        5
+      ],
+      "mask": 24
+    },
+    {
+      "map": 3,
+      "path": 59,
+      "worlds": [
+        4,
+        5
+      ],
+      "mask": 24
+    },
+    {
+      "map": 3,
+      "path": 60,
+      "worlds": [
+        4,
+        5
+      ],
+      "mask": 24
+    },
+    {
+      "map": 3,
+      "path": 61,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 3,
+      "path": 62,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 3,
+      "path": 63,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 3,
+      "path": 64,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 3,
+      "path": 65,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 3,
+      "path": 66,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 3,
+      "path": 67,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 3,
+      "path": 68,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 3,
+      "path": 69,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 3,
+      "path": 70,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 3,
+      "path": 71,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 3,
+      "path": 72,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 3,
+      "path": 73,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 3,
+      "path": 74,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 3,
+      "path": 75,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 3,
+      "path": 76,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 3,
+      "path": 77,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 3,
+      "path": 78,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 3,
+      "path": 79,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 3,
+      "path": 80,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 3,
+      "path": 81,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 3,
+      "path": 82,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 3,
+      "path": 83,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 3,
+      "path": 85,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 3,
+      "path": 86,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 3,
+      "path": 87,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 3,
+      "path": 88,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 3,
+      "path": 89,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 3,
+      "path": 90,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 3,
+      "path": 91,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 3,
+      "path": 93,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 3,
+      "path": 94,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 3,
+      "path": 95,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 3,
+      "path": 96,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 3,
+      "path": 97,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 3,
+      "path": 98,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 3,
+      "path": 99,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 3,
+      "path": 100,
+      "worlds": [
+        4
+      ],
+      "mask": 8
+    },
+    {
+      "map": 3,
+      "path": 101,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 3,
+      "path": 102,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 3,
+      "path": 103,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 3,
+      "path": 104,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 3,
+      "path": 105,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 3,
+      "path": 106,
+      "worlds": [
+        4
+      ],
+      "mask": 8
+    },
+    {
+      "map": 3,
+      "path": 107,
+      "worlds": [
+        4
+      ],
+      "mask": 8
+    },
+    {
+      "map": 3,
+      "path": 108,
+      "worlds": [
+        4
+      ],
+      "mask": 8
+    },
+    {
+      "map": 3,
+      "path": 109,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 3,
+      "path": 110,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 3,
+      "path": 111,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 3,
+      "path": 112,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 3,
+      "path": 113,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 3,
+      "path": 114,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 3,
+      "path": 115,
+      "worlds": [
+        4
+      ],
+      "mask": 8
+    },
+    {
+      "map": 3,
+      "path": 116,
+      "worlds": [
+        4
+      ],
+      "mask": 8
+    },
+    {
+      "map": 3,
+      "path": 119,
+      "worlds": [
+        4
+      ],
+      "mask": 8
+    },
+    {
+      "map": 3,
+      "path": 120,
+      "worlds": [
+        4
+      ],
+      "mask": 8
+    },
+    {
+      "map": 3,
+      "path": 121,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 3,
+      "path": 124,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 3,
+      "path": 125,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 3,
+      "path": 126,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 3,
+      "path": 139,
+      "worlds": [
+        4
+      ],
+      "mask": 8
+    },
+    {
+      "map": 3,
+      "path": 140,
+      "worlds": [
+        4
+      ],
+      "mask": 8
+    },
+    {
+      "map": 3,
+      "path": 141,
+      "worlds": [
+        4
+      ],
+      "mask": 8
+    },
+    {
+      "map": 3,
+      "path": 142,
+      "worlds": [
+        4
+      ],
+      "mask": 8
+    },
+    {
+      "map": 4,
+      "path": 0,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 4,
+      "path": 1,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 4,
+      "path": 2,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 4,
+      "path": 3,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 4,
+      "path": 4,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 4,
+      "path": 5,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 4,
+      "path": 6,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 4,
+      "path": 7,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 4,
+      "path": 8,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 4,
+      "path": 9,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 4,
+      "path": 10,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 4,
+      "path": 11,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 4,
+      "path": 12,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 4,
+      "path": 13,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 4,
+      "path": 14,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 4,
+      "path": 15,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 4,
+      "path": 16,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 4,
+      "path": 17,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 4,
+      "path": 18,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 4,
+      "path": 19,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 4,
+      "path": 20,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 4,
+      "path": 21,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 4,
+      "path": 22,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 4,
+      "path": 23,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 4,
+      "path": 24,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 4,
+      "path": 25,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 4,
+      "path": 26,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 4,
+      "path": 27,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 4,
+      "path": 28,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 4,
+      "path": 34,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 4,
+      "path": 35,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 4,
+      "path": 36,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 4,
+      "path": 37,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 4,
+      "path": 39,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 4,
+      "path": 40,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 4,
+      "path": 41,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 4,
+      "path": 42,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 4,
+      "path": 43,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 4,
+      "path": 44,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 4,
+      "path": 45,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 4,
+      "path": 46,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 4,
+      "path": 47,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 4,
+      "path": 48,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 4,
+      "path": 49,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 4,
+      "path": 50,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 4,
+      "path": 51,
+      "worlds": [
+        5
+      ],
+      "mask": 16
+    },
+    {
+      "map": 5,
+      "path": 0,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 5,
+      "path": 1,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 5,
+      "path": 2,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 5,
+      "path": 3,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 5,
+      "path": 4,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 5,
+      "path": 5,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 5,
+      "path": 6,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 5,
+      "path": 7,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 5,
+      "path": 8,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 5,
+      "path": 9,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 5,
+      "path": 10,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 5,
+      "path": 11,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 5,
+      "path": 12,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 5,
+      "path": 13,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 5,
+      "path": 14,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 5,
+      "path": 16,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 5,
+      "path": 17,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 5,
+      "path": 18,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 5,
+      "path": 19,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 5,
+      "path": 20,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 5,
+      "path": 21,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 5,
+      "path": 22,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 5,
+      "path": 23,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 5,
+      "path": 24,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 5,
+      "path": 25,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 5,
+      "path": 26,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 5,
+      "path": 27,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 5,
+      "path": 28,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 5,
+      "path": 29,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 5,
+      "path": 30,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 5,
+      "path": 31,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 5,
+      "path": 32,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 5,
+      "path": 33,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 5,
+      "path": 34,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 5,
+      "path": 35,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 5,
+      "path": 36,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 5,
+      "path": 37,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 5,
+      "path": 38,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 5,
+      "path": 39,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 5,
+      "path": 40,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 5,
+      "path": 43,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 5,
+      "path": 44,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 5,
+      "path": 45,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 5,
+      "path": 46,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 5,
+      "path": 47,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 5,
+      "path": 48,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 5,
+      "path": 49,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 5,
+      "path": 50,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 5,
+      "path": 51,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 5,
+      "path": 52,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 5,
+      "path": 53,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 5,
+      "path": 54,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 5,
+      "path": 55,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 5,
+      "path": 56,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 5,
+      "path": 57,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 5,
+      "path": 58,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 5,
+      "path": 59,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 5,
+      "path": 60,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 5,
+      "path": 61,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 5,
+      "path": 62,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 5,
+      "path": 63,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 5,
+      "path": 64,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 5,
+      "path": 65,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 5,
+      "path": 66,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 5,
+      "path": 68,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 5,
+      "path": 69,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 5,
+      "path": 70,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 5,
+      "path": 71,
+      "worlds": [
+        7
+      ],
+      "mask": 64
+    },
+    {
+      "map": 6,
+      "path": 0,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 6,
+      "path": 1,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 6,
+      "path": 2,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 6,
+      "path": 3,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 6,
+      "path": 4,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 6,
+      "path": 5,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 6,
+      "path": 6,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 6,
+      "path": 7,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 6,
+      "path": 8,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 6,
+      "path": 9,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 6,
+      "path": 10,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 6,
+      "path": 11,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 6,
+      "path": 12,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 6,
+      "path": 13,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 6,
+      "path": 14,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 6,
+      "path": 15,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 6,
+      "path": 16,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 6,
+      "path": 17,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 6,
+      "path": 18,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 6,
+      "path": 19,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 6,
+      "path": 20,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 6,
+      "path": 21,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 6,
+      "path": 22,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 6,
+      "path": 23,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 6,
+      "path": 26,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 6,
+      "path": 27,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 7,
+      "path": 0,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 7,
+      "path": 1,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 7,
+      "path": 2,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 7,
+      "path": 3,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 7,
+      "path": 4,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 7,
+      "path": 5,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 7,
+      "path": 6,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 7,
+      "path": 7,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 7,
+      "path": 8,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 7,
+      "path": 9,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 7,
+      "path": 10,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 7,
+      "path": 11,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 7,
+      "path": 12,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 7,
+      "path": 13,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 7,
+      "path": 14,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 7,
+      "path": 15,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 7,
+      "path": 16,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 7,
+      "path": 17,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 7,
+      "path": 18,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 7,
+      "path": 19,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 7,
+      "path": 20,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 7,
+      "path": 21,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 7,
+      "path": 22,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 7,
+      "path": 23,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 7,
+      "path": 24,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 7,
+      "path": 25,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 7,
+      "path": 26,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 7,
+      "path": 27,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 7,
+      "path": 28,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 7,
+      "path": 29,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 7,
+      "path": 30,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 7,
+      "path": 31,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 7,
+      "path": 32,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 7,
+      "path": 33,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 7,
+      "path": 34,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 7,
+      "path": 35,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 7,
+      "path": 37,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 7,
+      "path": 38,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 7,
+      "path": 39,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 7,
+      "path": 40,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 7,
+      "path": 41,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 7,
+      "path": 42,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 7,
+      "path": 43,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 7,
+      "path": 44,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 7,
+      "path": 45,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 7,
+      "path": 46,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 7,
+      "path": 47,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 7,
+      "path": 48,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 7,
+      "path": 49,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 7,
+      "path": 50,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 7,
+      "path": 51,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 7,
+      "path": 52,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 7,
+      "path": 53,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 7,
+      "path": 54,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 7,
+      "path": 55,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 7,
+      "path": 56,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 7,
+      "path": 57,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 7,
+      "path": 58,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 7,
+      "path": 59,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 7,
+      "path": 60,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 7,
+      "path": 61,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 7,
+      "path": 62,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 7,
+      "path": 63,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 7,
+      "path": 64,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 7,
+      "path": 65,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 7,
+      "path": 67,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 7,
+      "path": 68,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 7,
+      "path": 69,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 7,
+      "path": 70,
+      "worlds": [
+        8
+      ],
+      "mask": 128
+    },
+    {
+      "map": 8,
+      "path": 2,
+      "worlds": [
+        10
+      ],
+      "mask": 68719476736
+    },
+    {
+      "map": 8,
+      "path": 3,
+      "worlds": [
+        10
+      ],
+      "mask": 68719476736
+    },
+    {
+      "map": 8,
+      "path": 4,
+      "worlds": [
+        10
+      ],
+      "mask": 68719476736
+    },
+    {
+      "map": 8,
+      "path": 5,
+      "worlds": [
+        10
+      ],
+      "mask": 68719476736
+    },
+    {
+      "map": 8,
+      "path": 6,
+      "worlds": [
+        10
+      ],
+      "mask": 68719476736
+    },
+    {
+      "map": 8,
+      "path": 7,
+      "worlds": [
+        10
+      ],
+      "mask": 68719476736
+    },
+    {
+      "map": 8,
+      "path": 8,
+      "worlds": [
+        10
+      ],
+      "mask": 68719476736
+    },
+    {
+      "map": 8,
+      "path": 12,
+      "worlds": [
+        10
+      ],
+      "mask": 68719476736
+    },
+    {
+      "map": 8,
+      "path": 13,
+      "worlds": [
+        10
+      ],
+      "mask": 68719476736
+    },
+    {
+      "map": 8,
+      "path": 14,
+      "worlds": [
+        10
+      ],
+      "mask": 68719476736
+    },
+    {
+      "map": 8,
+      "path": 15,
+      "worlds": [
+        10
+      ],
+      "mask": 68719476736
+    },
+    {
+      "map": 8,
+      "path": 16,
+      "worlds": [
+        10
+      ],
+      "mask": 68719476736
+    },
+    {
+      "map": 8,
+      "path": 17,
+      "worlds": [
+        10
+      ],
+      "mask": 68719476736
+    },
+    {
+      "map": 8,
+      "path": 18,
+      "worlds": [
+        10
+      ],
+      "mask": 68719476736
+    },
+    {
+      "map": 8,
+      "path": 20,
+      "worlds": [
+        10
+      ],
+      "mask": 68719476736
+    },
+    {
+      "map": 8,
+      "path": 21,
+      "worlds": [
+        10
+      ],
+      "mask": 68719476736
+    },
+    {
+      "map": 8,
+      "path": 22,
+      "worlds": [
+        10
+      ],
+      "mask": 68719476736
+    },
+    {
+      "map": 8,
+      "path": 23,
+      "worlds": [
+        10
+      ],
+      "mask": 68719476736
+    },
+    {
+      "map": 8,
+      "path": 25,
+      "worlds": [
+        10
+      ],
+      "mask": 68719476736
+    },
+    {
+      "map": 8,
+      "path": 27,
+      "worlds": [
+        10
+      ],
+      "mask": 68719476736
+    },
+    {
+      "map": 8,
+      "path": 33,
+      "worlds": [
+        10
+      ],
+      "mask": 68719476736
+    },
+    {
+      "map": 9,
+      "path": 0,
+      "worlds": [
+        11
+      ],
+      "mask": 137438953472
+    },
+    {
+      "map": 9,
+      "path": 1,
+      "worlds": [
+        11
+      ],
+      "mask": 137438953472
+    },
+    {
+      "map": 9,
+      "path": 2,
+      "worlds": [
+        11
+      ],
+      "mask": 137438953472
+    },
+    {
+      "map": 9,
+      "path": 3,
+      "worlds": [
+        11
+      ],
+      "mask": 137438953472
+    },
+    {
+      "map": 9,
+      "path": 6,
+      "worlds": [
+        11
+      ],
+      "mask": 137438953472
+    },
+    {
+      "map": 9,
+      "path": 8,
+      "worlds": [
+        11
+      ],
+      "mask": 137438953472
+    },
+    {
+      "map": 9,
+      "path": 9,
+      "worlds": [
+        11
+      ],
+      "mask": 137438953472
+    },
+    {
+      "map": 9,
+      "path": 10,
+      "worlds": [
+        11
+      ],
+      "mask": 137438953472
+    },
+    {
+      "map": 9,
+      "path": 11,
+      "worlds": [
+        11
+      ],
+      "mask": 137438953472
+    },
+    {
+      "map": 9,
+      "path": 12,
+      "worlds": [
+        11
+      ],
+      "mask": 137438953472
+    },
+    {
+      "map": 9,
+      "path": 13,
+      "worlds": [
+        11
+      ],
+      "mask": 137438953472
+    },
+    {
+      "map": 9,
+      "path": 14,
+      "worlds": [
+        11
+      ],
+      "mask": 137438953472
+    },
+    {
+      "map": 9,
+      "path": 15,
+      "worlds": [
+        11
+      ],
+      "mask": 137438953472
+    },
+    {
+      "map": 9,
+      "path": 16,
+      "worlds": [
+        11
+      ],
+      "mask": 137438953472
+    },
+    {
+      "map": 9,
+      "path": 17,
+      "worlds": [
+        11
+      ],
+      "mask": 137438953472
+    },
+    {
+      "map": 10,
+      "path": 3,
+      "worlds": [
+        13
+      ],
+      "mask": 549755813888
+    },
+    {
+      "map": 10,
+      "path": 4,
+      "worlds": [
+        13
+      ],
+      "mask": 549755813888
+    },
+    {
+      "map": 10,
+      "path": 5,
+      "worlds": [
+        13
+      ],
+      "mask": 549755813888
+    },
+    {
+      "map": 10,
+      "path": 6,
+      "worlds": [
+        13
+      ],
+      "mask": 549755813888
+    },
+    {
+      "map": 10,
+      "path": 7,
+      "worlds": [
+        13
+      ],
+      "mask": 549755813888
+    },
+    {
+      "map": 10,
+      "path": 8,
+      "worlds": [
+        13
+      ],
+      "mask": 549755813888
+    },
+    {
+      "map": 10,
+      "path": 9,
+      "worlds": [
+        13
+      ],
+      "mask": 549755813888
+    },
+    {
+      "map": 10,
+      "path": 12,
+      "worlds": [
+        13
+      ],
+      "mask": 549755813888
+    },
+    {
+      "map": 10,
+      "path": 13,
+      "worlds": [
+        13
+      ],
+      "mask": 549755813888
+    },
+    {
+      "map": 10,
+      "path": 14,
+      "worlds": [
+        13
+      ],
+      "mask": 549755813888
+    },
+    {
+      "map": 10,
+      "path": 15,
+      "worlds": [
+        13
+      ],
+      "mask": 549755813888
+    },
+    {
+      "map": 10,
+      "path": 17,
+      "worlds": [
+        13
+      ],
+      "mask": 549755813888
+    },
+    {
+      "map": 10,
+      "path": 18,
+      "worlds": [
+        13
+      ],
+      "mask": 549755813888
+    },
+    {
+      "map": 10,
+      "path": 19,
+      "worlds": [
+        13
+      ],
+      "mask": 549755813888
+    },
+    {
+      "map": 10,
+      "path": 20,
+      "worlds": [
+        13
+      ],
+      "mask": 549755813888
+    },
+    {
+      "map": 10,
+      "path": 21,
+      "worlds": [
+        13
+      ],
+      "mask": 549755813888
+    },
+    {
+      "map": 10,
+      "path": 22,
+      "worlds": [
+        13
+      ],
+      "mask": 549755813888
+    },
+    {
+      "map": 10,
+      "path": 23,
+      "worlds": [
+        13
+      ],
+      "mask": 549755813888
+    },
+    {
+      "map": 10,
+      "path": 24,
+      "worlds": [
+        13
+      ],
+      "mask": 549755813888
+    },
+    {
+      "map": 10,
+      "path": 25,
+      "worlds": [
+        13
+      ],
+      "mask": 549755813888
+    },
+    {
+      "map": 10,
+      "path": 26,
+      "worlds": [
+        13
+      ],
+      "mask": 549755813888
+    },
+    {
+      "map": 10,
+      "path": 27,
+      "worlds": [
+        13
+      ],
+      "mask": 549755813888
+    },
+    {
+      "map": 10,
+      "path": 28,
+      "worlds": [
+        13
+      ],
+      "mask": 549755813888
+    },
+    {
+      "map": 11,
+      "path": 0,
+      "worlds": [
+        12
+      ],
+      "mask": 274877906944
+    },
+    {
+      "map": 11,
+      "path": 1,
+      "worlds": [
+        12
+      ],
+      "mask": 274877906944
+    },
+    {
+      "map": 11,
+      "path": 2,
+      "worlds": [
+        12
+      ],
+      "mask": 274877906944
+    },
+    {
+      "map": 11,
+      "path": 3,
+      "worlds": [
+        12
+      ],
+      "mask": 274877906944
+    },
+    {
+      "map": 11,
+      "path": 4,
+      "worlds": [
+        12
+      ],
+      "mask": 274877906944
+    },
+    {
+      "map": 11,
+      "path": 5,
+      "worlds": [
+        12
+      ],
+      "mask": 274877906944
+    },
+    {
+      "map": 11,
+      "path": 6,
+      "worlds": [
+        12
+      ],
+      "mask": 274877906944
+    },
+    {
+      "map": 11,
+      "path": 7,
+      "worlds": [
+        12
+      ],
+      "mask": 274877906944
+    },
+    {
+      "map": 11,
+      "path": 8,
+      "worlds": [
+        12
+      ],
+      "mask": 274877906944
+    },
+    {
+      "map": 11,
+      "path": 9,
+      "worlds": [
+        12
+      ],
+      "mask": 274877906944
+    },
+    {
+      "map": 11,
+      "path": 10,
+      "worlds": [
+        12
+      ],
+      "mask": 274877906944
+    },
+    {
+      "map": 11,
+      "path": 11,
+      "worlds": [
+        12
+      ],
+      "mask": 274877906944
+    },
+    {
+      "map": 11,
+      "path": 12,
+      "worlds": [
+        12
+      ],
+      "mask": 274877906944
+    },
+    {
+      "map": 11,
+      "path": 13,
+      "worlds": [
+        12
+      ],
+      "mask": 274877906944
+    },
+    {
+      "map": 11,
+      "path": 14,
+      "worlds": [
+        12
+      ],
+      "mask": 274877906944
+    },
+    {
+      "map": 11,
+      "path": 17,
+      "worlds": [
+        12
+      ],
+      "mask": 274877906944
+    },
+    {
+      "map": 11,
+      "path": 18,
+      "worlds": [
+        12
+      ],
+      "mask": 274877906944
+    },
+    {
+      "map": 11,
+      "path": 19,
+      "worlds": [
+        12
+      ],
+      "mask": 274877906944
+    },
+    {
+      "map": 11,
+      "path": 20,
+      "worlds": [
+        12
+      ],
+      "mask": 274877906944
+    },
+    {
+      "map": 11,
+      "path": 21,
+      "worlds": [
+        12
+      ],
+      "mask": 274877906944
+    },
+    {
+      "map": 11,
+      "path": 22,
+      "worlds": [
+        12
+      ],
+      "mask": 274877906944
+    },
+    {
+      "map": 11,
+      "path": 23,
+      "worlds": [
+        12
+      ],
+      "mask": 274877906944
+    },
+    {
+      "map": 11,
+      "path": 24,
+      "worlds": [
+        12
+      ],
+      "mask": 274877906944
+    },
+    {
+      "map": 11,
+      "path": 25,
+      "worlds": [
+        12
+      ],
+      "mask": 274877906944
+    },
+    {
+      "map": 11,
+      "path": 26,
+      "worlds": [
+        12
+      ],
+      "mask": 274877906944
+    },
+    {
+      "map": 11,
+      "path": 27,
+      "worlds": [
+        12
+      ],
+      "mask": 274877906944
+    },
+    {
+      "map": 11,
+      "path": 28,
+      "worlds": [
+        12
+      ],
+      "mask": 274877906944
+    },
+    {
+      "map": 11,
+      "path": 29,
+      "worlds": [
+        12
+      ],
+      "mask": 274877906944
+    },
+    {
+      "map": 11,
+      "path": 34,
+      "worlds": [
+        12
+      ],
+      "mask": 274877906944
+    },
+    {
+      "map": 11,
+      "path": 35,
+      "worlds": [
+        12
+      ],
+      "mask": 274877906944
+    },
+    {
+      "map": 11,
+      "path": 36,
+      "worlds": [
+        12
+      ],
+      "mask": 274877906944
+    },
+    {
+      "map": 12,
+      "path": 0,
+      "worlds": [
+        9
+      ],
+      "mask": 256
+    },
+    {
+      "map": 12,
+      "path": 1,
+      "worlds": [
+        9
+      ],
+      "mask": 256
+    },
+    {
+      "map": 12,
+      "path": 2,
+      "worlds": [
+        9
+      ],
+      "mask": 256
+    },
+    {
+      "map": 12,
+      "path": 3,
+      "worlds": [
+        9
+      ],
+      "mask": 256
+    },
+    {
+      "map": 12,
+      "path": 4,
+      "worlds": [
+        9
+      ],
+      "mask": 256
+    },
+    {
+      "map": 12,
+      "path": 5,
+      "worlds": [
+        9
+      ],
+      "mask": 256
+    },
+    {
+      "map": 12,
+      "path": 6,
+      "worlds": [
+        9
+      ],
+      "mask": 256
+    },
+    {
+      "map": 12,
+      "path": 7,
+      "worlds": [
+        9
+      ],
+      "mask": 256
+    },
+    {
+      "map": 12,
+      "path": 8,
+      "worlds": [
+        9
+      ],
+      "mask": 256
+    },
+    {
+      "map": 12,
+      "path": 9,
+      "worlds": [
+        9
+      ],
+      "mask": 256
+    },
+    {
+      "map": 12,
+      "path": 10,
+      "worlds": [
+        9
+      ],
+      "mask": 256
+    },
+    {
+      "map": 12,
+      "path": 11,
+      "worlds": [
+        9
+      ],
+      "mask": 256
+    },
+    {
+      "map": 12,
+      "path": 12,
+      "worlds": [
+        9
+      ],
+      "mask": 256
+    },
+    {
+      "map": 12,
+      "path": 13,
+      "worlds": [
+        9
+      ],
+      "mask": 256
+    },
+    {
+      "map": 12,
+      "path": 14,
+      "worlds": [
+        9
+      ],
+      "mask": 256
+    },
+    {
+      "map": 12,
+      "path": 15,
+      "worlds": [
+        9
+      ],
+      "mask": 256
+    },
+    {
+      "map": 12,
+      "path": 16,
+      "worlds": [
+        9
+      ],
+      "mask": 256
+    },
+    {
+      "map": 12,
+      "path": 17,
+      "worlds": [
+        9
+      ],
+      "mask": 256
+    },
+    {
+      "map": 12,
+      "path": 18,
+      "worlds": [
+        9
+      ],
+      "mask": 256
+    },
+    {
+      "map": 12,
+      "path": 19,
+      "worlds": [
+        9
+      ],
+      "mask": 256
+    },
+    {
+      "map": 12,
+      "path": 20,
+      "worlds": [
+        9
+      ],
+      "mask": 256
+    },
+    {
+      "map": 12,
+      "path": 21,
+      "worlds": [
+        9
+      ],
+      "mask": 256
+    },
+    {
+      "map": 12,
+      "path": 22,
+      "worlds": [
+        9
+      ],
+      "mask": 256
+    },
+    {
+      "map": 12,
+      "path": 23,
+      "worlds": [
+        9
+      ],
+      "mask": 256
+    },
+    {
+      "map": 12,
+      "path": 24,
+      "worlds": [
+        9
+      ],
+      "mask": 256
+    },
+    {
+      "map": 12,
+      "path": 25,
+      "worlds": [
+        9
+      ],
+      "mask": 256
+    },
+    {
+      "map": 12,
+      "path": 26,
+      "worlds": [
+        9
+      ],
+      "mask": 256
+    },
+    {
+      "map": 12,
+      "path": 27,
+      "worlds": [
+        9
+      ],
+      "mask": 256
+    },
+    {
+      "map": 12,
+      "path": 28,
+      "worlds": [
+        9
+      ],
+      "mask": 256
+    },
+    {
+      "map": 12,
+      "path": 29,
+      "worlds": [
+        9
+      ],
+      "mask": 256
+    },
+    {
+      "map": 12,
+      "path": 30,
+      "worlds": [
+        9
+      ],
+      "mask": 256
+    },
+    {
+      "map": 12,
+      "path": 31,
+      "worlds": [
+        9
+      ],
+      "mask": 256
+    },
+    {
+      "map": 12,
+      "path": 32,
+      "worlds": [
+        9
+      ],
+      "mask": 256
+    },
+    {
+      "map": 12,
+      "path": 33,
+      "worlds": [
+        9
+      ],
+      "mask": 256
+    },
+    {
+      "map": 12,
+      "path": 34,
+      "worlds": [
+        9
+      ],
+      "mask": 256
+    },
+    {
+      "map": 12,
+      "path": 35,
+      "worlds": [
+        9
+      ],
+      "mask": 256
     }
   ]
 }

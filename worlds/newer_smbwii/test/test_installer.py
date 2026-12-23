@@ -22,6 +22,23 @@ def game_manifest(seed="Seed", slot=1):
 
 
 class InstallerTest(unittest.TestCase):
+    def test_extended_maps_are_wired_into_ap_overlay(self):
+        data = game_manifest()
+        data['slot_data']['extended_hub'] = True
+        generated = self.cache / 'generated/WSEL.kpbin.LZ'
+        generated.parent.mkdir(parents=True)
+        generated.write_bytes(b'generated map fixture')
+        rules = json.loads((Path(__file__).parents[1] / 'data/extended_hub.json').read_text())
+        with patch('worlds.newer_smbwii.map_patch.prepare_maps',
+                   return_value=([('/Maps/WSEL.kpbin.LZ', generated)], rules)) as prepare:
+            result = install(data, self.game, self.zip_path, cache_root=self.cache)
+        prepare.assert_called_once()
+        root = ET.parse(Path(result['seed_directory']) / 'NewerAP.xml').getroot()
+        override = root.find("patch[@id='newerap']/file[@disc='/Maps/WSEL.kpbin.LZ']")
+        self.assertIsNotNone(override)
+        self.assertEqual(override.get('external'), '/generated/WSEL.kpbin.LZ')
+        self.assertEqual(generated.read_bytes(), b'generated map fixture')
+
     def setUp(self):
         self.temporary = TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)

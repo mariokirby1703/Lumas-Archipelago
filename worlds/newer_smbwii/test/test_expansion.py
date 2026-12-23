@@ -34,12 +34,12 @@ class ExpansionDataTest(unittest.TestCase):
             self.assertTrue(any(r['map'] == 13 for r in gates))
             self.assertTrue(any(r['map'] != 13 for r in gates))
         self.assertTrue(any(r['map'] == 0 and r['bit'] == 8 for r in MAP_DATA['paths']))
-        self.assertFalse(any(f'World {letter} Access' in PATH_ITEMS for letter in 'ABCDE'))
+        self.assertTrue(all(f'World {letter} Access' in PATH_ITEMS for letter in 'ABCDE'))
 
     def test_sanity_location_filter(self):
         filtered = locations_for_slot(dict(red_ring_sanity=False, checkpoint_sanity=False, shop_sanity=False))
         from ..Locations import ROULETTE_BLOCKS
-        self.assertEqual(len(GAMEPLAY_LOCATIONS) - len(filtered), 87 + 130 + 60 + 107 + len(ROULETTE_BLOCKS))
+        self.assertEqual(len(GAMEPLAY_LOCATIONS) - len(filtered), 87 + 130 + 60 + 107 + 32 + 15 + len(ROULETTE_BLOCKS))
         self.assertFalse(any(' - Red Ring ' in n or ' - Checkpoint ' in n or ' - Purchase ' in n for n in filtered))
 
     def test_music_permutation_preserves_pairs_and_file_bijection(self):

@@ -6,7 +6,7 @@ class DeathLink(BaseDeathLink):
     display_name = "Death Link"
 
 class FlagpoleTipSanity(DefaultOnToggle):
-    """One check per course with a flagpole: touch its tip and earn the native 1-Up."""
+    """Separate normal/secret flagpole checks: touch the tip and earn the native 1-Up."""
     display_name = "Flagpole Tip Sanity"
 
 class RouletteBlockSanity(DefaultOnToggle):
@@ -14,7 +14,7 @@ class RouletteBlockSanity(DefaultOnToggle):
     display_name = "Roulette Block Sanity"
 
 class LevelShuffle(DefaultOnToggle):
-    """Shuffle all regular courses including towers/bosses. Houses, shops, Yoshi House and World 8 Bowser's Castle stay fixed."""
+    """Shuffle all regular courses including towers/bosses. Houses, shops, Yoshi House, World 8 Bowser's Castle and the Bowser's Keep finale stay fixed."""
     display_name = "Level Shuffle"
 
 class LockMovements(DefaultOnToggle):
@@ -78,6 +78,14 @@ class StartingWorld(Choice):
     option_world_e = 14
     default = "random"
 
+class WorldProgression(Choice):
+    """Progressive keeps normal level progression. Open makes a world's regular
+    routes available with its World Access item. Secret-exit paths still need their items."""
+    display_name = "World Progression"
+    option_progressive = 0
+    option_open = 1
+    default = 0
+
 class TrapPercentage(Range):
     """Percentage of ordinary filler replaced by traps. Progression and AP shop currency are preserved."""
     display_name = "Trap Percentage"
@@ -131,6 +139,7 @@ class NewerSMBWOptions(PerGameCommonOptions):
     music_shuffle: MusicShuffle
     death_link: DeathLink
     starting_world: StartingWorld
+    world_progression: WorldProgression
     trap_percentage: TrapPercentage
     time_attack_trap_frequency: TimeAttackTrapFrequency
     inverse_controls_trap_frequency: InverseControlsTrapFrequency

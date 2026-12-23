@@ -6,8 +6,8 @@
   and all fourteen world starts in Dolphin.
 - Level shuffle is implemented without logic. Integrate assigned courses and
   their normal/secret exits into reachability logic.
-- Playtest World 7's cross-submap blue-pipe route after 7-1; the route passes
-  regular course nodes without marking them cleared.
+- Playtest the extended fourteen-world hub, reciprocal pipes, camera and World 7
+  entry at 7-4 in Dolphin; validate progressive and open route presentation.
 - Expand non-PAL2 runtime coverage and implement remaining tracker features.
 
 ---

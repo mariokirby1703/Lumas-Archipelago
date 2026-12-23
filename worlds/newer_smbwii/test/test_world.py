@@ -21,7 +21,7 @@ class OptionalLocksOffWorldTest(WorldTestBase):
     def test_fixed_powerup_and_world_locks(self):
         expected = list(UNLOCKS)[1:8]
         self.assertEqual(self.world.unlock_names, expected)
-        self.assertEqual(self.world.default_unlocks, ((1 << 36) - 1) ^ sum(1 << i for i in range(1, 8)))
+        self.assertEqual(self.world.default_unlocks, ((1 << len(UNLOCKS)) - 1) ^ sum(1 << i for i in range(1, 8)))
         self.assertEqual(self.world.path_names, list(PATH_ITEMS))
         self.assertTrue(self.world.fill_slot_data()['path_unlocks'])
         self.assertTrue(self.world.fill_slot_data()['world_access'])

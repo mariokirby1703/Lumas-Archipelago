@@ -1,4 +1,15 @@
-# Gameplay expansion 0.6.3
+# Gameplay expansion 0.7.0
+
+Current 0.7.0 behavior: the goal is Bowser's Keep. All 32 secret exits have
+checks, with separate normal/secret pole-tip checks. Location names use the
+displayed course identifier and omit area suffixes. Checkpoints never grant
+Super Mario. Space Low Gravity is a movement item and updates during play.
+World Progression selects progressive or open regular routes, preserving secret
+path locks. All fourteen worlds have Access items and reciprocal blue hub pipes;
+World 7's pipe connects to 7-4. Shared hub routes remain visible without access.
+New seeds are required to include these new items, settings and locations.
+Music excludes non-looping tracks plus event/cutscene cues, including the looping
+last-boss harp cue; this is filtering, not confirmation of the unidentified song.
 
 Generate a new seed to change YAML options or include the new inventory filler.
 Released 0.3.0, 0.3.1 and 0.3.2 seeds can also be
@@ -9,7 +20,7 @@ Dolphin session are not replaced by building this package.
 
 ## Options
 
-See [options.md](options.md) for all 0.4.1 toggles, categories and YAML keys.
+See [options.md](options.md) for all 0.7.0 toggles, categories and YAML keys.
 The gameplay mode is now fixed, selection lists are removed, and standard
 Archipelago random is the default starting-world selection. Power-up/path/world
 locks are fixed on; the normal mushroom is optional and defaults to free. Trap types have independent
@@ -68,7 +79,7 @@ The normal pause-menu Exit Course option is enabled even for uncleared courses.
 The native exit procedure and demo/transition safety checks remain intact. Leaving
 a course does not manufacture its clear check; saved Star Coin pickups are retained.
 
-The gameplay goal is defeating final Bowser in World 8's Bowser's Castle. The
+The gameplay goal is defeating final Bowser in World 8's Bowser's Keep. The
 combined module records its existing Level Clear check at the final boss's Outro
 entry and requests a native save. The client sends goal completion only after that
 native fact is in its journal and the bound server confirms the check. It requires
@@ -90,8 +101,8 @@ variants are compiled but have not received the same runtime coverage.
 
 ## Level shuffle (0.5.0)
 
-All 127 regular courses shuffle between map slots, including towers, castles and
-bosses. Shops, Challenge/Toad houses, Yoshi's House and World 8 Bowser's Castle
+All 126 eligible courses shuffle between map slots, including towers, castles and
+bosses. Shops, Challenge/Toad houses, Yoshi's House and World 8 Bowser's Castle/Bowser's Keep
 stay fixed. The seed contains a validated permutation; the installer writes its
 APLevels.bin. Original course IDs remain unchanged in play, including their
 entrances, Star Coins, checkpoints, rings, goal checks and secret exits.
@@ -110,11 +121,11 @@ Received world/path rights refresh on the current map using the native reveal
 animation. Movement and active map animations defer the update until idle.
 Changed level-marker models are released and rebuilt with their new colour;
 completed reveal flags are reset before subsequent updates. No map reload is needed.
-World 7's pipe is on another submap: the existing route across Fullmap/StarrySky
-opens after its first course. This passes regular course nodes without marking
-them cleared; secret-exit/post-tower item gates are preserved.
+World 7's pipe enters at 7-4 on StarrySky. Its local connector opens with
+World 7 Access; the backward route toward 7-3 is not force-opened in progressive
+mode. Open mode opens regular owned-world routes while preserving secret gates.
 
-Flagpole Tip Sanity adds 107 locations, awarded by the native goal-score 1-Up
+Flagpole Tip Sanity adds 105 normal and 32 secret locations, awarded by the native goal-score 1-Up
 popup. Ordinary 1-Ups, lower pole scores and replay/demo runs do not count.
 The HNS/hatena switch family (including the switch in 6-1) now uses the ?-Switch
 item; !-Switch and P-Switch families remain independent.

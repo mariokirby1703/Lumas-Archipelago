@@ -92,13 +92,15 @@ def generate(root):
 def location_header(root):
     levels = json.loads((root / "data/level_catalogue.json").read_text(encoding="utf-8"))
     rings = json.loads((root / "data/red_rings.json").read_text())
+    secret_courses = {(p['world'], p['level']) for p in json.loads((root / 'data/flagpoles.json').read_text()) if 'secret_index' in p}
     levels = [row for row in levels if row["level_slot"] < 42]
     text = "struct APLevel { int world, level, flags, house; };\nstatic const APLevel apLevels[] = {\n"
-    text += "".join("{%d,%d,%d,%d},\n" % (r["world_slot"], r["level_slot"], r["flags"], r["display_level"] == 38) for r in levels)
+    text += "".join("{%d,%d,%d,%d},\n" % (r["world_slot"], r["level_slot"],
+        r["flags"] | (32 if (r['world_slot'], r['level_slot']) in secret_courses else 0), r["display_level"] == 38) for r in levels)
     text += f"}};\n#define AP_LEVEL_COUNT {len(levels)}\n"
     text += "struct APRing { int world, level, area, x, y, set, index; };\nstatic const APRing apRings[] = {\n"
     text += "".join("{%d,%d,%d,%d,%d,%d,%d},\n" % tuple(r[k] for k in ("world", "level", "area", "x", "y", "set", "index")) for r in rings)
-    bowser = next(row for row in levels if row["display_world"] == 8 and row["name"] == "Bowser's Castle")
+    bowser = next(row for row in levels if row["display_world"] == 8 and row["name"] == "Bowser's Keep")
     w, level = bowser["world_slot"], bowser["level_slot"]
     return (text + f"}};\n#define AP_RING_COUNT {len(rings)}\n"
             + f"#define AP_BOWSER_WORLD {w}\n#define AP_BOWSER_LEVEL {level}\n"
@@ -108,12 +110,16 @@ def location_header(root):
 def expansion_header(root):
     points = json.loads((root / "data/checkpoints.json").read_text())
     maps = json.loads((root / "data/map_catalogue.json").read_text(encoding="utf-8"))
+    paths = maps['paths'] + json.loads((root / 'data/extended_hub.json').read_text())
     text = "struct APCheckpoint { int world, level, area, x, y, index; };\nstatic const APCheckpoint apCheckpoints[] = {\n"
     text += "".join("{%d,%d,%d,%d,%d,%d},\n" % tuple(p[k] for k in ("world", "level", "area", "x", "y", "index")) for p in points)
     text += f"}};\n#define AP_CHECKPOINT_COUNT {len(points)}\n"
     text += "struct APPathRule { int map, path, bit; };\nstatic const APPathRule apPathRules[] = {\n"
-    text += "".join("{%d,%d,%d},\n" % (p["map"], p["path"], p["bit"]) for p in maps["paths"])
-    text += f"}};\n#define AP_PATH_RULE_COUNT {len(maps['paths'])}\n#define AP_PATH_RIGHT_COUNT {len(maps['rights'])}\n"
+    text += "".join("{%d,%d,%d},\n" % (p["map"], p["path"], p["bit"]) for p in paths)
+    text += f"}};\n#define AP_PATH_RULE_COUNT {len(paths)}\n#define AP_PATH_RIGHT_COUNT {len(maps['rights'])}\n"
+    text += 'struct APOpenRoute { int map, path; unsigned int low, high; };\nstatic const APOpenRoute apOpenRoutes[] = {\n'
+    text += ''.join('{%d,%d,%dU,%dU},\n' % (p['map'],p['path'],p['mask']&0xffffffff,p['mask']>>32) for p in maps['open_routes'])
+    text += f'}};\n#define AP_OPEN_ROUTE_COUNT {len(maps["open_routes"])}\n'
     text += "struct APBlueRoute { int map, path, world, level, bit; };\nstatic const APBlueRoute apBlueRoutes[] = {\n"
     text += "".join("{%d,%d,%d,%d,%d},\n" % tuple(p[k] for k in ('map','path','world','level','bit')) for p in maps['blue_routes'])
     text += f"}};\n#define AP_BLUE_ROUTE_COUNT {len(maps['blue_routes'])}\n"
@@ -122,6 +128,8 @@ def expansion_header(root):
     text += 'struct APRoulette { int world, level, area, x, y, index; };\nstatic const APRoulette apRoulettes[] = {\n'
     text += ''.join('{%d,%d,%d,%d,%d,%d},\n' % tuple(p[k] for k in ('world','level','area','x','y','index')) for p in roulette)
     text += f'}};\n#define AP_ROULETTE_COUNT {len(roulette)}\n'
-    text += "struct APFlagpole { int world, level, index; };\nstatic const APFlagpole apFlagpoles[] = {\n"
-    text += "".join("{%d,%d,%d},\n" % (p['world'],p['level'],p['index']) for p in flags)
-    return text + f"}};\n#define AP_FLAGPOLE_COUNT {len(flags)}\n"
+    text += "struct APFlagpole { int world, level, index, legacy, area, x; };\nstatic const APFlagpole apFlagpoles[] = {\n"
+    poles = [(r, p) for r in flags for p in r['poles']]
+    text += ''.join('{%d,%d,%d,%d,%d,%d},\n' % (r['world'], r['level'],
+        r.get('secret_index', r['index']) if p['secret'] else r['index'], r['index'], p['area'], p['x']) for r, p in poles)
+    return text + f"}};\n#define AP_FLAGPOLE_COUNT {len(poles)}\n"

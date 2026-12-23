@@ -200,6 +200,15 @@ def install(manifest, game_file, newer_zip=None, *, cache_root, cached_resources
     for folder in (code / "NewerRes", overlay):
         ET.SubElement(ap, "folder", {"external": "/" + folder.relative_to(cache_root).as_posix(),
                                      "disc": "/NewerRes", "create": "true"})
+    if manifest['slot_data'].get('extended_hub'):
+        from .map_patch import prepare_maps
+        from .Items import MAP_DATA
+        maps, rules = prepare_maps(resources, directory, MAP_DATA)
+        if rules != json.loads(resource_bytes('data/extended_hub.json')):
+            raise ValueError('Extended world-map layout does not match the game code.')
+        for disc, external in maps:
+            ET.SubElement(ap, 'file', {'external': '/' + external.relative_to(cache_root).as_posix(),
+                                      'disc': disc, 'create': 'true'})
     if manifest["slot_data"].get("music_shuffle"):
         from .music import prepare_music
         for disc, external in prepare_music(resources, directory, manifest["slot_data"]["seed_name"]):

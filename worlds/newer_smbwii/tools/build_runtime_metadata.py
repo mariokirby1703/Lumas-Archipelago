@@ -40,6 +40,14 @@ def courses():
     flagpoles, roulettes = [], []
     maps_data = json.loads((ROOT/'data/map_catalogue.json').read_text(encoding='utf-8'))
     maps = [read_map(row['name']) for row in maps_data['maps']]
+    # The world-7 blue pipe is beside 7-4 on StarrySky, not beside 7-1.
+    sky = next(i for i, m in enumerate(maps) if m['name'] == '/Maps/StarrySky.kpbin')
+    node7 = next(n['id'] for n in maps[sky]['nodes'] if n['type'] == 2 and (n['world'], n['level']) == (6, 3))
+    maps_data['starts'][6] = dict(world=7, map=sky, node=node7)
+    for world in range(10, 15):
+        name = f'World {world:X} Access'
+        if not any(r['name'] == name for r in maps_data['rights']):
+            maps_data['rights'].append(dict(name=name, kind='world', world=world))
     # Each hub pipe owns a complete conditional branch, not just its two
     # adjacent paths. Include the approach, stop node and world-label layers.
     hub = next(i for i, m in enumerate(maps) if m['name'] == '/Maps/WSEL.kpbin')
@@ -68,15 +76,22 @@ def courses():
             off, length = struct.unpack_from('>II', course, 56)
             for pos in range(off, off+length-4, 16):
                 sprite, x, y = struct.unpack_from('>HHH', course, pos)
-                if sprite == 113: points.append(dict(area=int(name[6])-1, x=x, y=y))
+                if sprite == 113:
+                    settings = struct.unpack_from('>I', course, pos+8)[0]
+                    points.append(dict(area=int(name[6])-1, x=x, y=y, secret=bool(settings & 0x10000000)))
                 # Vanilla actor-data table maps sprite 176 to EN_RULETBLOCK (505),
                 # with spawn offset (+8,-16). Keep original sprite coordinates.
                 if sprite == 176:
                     roulettes.append(dict(world=w, level=level, area=int(name[6])-1,
                                           x=x, y=y, index=31000+len(roulettes)))
         if points: flagpoles.append(dict(world=w, level=level, index=29000+len(flagpoles), poles=points))
-        if (w, level) in physical and not (w == 7 and level == 24) and row['name'] not in ('Yoshi House', "Yoshi's House"):
+        if (w, level) in physical and not (w == 7 and level in (23, 24)) and row['name'] not in ('Yoshi House', "Yoshi's House"):
             pool.append(w*42+level)
+    secret_index = 29200
+    for row in flagpoles:
+        if any(p['secret'] for p in row['poles']):
+            row['secret_index'] = secret_index
+            secret_index += 1
     (ROOT/'data/flagpoles.json').write_text(json.dumps(flagpoles, indent=2)+'\n')
     (ROOT/'data/roulette_blocks.json').write_text(json.dumps(roulettes, indent=2)+'\n')
     (ROOT/'data/shuffle_levels.json').write_text(json.dumps(sorted(pool))+'\n')
@@ -126,6 +141,33 @@ def courses():
                 target=parent[target]
     maps_data['blue_routes']=blue
     maps_data['first_levels']=[dict(world=maps[s['map']]['nodes'][s['node']]['world'],level=maps[s['map']]['nodes'][s['node']]['level']) for s in maps_data['starts'][:8]]
+    by_slot = {(r['world_slot'],r['level_slot']): r['display_world'] for r in rows}
+    world_bits = {r['world']: bit for bit,r in enumerate(maps_data['rights']) if r['kind']=='world'}
+    open_routes = []
+    for mid, worldmap in enumerate(maps[:-1]):
+        def nearby_worlds(node_id, exclude):
+            queue = collections.deque([(node_id,0)])
+            seen = {node_id}; found = set(); depth = None
+            while queue:
+                nid, dist = queue.popleft()
+                if depth is not None and dist > depth: break
+                node = worldmap['nodes'][nid]
+                if node['type']==2 and (node['world'],node['level']) in by_slot:
+                    found.add(by_slot[(node['world'],node['level'])]); depth=dist; continue
+                for path in worldmap['paths']:
+                    if path['id']==exclude: continue
+                    other=path['end'] if path['start']==nid else path['start'] if path['end']==nid else None
+                    if other is not None and other not in seen:
+                        seen.add(other);queue.append((other,dist+1))
+            return found
+        for path in worldmap['paths']:
+            bit=rules.get((mid,path['id']))
+            if bit is not None and maps_data['rights'][bit]['kind'] in ('secret','world'): continue
+            worlds=nearby_worlds(path['start'],path['id']) | nearby_worlds(path['end'],path['id'])
+            if not worlds: continue
+            mask=sum(1<<world_bits[w] for w in worlds)
+            open_routes.append(dict(map=mid,path=path['id'],worlds=sorted(worlds),mask=mask))
+    maps_data['open_routes']=open_routes
     (ROOT/'data/map_catalogue.json').write_text(json.dumps(maps_data,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     print('Flagpole courses:',len(flagpoles),'shuffle pool:',len(pool),'blue connector paths:',len(blue),'roulette blocks:',len(roulettes))
 

@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 from ..Installer import atomic_json
+from ..Items import UNLOCKS, PATH_ITEMS
 
 
 class RecoveryRequired(RuntimeError):
@@ -35,8 +36,8 @@ class Journal:
             death_counter = data.setdefault('death_counter', 0)
             if (not isinstance(locations, list) or len(locations) > len(GAMEPLAY_LOCATIONS)
                     or any(type(code) is not int or code not in GAMEPLAY_LOCATIONS.values() for code in locations)
-                    or any(type(mask) is not int or mask < 0 or mask >> 36 for mask in (unlocks, grants, removals))
-                    or grants & removals or type(paths) is not int or paths < 0 or paths >> 36
+                    or any(type(mask) is not int or mask < 0 or mask >> len(UNLOCKS) for mask in (unlocks, grants, removals))
+                    or grants & removals or type(paths) is not int or paths < 0 or paths >> len(PATH_ITEMS)
                     or type(stars) is not int or not 0 <= stars <= 100000
                     or death_session is not None and not isinstance(death_session, str)
                     or type(death_counter) is not int or not 0 <= death_counter <= 0xFFFFFFFF):
@@ -108,7 +109,7 @@ class Journal:
         return (self.baseline | self.data["unlocks"] | self.data["local_grants"]) & ~self.data["local_removals"]
 
     def override_unlocks(self, mask, enabled):
-        if type(mask) is not int or mask < 0 or mask >> 36:
+        if type(mask) is not int or mask < 0 or mask >> len(UNLOCKS):
             raise ValueError("Invalid unlock override mask")
         if enabled:
             self.data["local_grants"] |= mask

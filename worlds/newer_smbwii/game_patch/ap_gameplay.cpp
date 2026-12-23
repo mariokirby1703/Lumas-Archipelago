@@ -49,7 +49,7 @@ void APInitGameplay() {
 }
 
 bool APAllowed(int bit) {
-    return !gameplay || (bit >= 0 && bit < 36 && (unlocks[bit >> 5] & (1U << (bit & 31))));
+    return !gameplay || (bit >= 0 && bit < 37 && (unlocks[bit >> 5] & (1U << (bit & 31))));
 }
 
 void APReadUnlocks() {
@@ -58,11 +58,12 @@ void APReadUnlocks() {
     barrier();
     u32 low = gAPMailbox.spare[0], high = gAPMailbox.spare[1];
     barrier();
-    if (gameplay && commit && commit == gAPMailbox.spare[2] && !(high & ~15U)) {
+    if (gameplay && commit && commit == gAPMailbox.spare[2] && !(high & ~31U)) {
         // Absolute effective state: the client combines AP ownership with local debug overrides.
         unlocks[0] = low;
         unlocks[1] = high;
         APExpansionSync();
+        APRefreshSpaceGravity();
         gAPMailbox.spare[3] = commit;
         gAPMailbox.spare[4] = 1;
     }
@@ -236,6 +237,7 @@ extern "C" void APFilterPlayerState(void *actor, dStateBase_c **state, u32 *argu
 }
 
 extern "C" bool APGate(int gate, void *arg) {
+    if (gate == 111) return !gameplay; // Checkpoint growth only; activation/check stays native.
     if (gate == 109) { APRecordPlayerDeath(arg); return true; }
     if (gate == 254) return true;
     if (gate == 255) { APStageTick(); return true; }

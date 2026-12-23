@@ -1,5 +1,19 @@
 # Current validation: 0.6.3
 
+## 0.7.0 validation
+
+Native build: `5390126fe1b2084031829606ccebdad1`.
+
+Python regression suites: 122 passed, four output-generation tests intentionally
+deselected, including 8,220 subtests. Emitted PAL2 PowerPC hooks: 4,591 cases
+passed with explicit engine doubles. Tests cover gravity, checkpoint growth,
+secret exits/poles, world access, regular/secret paths and extended map graphs.
+All fourteen hub stops connect through shared routes; new pipes have reciprocal
+links and gated access. Generated maps use the player's own clean resources.
+The extended hub's rendering, camera and transition animations still require a
+Dolphin playtest. These checks do not establish reachability logic or a complete
+playthrough. No playable seed or seed patch was generated for this release.
+
 All 24 binaries compile; 3,367 compiled PAL2 cases pass. New cases cover all 256
 power-up ownership subsets and seeded rolls, actual filler inventory fallback
 with save/ack/deduplication, each single-unlock active receipt, progressive fire/

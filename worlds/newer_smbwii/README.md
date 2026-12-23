@@ -1,10 +1,12 @@
-# Newer Super Mario Bros. Wii - Archipelago 0.6.3
+# Newer Super Mario Bros. Wii - Archipelago 0.7.0
 
 Experimental Newer v1.30 integration with an AP launcher client, cached game/mod
 preparation, immediate Star Coin checks and autosaving, power-up/movement locks,
 checkpoint/red-ring/shop checks, path/world items, music shuffle, traps, inventory
 filler and Death Link. Includes level shuffle, Flagpole Tip Sanity and Roulette
-Block Sanity. The gameplay goal is final Bowser in World 8.
+Block Sanity. The gameplay goal is final Bowser in World 8's Bowser's Keep. Version 0.7.0 adds
+a fourteen-world pipe hub, open-world progression, Space Low Gravity and separate
+secret-exit/pole checks; new seeds are needed to include these features.
 
 - [Setup](docs/setup.md)
 - [YAML options and categories](docs/options.md)

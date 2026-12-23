@@ -16,13 +16,14 @@ from ..Patch import MAX_MANIFEST, validate_manifest
 
 class ShuffleDataTest(unittest.TestCase):
     def test_pool_and_fixed_exceptions(self):
-        self.assertEqual(len(POOL), 127)
+        self.assertEqual(len(POOL), 126)
         self.assertEqual(len(set(POOL)), len(POOL))
         self.assertIn(next(i for i, r in LEVEL_BY_SLOT.items() if r['name'] == 'Yoshi Woods'), POOL)
         for i, row in LEVEL_BY_SLOT.items():
             if row['name'] in ("Yoshi's House", 'Yoshi House') or row['display_level'] in (37, 38):
                 self.assertNotIn(i, POOL)
         self.assertNotIn(7 * 42 + 24, POOL)
+        self.assertNotIn(7 * 42 + 23, POOL)
         self.assertTrue(any(LEVEL_BY_SLOT[i]['display_level'] == 21 for i in POOL))
 
     def test_permutation_and_wire_format(self):

@@ -4,6 +4,7 @@ void APInitGameplay();
 void APReadUnlocks();
 void APObserveSave(SaveBlock *save);
 bool APAllowed(int bit);
+void APRefreshSpaceGravity();
 void APRecordShop(int shop, int purchase);
 void APRecordHouse();
 bool APEnsureConfigured();

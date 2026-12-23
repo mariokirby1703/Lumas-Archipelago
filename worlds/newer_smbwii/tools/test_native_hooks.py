@@ -477,11 +477,11 @@ def main():
     outro = next(n for n in native.symbols if n.startswith("beginState_Outro__") and "CaptainBowser" in n)
     native.call(outro, item, stops=(native.address("APRecordBowserDefeated"),))
     assert native.stopped == native.address("APRecordBowserDefeated")
-    goal_index = (7 * 42 + 24) * 64 + 3
+    goal_index = (7 * 42 + 23) * 64 + 3
     assert not checked(goal_index)
     native.intercepts[native.address("GetLevelCondition__9SaveBlockFii")] = lambda: coin_flags.get(
         (native.cpu.reg_read(reg.UC_PPC_REG_4), native.cpu.reg_read(reg.UC_PPC_REG_5)), 0)
-    for world, level, replay in ((6, 24, 0), (7, 23, 0), (7, 24, 1)):
+    for world, level, replay in ((6, 24, 0), (7, 24, 0), (7, 23, 1)):
         info = bytearray(16); info[12] = world; info[13] = level; info[7] = replay
         native.cpu.mem_write(native.address("APStartInfo"), bytes(info))
         native.call("APRecordBowserDefeated")
@@ -490,7 +490,7 @@ def main():
     info[7] = 0
     native.cpu.mem_write(native.address("APStartInfo"), bytes(info))
     native.call("APRecordBowserDefeated")
-    assert checked(goal_index) and coin_flags[(7, 24)] == 0x10
+    assert checked(goal_index) and coin_flags[(7, 23)] == 0x10
     saved = len(inventory_saves)
     native.call("APRecordBowserDefeated")
     assert len(inventory_saves) == saved
@@ -989,6 +989,101 @@ def main():
     # Correct PAL2 roulette entry, not an instruction inside its payout body.
     assert native.address('APHookRoulettePrizeContinue') == 0x80A9AD14
     cases += 1
+    # Space gravity is a requested native level effect, gated by the new high bit.
+    native.configure_course()
+    native.write(native.address('apSettings')+16,2048)
+    def gravity():
+        return tuple(struct.unpack('>f',bytes(native.cpu.mem_read(native.address(n),4)))[0]
+                     for n in ('MarioDescentRate','MarioJumpArc','MiniMarioJumpArc','MarioJumpMax'))
+    native.mask(0);native.call('APSetSpaceGravity',1)
+    assert gravity()[:3]==(-4.0,2.5,2.5)
+    native.mask(1<<36);native.call('APRefreshSpaceGravity__Fv')
+    assert gravity()==(-2.0,0.5,0.5,4.5)
+    native.mask(0);native.call('APRefreshSpaceGravity__Fv')
+    assert gravity()[:3]==(-4.0,2.5,2.5)
+    native.call('APSetSpaceGravity',0)
+    native.cpu.mem_write(native.address('MarioDescentRate'),struct.pack('>f',0.5))
+    native.call('APRefreshSpaceGravity__Fv')
+    assert gravity()[0]==0.5  # Don't overwrite unrelated native anti-gravity.
+    native.write(mailbox+108,0);native.write(mailbox+112,16);native.write(mailbox+116,1000)
+    native.call('APReadUnlocks__Fv')
+    assert native.read(mailbox+120)==1000 and native.read(native.address('unlocks')+4)==16
+    native.write(mailbox+112,32);native.write(mailbox+116,1001);native.call('APReadUnlocks__Fv')
+    assert native.read(mailbox+120)==1000
+    native.write(native.address('apSettings')+16,0);native.mask(0);native.call('APSetSpaceGravity',1)
+    assert gravity()==(-2.0,0.5,0.5,4.5)  # Legacy seeds retain native gravity.
+    native.call('APSetSpaceGravity',0)
+    cases+=7
+    native.call('APHookCheckpointGrowth',item,actor)
+    assert native.cpu.reg_read(reg.UC_PPC_REG_3)==0 and native.cpu.reg_read(reg.UC_PPC_REG_1)==STACK
+    native.byte('gameplay',0)
+    native.call('APHookCheckpointGrowth',item,actor,stops=(native.address('APHookCheckpointGrowthContinue'),))
+    assert native.stopped==native.address('APHookCheckpointGrowthContinue')
+    assert native.address('APHookCheckpointGrowthContinue')==0x807E2CB4
+    native.byte('gameplay',1);cases+=2
+    # Normal and secret flagpole tips must be independent, including alternate
+    # physical poles that share an exit's single check.
+    native.configure_course();native.write(native.address('apSettings')+16,32|512)
+    position=0x815B0000
+    flagpoles=json.loads((ROOT/'data/flagpoles.json').read_text())
+    for row in flagpoles:
+        for pole in row['poles']:
+            native.cpu.mem_write(events+16,b'\0'*4096)
+            native.cpu.mem_write(native.address('APStartInfo')+12,bytes([row['world'],row['level']]))
+            native.cpu.mem_write(0x81010000+0x120E,bytes([pole['area']]))
+            native.cpu.mem_write(position,struct.pack('>3f',pole['x']+8,0,0))
+            native.call('APAfterGoalScore',item,position,16,0)
+            index=row['secret_index'] if pole['secret'] else row['index']
+            assert checked(index),(row,pole)
+            other=row['index'] if pole['secret'] else row.get('secret_index')
+            if other is not None and other!=index:assert not checked(other)
+            native.call('APAfterGoalScore',item,position,16,0)
+            assert checked(index)
+            cases+=1
+    native.cpu.mem_write(events+16,b'\0'*4096)
+    secrets={(r['world'],r['level']) for r in flagpoles if 'secret_index'in r}
+    native.intercepts[native.address('GetLevelCondition__9SaveBlockFii')]=lambda:32 if (
+        native.cpu.reg_read(reg.UC_PPC_REG_4),native.cpu.reg_read(reg.UC_PPC_REG_5))in secrets else 0
+    native.call('APObserveSave__FP9SaveBlock',save)
+    for world,level in secrets:
+        assert checked((world*42+level)*64+4)
+        cases+=1
+    # All fourteen hub entrance branches update from their own rights, including
+    # bonus-world bits in the high word. The shared visual route stays visible.
+    ext=json.loads((ROOT/'data/extended_hub.json').read_text())
+    hub_rules=[r for r in data['paths']+ext if r['map']==13]
+    layer,pointers,availability=0x815B1000,0x815B2000,0x815B3000
+    count=121
+    native.cpu.mem_write(layer,struct.pack('>6I',2,0,0,0,count,pointers))
+    for i in range(count):
+        path=0x815B4000+i*32;native.cpu.mem_write(path,b'\0'*32);native.write(pointers+i*4,path)
+    for world in range(1,15):
+        bit=next(i for i,r in enumerate(data['rights']) if r['kind']=='world'and r['world']==world)
+        mask=1<<bit;native.write(events+4144,mask&0xffffffff);native.write(events+4148,mask>>32)
+        native.call('APApplyMapRights__FP10dKPLayer_sPUci',layer,availability,13)
+        for rule in hub_rules:
+            assert bytes(native.cpu.mem_read(availability+rule['path'],1))==bytes([3 if rule['bit']==bit else 0])
+            cases+=1
+        assert bytes(native.cpu.mem_read(availability+72,1))==b'\x03'
+    # Full-world mode opens only regular owned-world routes. Secret paths remain
+    # controlled by their individual item even when all regular routes open.
+    native.write(native.address('apSettings')+16,256)
+    mask=(1<<3)|sum(1<<i for i,r in enumerate(data['rights']) if r['kind']=='tower')
+    native.write(events+4144,mask&0xffffffff);native.write(events+4148,mask>>32)
+    mid=3;count=max(r['path'] for r in data['open_routes']+data['paths'] if r['map']==mid)+1
+    native.cpu.mem_write(layer,struct.pack('>6I',2,0,0,0,count,pointers))
+    native.cpu.mem_write(availability,b'\0'*count)
+    for i in range(count):
+        path=0x815B4000+i*32;native.cpu.mem_write(path,b'\0'*32);native.write(pointers+i*4,path)
+    native.call('APApplyMapRights__FP10dKPLayer_sPUci',layer,availability,mid)
+    secret_paths={r['path'] for r in data['paths'] if r['map']==mid and data['rights'][r['bit']]['kind']=='secret'}
+    for path in secret_paths:
+        assert bytes(native.cpu.mem_read(availability+path,1))==b'\0'
+        cases+=1
+    for route in data['open_routes']:
+        if route['map']==mid and route['mask']&mask==route['mask']:
+            assert bytes(native.cpu.mem_read(availability+route['path'],1))==b'\x03'
+            cases+=1
     result = {"build_id": json.loads((ROOT / "data/game_build.json").read_text())["build_id"],
               "ppc_cases_passed": cases, "scope": "compiled PAL2 hooks with explicit engine test doubles; not a full Dolphin playtest"}
     (ROOT / "local/unlocks/native-tests.json").write_text(json.dumps(result, indent=2) + "\n")

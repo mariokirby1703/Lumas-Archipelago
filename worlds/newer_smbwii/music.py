@@ -6,6 +6,12 @@ import re
 import struct
 from .protocol import resource_bytes
 
+# These are event/cutscene/result cues, even where an original BRSTM happens
+# to have its loop bit set. In particular LAST_BOSS2_HARP is a Bowser cue.
+NON_BACKGROUND_NATIVE = ('DEMO_', 'HARP', 'CLEAR', 'CREAR', 'CMPLT', 'RESULT',
+                         'FANFARE', 'GAMEOVER', 'COURSE_OUT', 'LAST_CASTLE_APPEAR')
+NON_BACKGROUND_CUSTOM = {'SINGALONG'}
+
 
 def channels(data):
     if data[:4] != b"RSTM":
@@ -31,6 +37,8 @@ def shuffled_groups(groups, rng):
     # may now point to unrelated compatible tracks, including opposite tempos.
     buckets = {}
     for group in groups:
+        if not group.get('shuffle', True) or any(part in group['name'] for part in NON_BACKGROUND_NATIVE):
+            continue
         for index, file in enumerate(group["files"]):
             if not group.get('looping', [True] * len(group['files']))[index]:
                 continue
@@ -73,6 +81,8 @@ def prepare_music(resources, directory, seed):
     # Newer stage/boss streams, with independent normal/hurry permutations.
     groups = []
     for path in sorted(music.glob("*.er")):
+        if path.stem in NON_BACKGROUND_CUSTOM:
+            continue
         if re.fullmatch(r"map\d+", path.stem):
             continue
         if not is_looping(path.read_bytes()[:512]):

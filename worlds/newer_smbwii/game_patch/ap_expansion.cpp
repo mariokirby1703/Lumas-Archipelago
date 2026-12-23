@@ -21,6 +21,26 @@ static u32 lastExtraTick = 0;
 static u32 lastMapPaths[2] = {0xFFFFFFFF, 0xFFFFFFFF};
 static bool appliedStart = false;
 static bool startDefinitionSet = false;
+extern float MarioDescentRate, MarioJumpMax, MarioJumpArc, MiniMarioJumpArc;
+static bool spaceGravityRequested = false;
+
+void APRefreshSpaceGravity() {
+    if (!spaceGravityRequested) return;
+    bool low = !gameplay || !(apSettings.flags & 2048) || APAllowed(36);
+    MarioDescentRate = low ? -2.0f : -4.0f;
+    MarioJumpArc = MiniMarioJumpArc = low ? 0.5f : 2.5f;
+    MarioJumpMax = low ? 4.5f : 3.628f;
+}
+
+extern "C" void APSetSpaceGravity(bool requested) {
+    spaceGravityRequested = requested;
+    if (requested) APRefreshSpaceGravity();
+    else {
+        MarioDescentRate = -4.0f;
+        MarioJumpArc = MiniMarioJumpArc = 2.5f;
+        MarioJumpMax = 3.628f;
+    }
+}
 // Newer normally derives a node's availability solely from its adjacent paths.
 // A seed may spawn beyond locked incoming paths, so the exact seed start node
 // must remain available independently, including after loading an existing save.
@@ -186,6 +206,7 @@ bool APPathAllowed(int bit) {
 // Vanilla hub labels depend on beating a previous world's boss. AP uses the
 // world-access branch gates instead, including starts in a later world.
 bool APUseWorldAccess() { return gameplay; }
+bool APExtendedHub() { return gameplay && (apSettings.flags & 1024); }
 
 void APApplyMapRights(dKPLayer_s *layer, u8 *availability, int map) {
     if (!gameplay || !layer) return;
@@ -198,6 +219,17 @@ void APApplyMapRights(dKPLayer_s *layer, u8 *availability, int map) {
         base->isAvailable = dKPPath_s::ALWAYS_AVAILABLE;
         availability[72] = base->isAvailable;
         base->setLayerAlpha(255);
+    }
+    if ((apSettings.flags & 256) && map != 13) {
+        for (int i = 0; i < AP_OPEN_ROUTE_COUNT; ++i) {
+            const APOpenRoute &route = apOpenRoutes[i];
+            if (route.map != map || route.path >= layer->pathCount
+                || (events.pathsLow & route.low) != route.low || (events.pathsHigh & route.high) != route.high) continue;
+            dKPPath_s *path = layer->paths[route.path];
+            path->isAvailable = dKPPath_s::ALWAYS_AVAILABLE;
+            availability[route.path] = path->isAvailable;
+            path->setLayerAlpha(255);
+        }
     }
     for (int i = 0; i < AP_PATH_RULE_COUNT; ++i) {
         const APPathRule &rule = apPathRules[i];
@@ -226,10 +258,18 @@ void APApplyMapRights(dKPLayer_s *layer, u8 *availability, int map) {
 extern "C" void APAfterGoalScore(void *manager, void *position, int popup, int player) {
     if (!gameplay || !(apSettings.flags & 32) || !configured || !StagePtr || popup != 16 || player < 0 || player > 3
         || APStartInfo[4] || APStartInfo[7] || ((u32*)APStartInfo)[2]) return;
-    for (int i = 0; i < AP_FLAGPOLE_COUNT; ++i)
-        if (apFlagpoles[i].world == APStartInfo[12] && apFlagpoles[i].level == APStartInfo[13]) {
-            APMark(apFlagpoles[i].index); return;
-        }
+    int best = -1;
+    float distance = 128.0f;
+    for (int i = 0; i < AP_FLAGPOLE_COUNT; ++i) {
+        const APFlagpole &pole = apFlagpoles[i];
+        if (pole.world != APStartInfo[12] || pole.level != APStartInfo[13]) continue;
+        if (!(apSettings.flags & 512)) { APMark(pole.legacy); return; }
+        if (!position || pole.area != GetAreaNum()) continue;
+        float dx = ((Vec*)position)->x - pole.x;
+        if (dx < 0) dx = -dx;
+        if (dx < distance) { distance = dx; best = pole.index; }
+    }
+    APMark(best);
 }
 
 void APApplyPathRights(dKPLayer_s *layer, u8 *availability) {
@@ -364,6 +404,7 @@ extern "C" void APCheckSwimHazard(void *player) {
 }
 
 void APStageExtras() {
+    APRefreshSpaceGravity();
     APDeathLinkTick();
     if (GlobalTickCount != lastExtraTick) {
         lastExtraTick = GlobalTickCount;

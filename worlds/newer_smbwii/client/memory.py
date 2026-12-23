@@ -114,7 +114,8 @@ class GameMemory:
         return snapshot
 
     def sync_unlocks(self, mask, snapshot, paths=0, stars=0, purchases=0):
-        if type(mask) is not int or mask < 0 or mask >> 36:
+        from ..Items import UNLOCKS
+        if type(mask) is not int or mask < 0 or mask >> len(UNLOCKS):
             raise ValueError("Invalid unlock mask")
         if self.manifest["slot_data"]["mode"] != "gameplay" or not snapshot["live"]:
             return False

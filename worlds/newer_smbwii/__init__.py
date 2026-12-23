@@ -8,19 +8,19 @@ from .Items import GAME, NewerSMBWItem, item_name_to_id, UNLOCKS, PATH_ITEMS, MA
 from .Locations import location_name_to_id, GAMEPLAY_LOCATIONS, locations_for_slot, BOWSER_LOCATION
 from .Options import (NewerSMBWOptions, LockMovements, LockInteractables, LockSuperMushroom,
                       LockCheckpoints, EntranceLocks, RedRingSanity, ChallengeRedRingSanity, CheckpointSanity,
-                      ShopSanity, FlagpoleTipSanity, RouletteBlockSanity, LevelShuffle, StartingWorld, TrapPercentage, TimeAttackTrapFrequency,
+                      ShopSanity, FlagpoleTipSanity, RouletteBlockSanity, LevelShuffle, StartingWorld, WorldProgression, TrapPercentage, TimeAttackTrapFrequency,
                       InverseControlsTrapFrequency, ShortTrapFrequency, InverseControlsDuration, MusicShuffle, DeathLink)
 from .Regions import create_regions
 from .Rules import set_rules
 
-VERSION = "0.6.3"
+VERSION = "0.7.0"
 
 
 class NewerSMBWWeb(WebWorld):
     option_groups = [
         OptionGroup("Locks", [LockMovements, LockInteractables, LockSuperMushroom, LockCheckpoints, EntranceLocks]),
         OptionGroup("Sanities", [RedRingSanity, ChallengeRedRingSanity, CheckpointSanity, ShopSanity, FlagpoleTipSanity, RouletteBlockSanity]),
-        OptionGroup("World", [StartingWorld, LevelShuffle]),
+        OptionGroup("World", [StartingWorld, WorldProgression, LevelShuffle]),
         OptionGroup("Traps", [TrapPercentage, TimeAttackTrapFrequency, InverseControlsTrapFrequency, ShortTrapFrequency, InverseControlsDuration]),
         OptionGroup("Miscellaneous", [MusicShuffle, DeathLink]),
     ]
@@ -52,7 +52,7 @@ class NewerSMBWWorld(World):
                 locked = separate_locks[name]
             elif i < 8:
                 locked = True
-            elif i < 25:
+            elif i < 25 or name == 'Space Low Gravity':
                 locked = self.options.lock_movements.value
             else:
                 locked = self.options.lock_interactables.value
@@ -61,8 +61,13 @@ class NewerSMBWWorld(World):
         self.default_unlocks = sum(1 << i for i, name in enumerate(names) if name not in self.unlock_names)
         self.path_names = list(PATH_ITEMS)
         self.default_paths = 0
+        if self.options.world_progression.value == 1:
+            for bit, row in enumerate(MAP_DATA['rights']):
+                if row['kind'] == 'tower':
+                    self.path_names.remove(row['name'])
+                    self.default_paths |= 1 << bit
         self.start_world = self.options.starting_world.value
-        self.free_access = f"World {self.start_world} Access" if self.start_world <= 9 else None
+        self.free_access = f"World {self.start_world:X} Access"
         if self.free_access:
             self.multiworld.push_precollected(self.create_item(self.free_access))
             self.default_paths |= 1 << (self.start_world - 1)
@@ -103,7 +108,9 @@ class NewerSMBWWorld(World):
                     seed_name=self.multiworld.seed_name, player=self.player,
                     game_build=build_id().hex(), native_save_slot=0, gameplay_unlocks=1, location_schema=2,
                     always_unlocked=self.default_unlocks, default_paths=self.default_paths,
-                    starting_world=self.start_world, inverse_controls_duration=self.options.inverse_controls_duration.value,
+                    starting_world=self.start_world, world_progression=self.options.world_progression.value,
+                    secret_exit_flagpoles=True, extended_hub=True, finale_fixed=True, space_gravity_lock=True,
+                    inverse_controls_duration=self.options.inverse_controls_duration.value,
                     goal="bowser", goal_location=BOWSER_LOCATION, level_mapping=self.level_mapping, unlock_items=self.unlock_names, path_items=self.path_names,
                     trap_percentage=self.options.trap_percentage.value, path_unlocks=True, world_access=True, lock_powerups=True,
                     **{name: bool(getattr(self.options, name).value) for name in

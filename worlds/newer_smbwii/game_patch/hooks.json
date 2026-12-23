@@ -109,6 +109,12 @@
     "after": "APAfterCheckpoint"
   },
   {
+    "name": "CheckpointGrowth",
+    "address": 2155752608,
+    "gate": 111,
+    "original": "9421fff0"
+  },
+  {
     "name": "Spin",
     "address": 2148823616,
     "gate": 100,

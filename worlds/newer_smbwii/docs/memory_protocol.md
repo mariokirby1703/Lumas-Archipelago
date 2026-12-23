@@ -1,5 +1,11 @@
 # Newer AP mailbox protocol 1
 
+0.7.0 additions retain the mailbox/settings sizes and protocol versions. Ability
+rights use 37 bits; path/world rights use 41 bits. APSettings flags add 256
+(open regular routes), 512 (separate secret flagpole checks), 1024 (extended hub),
+and 2048 (Space Low Gravity lock). Secret-pole indices are 29200-29231. Legacy
+seeds omit these flags and retain their prior location/mapping behavior.
+
 The combined Kamek module owns a 128-byte volatile struct, discovered by bounded
 signature scanning in Wii MEM1/MEM2. No fixed free-RAM address is reserved.
 All scalar fields are big-endian u32. C++ compile-time checks enforce size and

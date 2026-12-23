@@ -1,4 +1,4 @@
-# Options (0.6.0)
+# Options (0.7.0)
 
 Options Creator uses these categories. Optional movement/interactable/entrance/checkpoint locks default to on.
 Super Mushroom, DeathLink and the thirty-ring option default to off. New generation is always gameplay;
@@ -6,7 +6,7 @@ Test Mode, Diagnostic Checks and power-up/movement selection lists are removed.
 
 ## Locks
 
-- lock_movements: lock all seventeen Mario/Yoshi movement abilities.
+- lock_movements: lock Mario/Yoshi movement abilities and Space Low Gravity.
 - lock_interactables: lock switches, switch palaces and normal red-ring activation.
 - lock_super_mushroom: optionally include the normal mushroom (default off).
 - lock_checkpoints: independently lock checkpoint activation.
@@ -16,7 +16,7 @@ Off starts the affected abilities enabled and removes their items from the pool.
 
 The seven special power-ups, secret/post-tower paths and World Access items are
 always locked; lock_powerups, path_unlocks and world_access are no longer YAML
-options. Starting-world access is still precollected for numbered worlds 1-9.
+options. Starting-world access is still precollected for all fourteen worlds, including A-E.
 Item names are plain names, e.g. Fire Flower, Run, Doors or Checkpoints, without
 an Unlock suffix. Item IDs are unchanged.
 
@@ -27,8 +27,8 @@ an Unlock suffix. Item IDs are unchanged.
   red_ring_sanity is also on.
 - checkpoint_sanity: each distinct checkpoint touch.
 - shop_sanity: six one-time AP purchases per shop, paid with AP Star Coins.
-- flagpole_tip_sanity: one check per course for earning the native 1-Up at the
-  top of its goal flagpole (107 courses, default on).
+- flagpole_tip_sanity: separate checks for earning the native 1-Up at normal and
+  secret goal flagpoles (105 normal and 32 secret, default on).
 - roulette_block_sanity: one check per roulette block when it releases its prize
   (eight blocks, default on). Merely seeing/spawning the block does not count.
   The native prize is preserved; using a block again does not add another check.
@@ -43,9 +43,15 @@ Use Options Creator's normal **random** selection or `starting_world: random`.
 The standard Random toggle is selected by default (`StartingWorld.default = "random"`).
 There is no custom random_world entry. Path and world-access item locks are always enabled.
 
-level_shuffle defaults to on. All 127 regular courses mix, including towers,
+world_progression accepts progressive (default) or open. Open makes regular
+routes available with the corresponding World Access item and grants tower-path
+rights; secret-exit paths still require their items. All fourteen worlds have their
+own Access items and blue hub pipes. World 7 enters at 7-4; the backward route
+toward 7-3 follows normal progression in progressive mode.
+
+level_shuffle defaults to on. All 126 eligible courses mix, including towers,
 castles and bosses. Challenge/Toad houses, shops, Yoshi's House and World 8
-Bowser's Castle stay fixed. Map slot numbers stay physical; names show the assigned
+Bowser's Castle and Bowser's Keep finale stay fixed. Map slot numbers stay physical; names show the assigned
 course. AP locations retain original course names/numbers and hints include the
 destination map slot. There is no reachability logic yet.
 
@@ -65,5 +71,5 @@ death_link (displayed as **Death Link**) enables Archipelago
 DeathLink in both directions. Incoming deaths wait on the map or during a native
 transition; linked deaths are not rebroadcast. DeathLink is disabled by default.
 
-The full gameplay goal is final Bowser in World 8. Reachability logic is not yet
+The full gameplay goal is final Bowser in World 8, Bowser's Keep. Reachability logic is not yet
 implemented. See expansion.md for game behavior and setup.md for launcher setup.

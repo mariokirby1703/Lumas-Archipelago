@@ -31,10 +31,12 @@ def validate_manifest(data):
                 raise ValueError("Missing level shuffle table.")
             if "level_mapping" in slot:
                 from .shuffle import validate_mapping
-                validate_mapping(slot["level_mapping"])
+                validate_mapping(slot["level_mapping"], allow_legacy_finale=not slot.get('finale_fixed', False))
             for name in ("always_unlocked", "default_paths"):
                 value = slot.get(name, 0)
-                if type(value) is not int or value < 0 or value >> 36:
+                from .Items import UNLOCKS, PATH_ITEMS
+                width = len(UNLOCKS) if name == 'always_unlocked' else len(PATH_ITEMS)
+                if type(value) is not int or value < 0 or value >> width:
                     raise ValueError(f"Invalid {name} mask.")
             for name, low, high, default in (("starting_world", 1, 14, 1),
                                               ("inverse_controls_duration", 5, 120, 30)):

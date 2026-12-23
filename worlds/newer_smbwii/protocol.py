@@ -63,6 +63,10 @@ def settings_bytes(manifest):
     slot = manifest["slot_data"]
     flags = sum(int(slot.get(name, False)) << bit for bit, name in enumerate(
         ("checkpoint_sanity", "shop_sanity", "path_unlocks", "world_access", "death_link", "flagpole_tip_sanity", "level_shuffle", "roulette_block_sanity")))
+    flags |= int(slot.get('world_progression', 0) == 1) << 8
+    flags |= int(slot.get('secret_exit_flagpoles', False)) << 9
+    flags |= int(slot.get('extended_hub', False)) << 10
+    flags |= int(slot.get('space_gravity_lock', False)) << 11
     start = MAP_DATA["starts"][slot.get("starting_world", 1) - 1]
     mask, paths = slot.get("always_unlocked", 0), slot.get("default_paths", 0)
     return struct.pack(">8s14I", b"APSET001", 1, 64, flags, start["world"], start["map"], start["node"],
@@ -72,5 +76,6 @@ def settings_bytes(manifest):
 
 def level_mapping_bytes(manifest):
     from .shuffle import validate_mapping, SLOT_COUNT
-    mapping=validate_mapping(manifest['slot_data'].get('level_mapping',list(range(SLOT_COUNT))))
+    mapping=validate_mapping(manifest['slot_data'].get('level_mapping',list(range(SLOT_COUNT))),
+                             allow_legacy_finale=not manifest['slot_data'].get('finale_fixed',False))
     return struct.pack('>8sII420H',b'APLVL001',1,856,*mapping)

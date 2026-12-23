@@ -71,6 +71,19 @@ def main():
     (kamek / 'src/levelspecial.cpp').write_text(
         'extern "C" void APFilterPlayerState(void*, struct dStateBase_c**, unsigned int*);\n'
         + special.replace(marker_state, marker_state + '\n\tAPFilterPlayerState(Mario, &state, &unk);'))
+    special_path = kamek / 'src/levelspecial.cpp'
+    special = special_path.read_text()
+    low_gravity = '\t\t\t\t\tMarioDescentRate = -2;\n\t\t\t\t\tMarioJumpArc = 0.5;\n\t\t\t\t\tMiniMarioJumpArc = 0.5;\n\t\t\t\t\tMarioJumpMax = 4.5;'
+    if special.count(low_gravity) != 1:
+        raise RuntimeError('Space gravity integration marker changed')
+    special = special.replace(low_gravity, '\t\t\t\t\tAPSetSpaceGravity(true);')
+    special = special.replace('bool ResetAfterLevel(bool didItWork) {',
+        'bool ResetAfterLevel(bool didItWork) {\n\tAPSetSpaceGravity(false);')
+    special = special.replace('\t\t\t\tMarioDescentRate = -4;',
+        '\t\t\t\tAPSetSpaceGravity(false);\n\t\t\t\tMarioDescentRate = -4;')
+    special = special.replace('\t\t\t\t\tMarioDescentRate = 0.5;',
+        '\t\t\t\t\tAPSetSpaceGravity(false);\n\t\t\t\t\tMarioDescentRate = 0.5;')
+    special_path.write_text('extern "C" void APSetSpaceGravity(bool);\n' + special)
     power_asm = (source / 'Kamek/src/poweruphax.S').read_text()
     marker_hammer = '\tbl daEnItem_c__GetWhetherPlayerCanGetPowerupOrNot'
     if power_asm.count(marker_hammer) != 1:
@@ -126,6 +139,10 @@ def main():
     hud = '#include "koopatlas/core.h"\nextern dLevelInfo_c::entry_s *APPhysicalLevelEntry(dLevelInfo_c::entry_s*);\n' + hud.replace(
         marker_number, 'dLevelInfo_c::entry_s *physicalEntry = APPhysicalLevelEntry(infEntry);\n\tgetNewerLevelNumberString(physicalEntry->displayWorld, physicalEntry->displayLevel, levelNumber);')
     (kamek / "src/koopatlas/hud.cpp").write_text(hud)
+    camera = (source / 'Kamek/src/koopatlas/camera.cpp').read_text()
+    camera = camera.replace('currentX = 2040.0f;', 'currentX = APExtendedHub() ? 2400.0f : 2040.0f;')
+    camera = camera.replace('zoomLevel = 3.4f;', 'zoomLevel = APExtendedHub() ? 6.0f : 3.4f;')
+    (kamek / 'src/koopatlas/camera.cpp').write_text('extern bool APExtendedHub();\n' + camera)
     core = (kamek / "src/koopatlas/core.cpp").read_text()
     marker = '\treturn wm->mapListLoader.load("/Maps/List.txt");'
     if core.count(marker) != 1:
@@ -181,7 +198,7 @@ def main():
     manifest = {"protocol_version": 1, "build_id": build_id.hex(), "upstream_commit": expected,
                 # Schema 2 defaults still expose the same 788 checks. The extra
                 # thirty rings are opt-in, so existing 0.3.0 seeds retain identity.
-                "compatible_seed_builds": ["7abe249c51dcb90125ad359e50a60d2d", "2a005bfb0799d1dd714de447149195a8", "fdb9c061e868a18ba670a001873a8496", "22e5514a2c50cc643af7c20abbd677e5", "8c2d57f23303effc6cbdca9db3247b9a", "56ebab77730cdc2aa64ba9e3f82a4aee", "e97132a8d23f7803258587615c5b69c5", "802ee176885bc070ea25ede618b9d710", "c46e6ea7a04c539a27dd711e72471d75", "3da8031fa6171be4bfb4cf30b14c9553", "d11b2f9261138471ed05e9a441e08619", "3c84dc32ac19a2a7ad24ff9bd77d13ca",
+                "compatible_seed_builds": ["3fad2397019aa8a12c21f4849568ec32", "7abe249c51dcb90125ad359e50a60d2d", "2a005bfb0799d1dd714de447149195a8", "fdb9c061e868a18ba670a001873a8496", "22e5514a2c50cc643af7c20abbd677e5", "8c2d57f23303effc6cbdca9db3247b9a", "56ebab77730cdc2aa64ba9e3f82a4aee", "e97132a8d23f7803258587615c5b69c5", "802ee176885bc070ea25ede618b9d710", "c46e6ea7a04c539a27dd711e72471d75", "3da8031fa6171be4bfb4cf30b14c9553", "d11b2f9261138471ed05e9a441e08619", "3c84dc32ac19a2a7ad24ff9bd77d13ca",
                                            "bcf989a3a1a73c556d55c262ad997667", "58acb31d8f47b7d3e974a5666ee4193a"],
                 "status": "experimental; compiled, not Dolphin validated", "files": {
                     name: hashlib.sha256((output / name).read_bytes()).hexdigest() for name in binary_names}}

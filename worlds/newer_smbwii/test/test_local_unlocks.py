@@ -22,7 +22,7 @@ class LocalUnlockNamesTest(unittest.TestCase):
         self.assertEqual(parse_unlocks('"Super Mushroom"')[0], 1)
         self.assertEqual(parse_unlocks("pilz")[0], 1)
         self.assertEqual(parse_unlocks("yoshi_flutter")[0], 1 << 23)
-        self.assertEqual(parse_unlocks("all")[0], (1 << 36) - 1)
+        self.assertEqual(parse_unlocks("all")[0], (1 << len(UNLOCKS)) - 1)
         for name in ("", "spin", "Extra Life", '"unterminated'):
             with self.assertRaises(ValueError):
                 parse_unlocks(name)
@@ -73,7 +73,7 @@ class LocalUnlockCommandsTest(unittest.IsolatedAsyncioTestCase):
                 restarted = Journal(ctx.journal.path, manifest())
                 self.assertEqual(restarted.effective_unlocks(), 1 << 23)
                 processor("/give all")
-                self.assertEqual(ctx.journal.effective_unlocks(), (1 << 36) - 1)
+                self.assertEqual(ctx.journal.effective_unlocks(), (1 << len(UNLOCKS)) - 1)
                 processor("/remove all")
                 self.assertEqual(ctx.journal.effective_unlocks(), 0)
                 processor("/unlock_reset")
