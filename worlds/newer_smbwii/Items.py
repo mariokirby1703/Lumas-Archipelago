@@ -30,6 +30,7 @@ COINS_ID = 0x4E530003
 POWERUP_ID = 0x4E530004
 STAR_COIN_ID = 0x4E530005
 EXTRA_HIT_ID = 0x4E530006
+INVENTORY_POWERUP_ID = 0x4E530007
 TRAPS = {"Time Attack Trap": 0x4E530010, "Inverse Controls Trap": 0x4E530011, "Short Trap": 0x4E530012,
          "Iceblock Trap": 0x4E530013, "Fast Timer Trap": 0x4E530014,
          "Darkness Trap": 0x4E530015, "Earthquake Trap": 0x4E530016, "Autoscroller Trap": 0x4E530017}
@@ -39,9 +40,9 @@ INVENTORY_ITEMS = {"Inventory " + name: 0x4E530020 + slot for slot, name in enum
     ("Super Mushroom", "Fire Flower", "Propeller Mushroom", "Ice Flower",
      "Penguin Suit", "Mini Mushroom", "Star", "Hammer Suit"))}
 FILLER_WEIGHTS = {"Coins": 98, "1-Up": 50, "Extra Hit": 10, "Random Power-up": 2,
-                  **{name: 5 for name in INVENTORY_ITEMS}}
-CONSUMABLE_IDS = {EXTRA_LIFE_ID, COINS_ID, POWERUP_ID, EXTRA_HIT_ID, *TRAPS.values(), *INVENTORY_ITEMS.values()}
-MAP_ITEMS = {EXTRA_LIFE_ID, COINS_ID, *INVENTORY_ITEMS.values()}
+                  "Inventory Power-up": 40}
+CONSUMABLE_IDS = {EXTRA_LIFE_ID, COINS_ID, POWERUP_ID, EXTRA_HIT_ID, INVENTORY_POWERUP_ID, *TRAPS.values(), *INVENTORY_ITEMS.values()}
+MAP_ITEMS = {EXTRA_LIFE_ID, COINS_ID, INVENTORY_POWERUP_ID, *INVENTORY_ITEMS.values()}
 MAP_DATA = json.loads(pkgutil.get_data(__package__, "data/map_catalogue.json"))
 BASE_PATH_ITEMS = {row["name"]: 0x4E550000 + bit for bit, row in enumerate(MAP_DATA["rights"])}
 REGULAR_PATHS = json.loads(pkgutil.get_data(__package__, "data/regular_paths.json"))
@@ -54,6 +55,7 @@ LEGACY_REGULAR_PATHS = json.loads(pkgutil.get_data(__package__, "data/legacy_reg
 PATH_BITS.update({0x4E560000+i: len(BASE_PATH_ITEMS)+i for i in range(len(LEGACY_REGULAR_PATHS))})
 PATH_BIT_COUNT = max(PATH_BITS.values()) + 1
 item_name_to_id.update({"Coins": COINS_ID, "Random Power-up": POWERUP_ID, "Star Coin": STAR_COIN_ID, "Extra Hit": EXTRA_HIT_ID,
+                        "Inventory Power-up": INVENTORY_POWERUP_ID,
                         **TRAPS, **PATH_ITEMS, **INVENTORY_ITEMS})
 
 

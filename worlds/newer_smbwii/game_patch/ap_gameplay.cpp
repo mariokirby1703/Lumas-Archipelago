@@ -50,7 +50,7 @@ void APInitGameplay() {
 }
 
 bool APAllowed(int bit) {
-    return !gameplay || (bit >= 0 && bit < 37 && (unlocks[bit >> 5] & (1U << (bit & 31))));
+    return !gameplay || (bit >= 0 && bit < 40 && (unlocks[bit >> 5] & (1U << (bit & 31))));
 }
 
 void APReadUnlocks() {
@@ -59,7 +59,7 @@ void APReadUnlocks() {
     barrier();
     u32 low = gAPMailbox.spare[0], high = gAPMailbox.spare[1];
     barrier();
-    if (gameplay && commit && commit == gAPMailbox.spare[2] && !(high & ~31U)) {
+    if (gameplay && commit && commit == gAPMailbox.spare[2] && !(high & ~255U)) {
         // Absolute effective state: the client combines AP ownership with local debug overrides.
         unlocks[0] = low;
         unlocks[1] = high;
@@ -303,6 +303,9 @@ extern "C" bool APGate(int gate, void *arg) {
     }
     if (gate == 106) {
         int profile = ((fBase_c*)arg)->name;
+        // Keep the coaster and its collision surface, but do not execute its
+        // movement/activation until the vehicle item is owned. Old seeds are free.
+        if (profile == LINE_TRAIN) return !APExtraInteractablesEnabled() || APAllowed(37);
         if (profile == EN_PSWICH || profile == EN_BLPSWICH) return APAllowed(29);
         if (profile == EN_HNSWICH || profile == EN_BLSWICH || profile == EN_BIG_HNSWICH) return APAllowed(31);
         if (profile == EN_QSWICH || profile == EN_BLQSWICH) return APAllowed(30);

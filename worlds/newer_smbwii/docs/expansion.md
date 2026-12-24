@@ -1,4 +1,122 @@
-# Gameplay expansion 0.11.0
+# Gameplay expansion 0.12.5
+
+## 0.12.5
+
+Map patch 12 imports both original blue-pipe doodads: WSEL layer 19's full pipe
+behind PATHS, and layer 0's cut-out front before PATHS. Mario at Z=3000 is then
+between the rear terrain plane and front Z>3500 during native PIPE movement;
+jump lift is retained. The hub receives the same paired artwork for all 14 pipes.
+
+World A/B exits shorten to 96 px onto mainland, with Goldwood L19 C12/L20 C7 and
+Minimega L15 C16 trees removed. Original marker tile flanks are changed to native
+left/right junction tiles. C has 48 px of added platform path, a white cloud
+landing 192 px left, and original-anchor camera framing while using any of its
+three connector paths (including arrival); normal movement resumes native follow.
+D uses the original WCCPaths texture, alternating stone strips and native rings.
+E uses a flat-topped Fullmap mountain and a rotated original wooden bridge,
+without new dirt. World 9 walks to the red platform's edge and jumps to the pipe,
+without any added path or landing art. Portal IDs and three-edge route IDs stay.
+
+Hub C's gear is larger; the right E Bob-omb is raised onto the small mountain's
+summit, and its right blaster is lowered. A GameNotReady exception distinguishes
+expected polling/wait/retry states from real transport failures. Setup statuses
+never produce routine info logs; genuine repeated errors are deduplicated.
+
+## 0.12.4
+
+Hidden Walls is entrance-controlled bit 39, item 1314062631, gated by settings
+flag 32768 for legacy compatibility. A trampoline at PAL 0x80077650 preserves
+the native u64 type/kind return, then checks the locked foreground in cave-mask
+areas only. Native dBgGlobal maps course L1/L2/L0 files to unit indices 0/1/2.
+The foreground unit is checked for existence before querying original tile info
+at index 2. Solid flag 1 is added to ordinary layer-0 collision; primary tile
+properties/kind remain intact, decorative foreground and other planes stay native.
+Unlocking takes effect on the next query without reloading tiles or the level.
+
+Added portal jumps use the same +600 draw-depth lift as the native hub. The new
+predicate only extends that behavior while moving on a JUMP adjacent to a PIPE
+ending in CHANGE IDs 209..214; walking and descent retain ordinary depth.
+
+Map patch 11 uses separate round native landing tiles under each pipe, straight
+strips flush to source markers and no new cap beneath those markers. Nearby
+original trees in Goldwood/Minimega and Bob-ombs in Fullmap are moved intact to
+foreground layers, preserving their animations while occluding dirt and Mario.
+The World 9 pipe is 168 px below the source marker, on top of the black Newer
+artwork; other added destinations remain 240 px away. Existing route IDs stay.
+
+## 0.12.3
+
+World Progression uses Progressive (0), Path Unlock Items (2), Open World (1).
+Numeric wire values stay unchanged; previous YAML spellings remain aliases.
+Grouped route predicates already evaluate item ownership without clear flags;
+clear-based native results are overwritten, never used as prerequisites.
+Live layer refresh now hides all owned artwork first, then reveals available
+paths/unlocked nodes, combining shared layer references by OR. No camera pan
+or map reload is required. Idle gating retains safety while Mario is moving.
+Map patch 10 adds Fullmap layer 123 child 0 centrally above World E's hub pipe,
+plus layer 97 child 6 smaller to the right, retaining its Bob-ombs and blasters.
+
+## 0.12.2
+
+Autoscroller advances at a constant 1.25 units/frame, without acceleration.
+The supplied PAL normal/mini speed tables use 1.5 for ordinary walking, leaving
+room to catch up without Run. Existing duration and authored-camera rules remain.
+
+Screen Transitions now clamps only PLAYER/YOSHI X at the native loop bounds
+(left+8, right-8) before dActor_c::postExecute (PAL 0x80064490) wraps the actor.
+It checks native loop mode, gameplay, ownership and legacy settings, skips demos
+and leaves Y/Z unchanged. Outward momentum is cleared. The old generic
+setDemoOutNextGotoBlock hook is removed, allowing Rooftop Hop's upward entry.
+
+Climb and Swing retain bits 16/20 and their numeric item IDs. The old Vine Climb
+and Vine Swing spellings remain local command aliases. Existing seeds work after
+Prepare Seed; old server data may still show their original item names.
+
+## 0.12.1
+
+Map patch 9 fixes the renderer layer boundary for the six extra pipe routes.
+The new ground is immediately after PATHS (terrain depth); pipe doodads remain
+before it (foreground), so dirt cannot hide Mario but entering pipes still can.
+Ground runs from the original node through a rounded landing one tile past the
+pipe centre. The walk ends 72 px before that centre; jump ends at a rim 56 px
+above the ground centreline, then PIPE descends 60 px. The sprite bottom is 68 px
+below the rim, matching the horizontal dirt artwork's visible +12 px edge
+(the nominal 24 px tile boundary includes transparent pixels). Native route IDs stay
+unchanged. Hub logo placement uses the white artwork centres instead of unequal
+texture margins/shadows. Source fingerprints invalidate map caches after code
+changes as well as curated-layout changes. The native payload is unchanged.
+
+## 0.12.0
+
+Bone Coaster appends ability bit 37 and gates LINE_TRAIN's common actor
+pre-execution; other profiles still execute normally. Screen Transitions appends
+bit 38 and initially gated setDemoOutNextGotoBlock (replaced in 0.12.2) at PAL 0x80052EF0, before demo flags,
+timers or state changes. It does not intercept pipe entry, level entry, pause
+exit or save-slot loading. APSettings flag 16384 enables these additions only in
+new seed slots. The native unlock inbox now accepts all 39 defined bits.
+
+Random Inventory Power-up uses ID 0x4E530007, and can arrive on the map or in a
+course. Seed/receipt-index hashing selects one native stock slot, adds one unit,
+queues saving and acknowledges once. Old 0x4E530020..27 receipts keep their exact
+slots for legacy seeds. Stock use remains gated by matching power-up ownership.
+
+The autoscroller replaces only the selected axis of the player-position input to
+native calcScroll (PAL 0x8007A6C0), retaining its original mode/arguments, camera
+offset, background/culling and projection. It never writes a final view matrix
+or native rail state. Native autoscroller flags and external camera locks veto
+takeover; timers wait there. The initial accelerating speed is replaced by the
+constant speed documented under 0.12.2. Offscreen death uses actual native view bounds, not a desired target.
+Darkness uses 96 angular segments, 12 smoothstep transition bands and an opaque
+outer ring. Unit-circle trigonometry is cached rather than repeated per vertex.
+
+Live rights updates finish by showing available path/node layers immediately and
+clearing fade/pan counters. They no longer schedule a pan in the fixed hub view.
+Map version 8 preserves source doodad animation curves/delays/frame phases,
+scales position offsets to the new props and resets only runtime clock state.
+The bonus-world layouts include the requested shrubs/hive, second tree, clouds,
+animated Parabeetle, seven crystals and layered white-starburst/Newer logo.
+
+## 0.11.0
 
 New seeds use path_layout=2 (APSettings flag 8192). The native clear predicates
 are compiled into bounded prefix expressions over complete route-item bits.
@@ -38,7 +156,7 @@ point, not just the presence of any available adjacent path. Thus disconnected
 World 9 islands stay locked. Models are refreshed after initial path setup as well
 as after received rights. An isolated saved cursor from the old hub layout is
 moved to a nearby free shared stop. Bamboo/pole grab and pipe-cannon initialization
-are gated before native state capture by Vine Climb and Pipes respectively.
+are gated before native state capture by Climb and Pipes respectively.
 
 The hub's top row is 1,A,2,B,3,4,C; traversing the bottom from right to left gives
 5,D,6,E,7,8,9. Blue pipes remain visible, while their approach strips and themed

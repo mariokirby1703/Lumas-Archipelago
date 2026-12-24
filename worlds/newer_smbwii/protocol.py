@@ -76,6 +76,8 @@ def settings_bytes(manifest):
     flags |= int(slot.get('space_gravity_lock', False)) << 11
     flags |= int(path_locks_enabled(slot)) << 12
     flags |= int(slot.get('path_layout', 1) >= 2) << 13
+    flags |= int(slot.get('extra_interactables', False)) << 14
+    flags |= int(slot.get('hidden_walls', False)) << 15
     start = MAP_DATA["starts"][slot.get("starting_world", 1) - 1]
     mask, paths = slot.get("always_unlocked", 0), slot.get("default_paths", 0)
     return struct.pack(">8s14I", b"APSET001", 1, 64, flags, start["world"], start["map"], start["node"],

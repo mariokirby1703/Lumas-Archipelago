@@ -14,6 +14,9 @@ struct APTrapState {
     void *scrollBg;
     float scrollX, scrollY;
     int scrollAxis;
+    u32 scrollAttemptTicks; // Reserved; fixed-speed scrolling never increments it.
+    float scrollInputOffset;
+    bool scrollTargetReady;
 };
 static APTrapState apTraps;
 
@@ -37,9 +40,9 @@ extern "C" bool APInterceptHit(void *player, void *source, int damage) {
 }
 
 extern "C" void APSuspendTrapCamera() {
-    if (apTraps.scrollOwned) CameraLockEnabled = 0;
     apTraps.scrollOwned = false;
     apTraps.scrollBg = 0;
+    apTraps.scrollTargetReady = false;
 }
 
 extern "C" void APResetLevelTraps() {
@@ -47,6 +50,7 @@ extern "C" void APResetLevelTraps() {
     apTraps.darknessFrames = apTraps.earthquakeFrames = apTraps.scrollFrames = 0;
     apTraps.fastTimer = apTraps.timerSample = false;
     apTraps.timerPointer = apTraps.timerValue = 0;
+    apTraps.scrollAttemptTicks = 0;
     events.inverseFrames = 0;
     // Unused Extra Hit charges survive ordinary course changes in this session.
 }
@@ -54,6 +58,7 @@ extern "C" void APResetLevelTraps() {
 extern "C" void APLeaveLevelTraps() {
     APSuspendTrapCamera();
     apTraps.timerSample = false;
+    apTraps.scrollAttemptTicks = 0;
 }
 
 extern "C" void APTrapOnDeath() {
@@ -96,7 +101,9 @@ static void APTickTrapScroll(void *player) {
                                || BG_GM_ptr != apTraps.scrollBg)) APSuspendTrapCamera();
     // Respect level-authored scrolling and other Newer camera owners. Never
     // rewrite the native rail state, which may contain a live path pointer.
-    if (!apTraps.scrollOwned && CameraLockEnabled) { APSuspendTrapCamera(); return; }
+    if (CameraLockEnabled || *((u8*)BG_GM_ptr + 0x900C6) || *((u8*)BG_GM_ptr + 0x900E2)) {
+        APSuspendTrapCamera(); return;
+    }
     float halfW = view->screenWidth * 0.5f, halfH = view->screenHeight * 0.5f;
     float left = zone->xPos + halfW, right = zone->xPos + zone->xSize - halfW;
     float bottom = -zone->yPos - zone->ySize + halfH, top = -zone->yPos - halfH;
@@ -111,19 +118,19 @@ static void APTickTrapScroll(void *player) {
         apTraps.scrollY = view->screenCentreY;
         apTraps.scrollOwned = true;
     }
-    if (axis == 0) apTraps.scrollX += 0.5f;
-    else apTraps.scrollY += 0.5f;
+    const float speed = 1.25f; // Native normal/mini walking speed is 1.5.
+    if (axis == 0) { apTraps.scrollX += speed; apTraps.scrollY = view->screenCentreY; }
+    else { apTraps.scrollY += speed; apTraps.scrollX = view->screenCentreX; }
     // Narrow zones may be letterboxed: keep their perpendicular centre fixed.
     apTraps.scrollX = right > left ? APClamp(apTraps.scrollX, left, right) : (left + right) * 0.5f;
     apTraps.scrollY = top > bottom ? APClamp(apTraps.scrollY, bottom, top) : (top + bottom) * 0.5f;
     CameraLockPosition.x = apTraps.scrollX;
     CameraLockPosition.y = apTraps.scrollY;
-    CameraLockEnabled = 1;
     Vec &pos = ((dStageActor_c*)player)->pos;
     // No synthetic crush while ahead of the viewport. Falling behind its left
     // edge, or below its bottom edge in a vertical zone, uses native death.
-    bool behind = axis == 0 ? pos.x + 24 < apTraps.scrollX - halfW
-                           : pos.y + 32 < apTraps.scrollY - halfH;
+    bool behind = axis == 0 ? pos.x + 24 < view->screenLeft
+                           : pos.y + 32 < view->screenTop - view->screenHeight;
     if (behind) APForcedDamage(player, 0, 11);
 }
 
@@ -167,7 +174,7 @@ extern "C" void APTickLevelTraps(void *player) {
     }
     if (apTraps.scrollFrames) {
         APTickTrapScroll(player);
-        if (!--apTraps.scrollFrames) APSuspendTrapCamera();
+        if (apTraps.scrollOwned && !--apTraps.scrollFrames) APSuspendTrapCamera();
     }
 }
 
@@ -182,30 +189,37 @@ extern "C" int APDarknessAlpha(int distance, int radius) {
 
 extern "C" int APDarknessAlphaSquared(int squared, int radius) {
     if (radius < 1) return 255;
-    int inner = radius * radius, outerRadius = radius * 5 / 4;
+    int inner = radius * radius, outerRadius = radius * 2;
     int outer = outerRadius * outerRadius;
     if (squared <= inner) return 0;
     if (squared >= outer) return 255;
-    return (squared - inner) * 255 / (outer - inner);
+    float t = (float)(squared - inner) / (outer - inner);
+    return (int)(255 * t * t * (3 - 2 * t));
 }
 
 extern "C" void APTrapDrawPriority(void*, unsigned int);
-extern "C" void APApplyTrapCamera() {
-    if (!gameplay || !apTraps.scrollOwned || !apTraps.scrollFrames || !APInCourse()) return;
+extern "C" bool APTrapScrollTarget(void *bg, Vec *position, Vec *target) {
+    if (!gameplay || !apTraps.scrollOwned || !apTraps.scrollFrames || !APInCourse()
+        || !bg || bg != apTraps.scrollBg || !position || !target
+        || apTraps.scrollArea != GetAreaNum() || apTraps.scrollZone != GetZoneNum()) return false;
+    if (CameraLockEnabled || *((u8*)bg + 0x900C6) || *((u8*)bg + 0x900E2)) {
+        APSuspendTrapCamera(); return false;
+    }
     ClassWithCameraInfo *view = ClassWithCameraInfo::instance;
-    void *player = GetSpecificPlayerActor(0);
-    if (!view || !player || APPlayerInDemo(player)) return;
-    float dx = apTraps.scrollX - view->screenCentreX;
-    float dy = apTraps.scrollY - view->screenCentreY;
-    // The credits injector alone updates an intermediate BG position, which
-    // ordinary camera modes need not use. Apply the final view matrix too.
-    nw4r::g3d::Camera camera(GetCameraByID(0));
-    Mtx matrix; camera.GetCameraMtx(&matrix);
-    for (int row = 0; row < 3; ++row)
-        matrix[row][3] -= matrix[row][0] * dx + matrix[row][1] * dy;
-    camera.SetCameraMtxDirectly(matrix);
-    view->screenLeft += dx; view->screenTop += dy;
-    view->screenCentreX = apTraps.scrollX; view->screenCentreY = apTraps.scrollY;
+    if (!view) return false;
+    if (!apTraps.scrollTargetReady) {
+        // Preserve the native player-to-camera offset at takeover. Passing the
+        // camera centre as a player coordinate otherwise causes an initial jump.
+        apTraps.scrollInputOffset = apTraps.scrollAxis == 0 ? position->x - view->screenCentreX
+                                                          : position->y - view->screenCentreY;
+        apTraps.scrollTargetReady = true;
+    }
+    *target = *position;
+    if (apTraps.scrollAxis == 0) target->x = apTraps.scrollX + apTraps.scrollInputOffset;
+    else target->y = apTraps.scrollY + apTraps.scrollInputOffset;
+    // Feed the ordinary camera BEFORE its bounds, background, culling and
+    // projection work. The perpendicular component remains the real player.
+    return true;
 }
 
 class APDarknessRenderer : public m3d::proc_c {
@@ -219,7 +233,6 @@ public:
 static APDarknessRenderer apDarknessRenderer;
 
 extern "C" void APDrawTrapOverlay() {
-    APApplyTrapCamera();
     if (!gameplay || !apTraps.darknessFrames || !APInCourse()) return;
     void *player = GetSpecificPlayerActor(0);
     if (!player || APPlayerInDemo(player)) return;
@@ -262,14 +275,32 @@ void APDarknessRenderer::drawXlu() {
     Mtx matrix; camera.GetCameraMtx(&matrix);
     GXLoadPosMtxImm(matrix, 0); GXSetCurrentMtx(0);
     int radius = (int)(view->screenHeight * 0.18f);
-    float dx = view->screenWidth / 48, dy = view->screenHeight / 32;
-    for (int y = 0; y < 32; ++y) for (int x = 0; x < 48; ++x) {
+    float cx = player->pos.x, cy = player->pos.y + 12;
+    float far = view->screenWidth + view->screenHeight;
+    float awayX = cx - view->screenCentreX, awayY = cy - view->screenCentreY;
+    if (awayX < 0) awayX = -awayX;
+    if (awayY < 0) awayY = -awayY;
+    far += awayX + awayY;
+    static bool circleReady = false;
+    static float circle[97][2];
+    if (!circleReady) {
+        for (int i = 0; i <= 96; ++i) {
+            float angle = i * (6.283185307f / 96);
+            circle[i][0] = cos(angle); circle[i][1] = sin(angle);
+        }
+        circleReady = true;
+    }
+    // Radial rings keep the transparent opening round at every resolution.
+    // A wide smoothstep band avoids the old grid's abrupt diamond-like edge.
+    for (int ring = 0; ring < 13; ++ring) for (int segment = 0; segment < 96; ++segment) {
+        float inner = radius * (1 + ring / 12.0f);
+        float outer = ring == 12 ? far : radius * (1 + (ring + 1) / 12.0f);
         GXBegin(GX_QUADS, GX_VTXFMT0, 4);
         for (int corner = 0; corner < 4; ++corner) {
-            float vx = view->screenLeft + (x + (corner == 1 || corner == 2)) * dx;
-            float vy = view->screenTop - (y + (corner >= 2)) * dy;
-            float ax = vx - player->pos.x, ay = vy - (player->pos.y + 12);
-            int alpha = APDarknessAlphaSquared((int)(ax * ax + ay * ay), radius);
+            float r = corner >= 2 ? outer : inner;
+            int angle = segment + (corner == 1 || corner == 2);
+            float vx = cx + r * circle[angle][0], vy = cy + r * circle[angle][1];
+            int alpha = APDarknessAlphaSquared((int)(r * r), radius);
             GXPosition3f32(vx, vy, 9000.0f);
             GXColor4u8(0, 0, 0, alpha);
         }

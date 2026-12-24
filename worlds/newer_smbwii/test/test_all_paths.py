@@ -85,8 +85,11 @@ class AllPathsDataTest(unittest.TestCase):
     def test_routes_have_one_item_without_overlapping_special_paths(self):
         self.assertEqual(WorldProgression.default, 0)
         self.assertNotIn("lock_all_paths", NewerSMBWOptions.type_hints)
-        self.assertEqual(list(WorldProgression.name_lookup.values()), ["progressive", "progressive_path_locks", "open"])
-        self.assertEqual(WorldProgression.get_option_name(2), "Progressive + Path Locks")
+        self.assertEqual(list(WorldProgression.name_lookup.values()), ["progressive", "path_unlock_items", "open_world"])
+        self.assertEqual(WorldProgression.get_option_name(2), "Path Unlock Items")
+        self.assertEqual(WorldProgression.get_option_name(1), "Open World")
+        self.assertEqual(WorldProgression.from_any('progressive_path_locks').value, 2)
+        self.assertEqual(WorldProgression.from_any('open').value, 1)
         self.assertEqual(len(REGULAR_PATH_ITEMS), 128)
         self.assertEqual(len(PATH_ITEMS), len(BASE_PATH_ITEMS) + len(REGULAR_PATH_ITEMS))
         existing = {(row['map'], row['path']) for row in MAP_DATA['paths']}
@@ -151,7 +154,7 @@ class AllPathsOffTest(WorldTestBase):
 
 class AllPathsOnTest(WorldTestBase):
     game = GAME
-    options = dict(world_progression='progressive_path_locks', starting_world='world_6', accessibility='minimal')
+    options = dict(world_progression='path_unlock_items', starting_world='world_6', accessibility='minimal')
 
     def test_on_adds_every_route_once_and_sets_native_flag(self):
         slot = self.world.fill_slot_data()
@@ -170,7 +173,7 @@ class AllPathsOnTest(WorldTestBase):
 
 
 class ProgressivePathLocksStartingWorldATest(AllPathsOnTest):
-    options = dict(world_progression='progressive_path_locks', starting_world='world_a', accessibility='minimal')
+    options = dict(world_progression='path_unlock_items', starting_world='world_a', accessibility='minimal')
 
     def test_tower_routes_stay_item_gated(self):
         slot = self.world.fill_slot_data()

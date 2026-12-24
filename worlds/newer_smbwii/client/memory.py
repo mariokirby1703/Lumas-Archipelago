@@ -5,6 +5,10 @@ import time
 from ..protocol import MAGIC, SIZE, decode_snapshot, EVENT_SIZE, EXTENDED_EVENT_SIZE, EXTRA_PATH_WORDS, path_locks_enabled
 
 
+class GameNotReady(ValueError):
+    """Expected waiting/race state; retry quietly without an error log."""
+
+
 class GameMemory:
     def __init__(self, manifest, engine=None):
         if engine is None:
@@ -43,7 +47,7 @@ class GameMemory:
         snapshot = decode_snapshot(first, self.manifest)
         sequence = bytes(self.engine.read_bytes(address + 52, 4))
         if sequence != first[52:56]:
-            raise ValueError("Game snapshot changed while reading; retrying.")
+            raise GameNotReady("Game snapshot changed while reading; retrying.")
         if self.manifest["slot_data"]["mode"] == "gameplay":
             pointer, size = snapshot["events_address"], snapshot["events_size"]
             if size not in (EVENT_SIZE, EXTENDED_EVENT_SIZE) or not (0x80000000 <= pointer <= 0x81800000 - size
@@ -69,7 +73,7 @@ class GameMemory:
             request, ack, deaths, linked = struct.unpack_from(">4I", events, 4152)
             snapshot.update(death_request=request, death_ack=ack, natural_deaths=deaths, linked_deaths=linked)
             if bytes(self.engine.read_bytes(address + 52, 4)) != sequence:
-                raise ValueError("Game events changed while reading; retrying.")
+                raise GameNotReady("Game events changed while reading; retrying.")
         return snapshot
 
     def poll(self):
@@ -77,19 +81,19 @@ class GameMemory:
             self.address = None
             self.engine.hook()
             if not self.engine.is_hooked():
-                raise ValueError("Waiting for Dolphin.")
+                raise GameNotReady("Waiting for Dolphin.")
         try:
             game_id = bytes(self.engine.read_bytes(0x80000000, 6))
         except (RuntimeError, OSError) as error:
             self.reset_hook()
-            raise ValueError('Dolphin memory changed; reconnecting automatically.') from error
+            raise GameNotReady('Dolphin memory changed; reconnecting automatically.') from error
         if game_id not in (b"SMNP01", b"SMNE01", b"SMNJ01", b"SMNK01", b"SMNW01"):
             self.reset_hook()
-            raise ValueError("Waiting for New Super Mario Bros. Wii.")
+            raise GameNotReady("Waiting for New Super Mario Bros. Wii.")
         if self.address is None:
             now = time.monotonic()
             if now - self.last_scan < 3:
-                raise ValueError("Waiting for the AP world map. Load save slot 1.")
+                raise GameNotReady("Waiting for the AP world map. Load save slot 1.")
             self.last_scan = now
             candidates = []
             mismatch = None
@@ -108,19 +112,24 @@ class GameMemory:
                                 try:
                                     self.read_at(address + offset)
                                     candidates.append(address + offset)
+                                except GameNotReady:
+                                    pass
                                 except ValueError as error:
                                     mismatch = str(error)
                         offset = block.find(MAGIC, offset + 1)
             candidates = list(set(candidates))
             if len(candidates) != 1:
-                raise ValueError("Ambiguous AP mailbox; restart Dolphin." if len(candidates) > 1
-                                 else mismatch or "Waiting for the AP world map. Load save slot 1.")
+                if len(candidates) > 1:
+                    raise ValueError("Ambiguous AP mailbox; restart Dolphin.")
+                if mismatch:
+                    raise ValueError(mismatch)
+                raise GameNotReady("Waiting for the AP world map. Load save slot 1.")
             self.address = candidates[0]
         try:
             snapshot = self.read_at(self.address)
         except (RuntimeError, OSError) as error:
             self.reset_hook()
-            raise ValueError('Dolphin memory changed; reconnecting automatically.') from error
+            raise GameNotReady('Dolphin memory changed; reconnecting automatically.') from error
         except ValueError:
             self.address = None
             raise
@@ -135,7 +144,7 @@ class GameMemory:
         if mask is not None:
             current = self.read_at(self.address)
             if current["session"] != snapshot["session"] or current["save_slot"] != 0:
-                raise ValueError("Game session/save changed during pickup observation.")
+                raise GameNotReady("Game session/save changed during pickup observation.")
             snapshot["checked"] |= mask
             snapshot["in_level"] = True
             snapshot["live"] = False  # Item application remains native/map-only.
@@ -153,7 +162,7 @@ class GameMemory:
         if getattr(self, "progression_request", None) != request or self.unlock_session != snapshot["session"]:
             current = self.read_at(self.address)
             if current["session"] != snapshot["session"] or current["save_slot"] != 0:
-                raise ValueError("Game session changed before unlock delivery.")
+                raise GameNotReady("Game session changed before unlock delivery.")
             if paths >> 64 and not current.get('extended_paths'):
                 raise ValueError('Extended path items require updated game code; use Prepare Seed.')
             self.unlock_commit = (max(self.unlock_commit, current["unlock_ack"]) + 1) & 0xFFFFFFFF or 1
@@ -176,7 +185,7 @@ class GameMemory:
             return None
         current = self.read_at(self.address)
         if current["session"] != snapshot["session"] or current["save_slot"] != 0:
-            raise ValueError("Game session changed before DeathLink delivery.")
+            raise GameNotReady("Game session changed before DeathLink delivery.")
         if current['death_request'] != current['death_ack']:
             return current['session'], current['death_request']
         token = (current['death_ack'] + 1) & 0xFFFFFFFF or 1
@@ -190,7 +199,7 @@ class GameMemory:
             return
         current = self.read_at(self.address)
         if current["session"] != pending["session"] or current["state"] not in allowed or current["save_slot"] != 0:
-            raise ValueError("Game session/save changed before item delivery.")
+            raise GameNotReady("Game session/save changed before item delivery.")
         # Payload first, commit last. These are the only Dolphin writes.
         self.engine.write_bytes(self.address + 100, struct.pack(">II", pending["index"], pending["item"]))
         self.engine.write_bytes(self.address + 96, struct.pack(">I", pending["index"]))

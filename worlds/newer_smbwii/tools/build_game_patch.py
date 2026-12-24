@@ -55,6 +55,8 @@ def main():
     (kamek / "archipelago.yaml").write_text(yaml.safe_dump(dict(
         source_files=["../src/archipelago/ap_main.cpp", "../src/archipelago/ap_hooks.S"], hooks=hooks), sort_keys=False))
     # Add only documented PAL symbols; makeGame's existing address mapper produces all variants.
+    symbols.update(APCaveMask=0x800CD3B0)
+    symbols.update(APLoopType=0x8042A4E8, APWrapLeft=0x800789A0, APWrapRight=0x80078B40)
     symbols.update(APStartInfo=0x80315E90, APStageFlags=0x8042A4E0, APCollectionCoins=0x803744B0,
                    APPlayerIsStatus=0x80056CF0, APSetTimer=0x800E3A00, APIncCoin=0x80060250,
                    APTrapDrawPriority=0x802577B0, APPlayerInDemo=0x8004DD00, APSetStar=0x80145C90, APEndStar=0x80145D90, APForcedDamage=0x80146310)
@@ -91,6 +93,21 @@ def main():
         raise RuntimeError('Progressive hammer item integration marker changed')
     (kamek / 'src/poweruphax.S').write_text('.extern APBlockHammerStage\n' + power_asm.replace(
         marker_hammer, '\tbl APBlockHammerStage'))
+    player_path = source / "Kamek/src/koopatlas/player.cpp"
+    player_source = player_path.read_text()
+    jump_marker = 'dScKoopatlas_c::instance->warpZoneHacks && (currentAnim == jump || currentAnim == jumped)'
+    if player_source.count(jump_marker) != 1:
+        raise RuntimeError('Native pipe jump depth marker changed')
+    player_source = 'extern bool APMapJumpInFront(bool, class dWMPathManager_c*);\n' + player_source.replace(
+        jump_marker, 'APMapJumpInFront(dScKoopatlas_c::instance->warpZoneHacks, &dScKoopatlas_c::instance->pathManager) && (currentAnim == jump || currentAnim == jumped)')
+    (kamek / "src/koopatlas/player.cpp").write_text(player_source)
+    camera_source = (source / "Kamek/src/koopatlas/camera.cpp").read_text()
+    marker_camera = '\t} else if (panning) {'
+    if camera_source.count(marker_camera) != 1:
+        raise RuntimeError('Added pipe camera anchor marker changed')
+    camera_source = 'extern "C" bool APAddedPipeCameraPosition(class dWMPathManager_c*, int, float*, float*);\n' + camera_source.replace(
+        marker_camera, '\t} else if (APAddedPipeCameraPosition(&dScKoopatlas_c::instance->pathManager, dScKoopatlas_c::instance->currentMapID, &currentX, &currentY)) {\n\t\t// Keep Sky City scenery fixed while using its added cloud-platform pipe.\n' + marker_camera)
+    (kamek / "src/koopatlas/camera.cpp").write_text(camera_source)
     path_source = (source / "Kamek/src/koopatlas/pathmanager.cpp").read_text()
     marker = '\tSpammyReport("UNLOCKING PATHS: All complete @ %p\\n", in);'
     if path_source.count(marker) != 1:
@@ -237,7 +254,7 @@ def main():
     manifest = {"protocol_version": 1, "build_id": build_id.hex(), "upstream_commit": expected,
                 # Schema 2 defaults still expose the same 788 checks. The extra
                 # thirty rings are opt-in, so existing 0.3.0 seeds retain identity.
-                "compatible_seed_builds": ["927ebbf32f69eba81e0f4e9380398a03", "fb3e7dd8867ae6dc903999003d0e138e", "a4958a5a0009611052d3c14258fd30a8", "caa7a4adbdc1abab00e3dafb2e551746", "ea2c9595250aae7a6e743a700f78bfa2", "5390126fe1b2084031829606ccebdad1", "3fad2397019aa8a12c21f4849568ec32", "7abe249c51dcb90125ad359e50a60d2d", "2a005bfb0799d1dd714de447149195a8", "fdb9c061e868a18ba670a001873a8496", "22e5514a2c50cc643af7c20abbd677e5", "8c2d57f23303effc6cbdca9db3247b9a", "56ebab77730cdc2aa64ba9e3f82a4aee", "e97132a8d23f7803258587615c5b69c5", "802ee176885bc070ea25ede618b9d710", "c46e6ea7a04c539a27dd711e72471d75", "3da8031fa6171be4bfb4cf30b14c9553", "d11b2f9261138471ed05e9a441e08619", "3c84dc32ac19a2a7ad24ff9bd77d13ca",
+                "compatible_seed_builds": ["16a41e834810efa049e0e3e2ee7c694e", "9e58880d0fb52b4b8743548952e7972e", "a0a0bc10b385e52e6489562b4e8ae9d4", "0821cd3aae25e696449150778c356639", "82a59f3e5b7be1305d2a206f5dd240cd", "927ebbf32f69eba81e0f4e9380398a03", "fb3e7dd8867ae6dc903999003d0e138e", "a4958a5a0009611052d3c14258fd30a8", "caa7a4adbdc1abab00e3dafb2e551746", "ea2c9595250aae7a6e743a700f78bfa2", "5390126fe1b2084031829606ccebdad1", "3fad2397019aa8a12c21f4849568ec32", "7abe249c51dcb90125ad359e50a60d2d", "2a005bfb0799d1dd714de447149195a8", "fdb9c061e868a18ba670a001873a8496", "22e5514a2c50cc643af7c20abbd677e5", "8c2d57f23303effc6cbdca9db3247b9a", "56ebab77730cdc2aa64ba9e3f82a4aee", "e97132a8d23f7803258587615c5b69c5", "802ee176885bc070ea25ede618b9d710", "c46e6ea7a04c539a27dd711e72471d75", "3da8031fa6171be4bfb4cf30b14c9553", "d11b2f9261138471ed05e9a441e08619", "3c84dc32ac19a2a7ad24ff9bd77d13ca",
                                            "bcf989a3a1a73c556d55c262ad997667", "58acb31d8f47b7d3e974a5666ee4193a"],
                 "status": "experimental; compiled, not Dolphin validated", "files": {
                     name: hashlib.sha256((output / name).read_bytes()).hexdigest() for name in binary_names}}

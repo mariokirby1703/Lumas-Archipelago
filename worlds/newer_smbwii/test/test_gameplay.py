@@ -35,7 +35,7 @@ class GameplayWorldTest(WorldTestBase):
         self.assertEqual(len(self.multiworld.itempool), len(locations_for_slot(self.world.fill_slot_data())))
         for name in UNLOCKS:
             self.assertEqual(sum(item.name == name for item in self.multiworld.itempool), 0 if name == "Super Mushroom" else 1)
-        self.assertEqual(len(UNLOCKS), 37)
+        self.assertEqual(len(UNLOCKS), 40)
         self.assertEqual(sum(item.name == "Star Coin" for item in self.multiworld.itempool), 210)
         self.assertEqual(self.world.fill_slot_data()["mode"], "gameplay")
         self.assertFalse(self.multiworld.completion_condition[self.player](self.multiworld.state))
@@ -140,7 +140,7 @@ class GameplayTransportTest(unittest.TestCase):
         self.assertEqual(mask, (1 << len(UNLOCKS)) - 1)
         self.assertFalse(memory.sync_unlocks(mask, snapshot))
         self.assertEqual([offset for offset, _ in engine.writes], [116, 108, 116])
-        self.assertEqual(struct.unpack_from(">II", engine.data, 108), (0xFFFFFFFF, 31))
+        self.assertEqual(struct.unpack_from(">II", engine.data, 108), (0xFFFFFFFF, 255))
         struct.pack_into(">II", engine.data, 120, memory.unlock_commit, 1)
         snapshot = memory.read_at(engine.address)
         snapshot["live"] = True

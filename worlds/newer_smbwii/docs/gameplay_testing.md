@@ -47,7 +47,7 @@ Test locked, receive the named unlock while staying inside the level, then repea
 | Ground Spin / Midair Spin | Separate grounded/airborne spins; propeller uses its own power-up unlock |
 | Crouch / Slope Slide | Separate crouch and downhill-slide abilities |
 | Ground Pound | Hip-attack input |
-| Vine Climb / Vine Swing | Ordinary climb entry and Tarzan-rope entry separately |
+| Climb / Swing | Ordinary climb entry and Tarzan-rope entry separately |
 | Wall Jump | Native wall-jump entry |
 | Grab | Ordinary carry initiation (e.g. shells), preserving held-item controls |
 | Pickup | Spin lift initiation (e.g. propeller boxes/frozen enemies/light blocks) |

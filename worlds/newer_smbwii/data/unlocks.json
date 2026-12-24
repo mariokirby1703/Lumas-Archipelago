@@ -15,11 +15,11 @@
   "Crouch": 1314062605,
   "Slope Slide": 1314062606,
   "Ground Pound": 1314062607,
-  "Vine Climb": 1314062608,
+  "Climb": 1314062608,
   "Wall Jump": 1314062609,
   "Grab": 1314062610,
   "Pickup": 1314062611,
-  "Vine Swing": 1314062612,
+  "Swing": 1314062612,
   "Swim": 1314062613,
   "Yoshi": 1314062614,
   "Yoshi Flutter": 1314062615,
@@ -35,5 +35,8 @@
   "Pipes": 1314062625,
   "Checkpoints": 1314062626,
   "Red Rings": 1314062627,
-  "Space Low Gravity": 1314062628
+  "Space Low Gravity": 1314062628,
+  "Bone Coaster": 1314062629,
+  "Screen Transitions": 1314062630,
+  "Hidden Walls": 1314062631
 }

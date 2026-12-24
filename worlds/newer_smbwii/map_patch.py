@@ -2,24 +2,179 @@
 from pathlib import Path
 import hashlib
 import json
+import pkgutil
 import struct
 
-MAP_PATCH_VERSION = 7
+MAP_PATCH_VERSION = 12
 HUB_ORDER = (1, 10, 2, 11, 3, 4, 12, 5, 13, 6, 14, 7, 8, 9)
 # Pinned Newer v1.30 layer/child references, selected visually from the actual
 # source maps. Each entry is (map, layer, child, x, bottom_y, maximum_size).
-# Do not import nearby shadows, terrain chunks or alternate animation frames.
+# Alternate frames are included deliberately where the original opacity curves
+# compose an animated creature. No separate shadow or terrain assets are used.
 HUB_LANDMARKS = {
-    9: ((12,12,0,0,-15,90),),
-    10: ((8,16,0,-65,-30,90),(8,16,1,15,-75,90),(8,16,3,68,-20,80),
-         (8,15,5,-48,20,60),(8,23,20,48,20,70)),
-    11: ((9,15,3,0,-75,90),(9,15,5,-62,-10,85),(9,15,31,62,-10,85)),
-    12: ((11,14,0,-65,-10,100),(11,14,0,65,-10,100),(11,17,5,0,-65,75)),
-    13: ((10,14,72,-65,-5,75),(10,14,75,0,-5,85),
-         (10,14,73,65,-5,70),(10,14,0,35,-60,55)),
-    14: ((1,0,0,-68,-5,100),(1,0,0,68,-5,90),
-         (1,97,7,-24,-10,38),(1,97,17,25,-35,38)),
+    9: ((12,12,3,0,-5,115),(12,12,14,0,-26,68)),
+    10: ((8,16,0,-72,12,100),(8,16,1,52,8,90),(8,16,3,5,-35,85),
+         (8,17,6,-88,55,48),(8,17,7,70,60,50),(8,17,8,-42,50,46),
+         (8,15,5,-70,83,60),(8,23,20,70,90,65),(8,15,3,-48,-16,26)),
+    11: ((9,15,3,-40,-20,92),(9,15,4,40,-8,85),
+         (9,15,5,-68,58,80),(9,15,31,68,58,80)),
+    12: ((11,14,7,-65,-100,110),(11,14,8,10,-140,120),(11,14,10,65,-95,105),
+         (11,14,0,-72,54,100),(11,14,0,72,54,100),(11,17,5,0,-27,96),
+         (11,18,8,45,-110,46),(11,18,9,45,-110,46),(11,18,10,45,-110,46)),
+    13: ((10,14,0,-72,-10,75),(10,14,1,55,-20,74),(10,14,72,-48,65,55),
+         (10,14,75,0,-45,75),(10,14,73,80,65,60),
+         (10,14,78,-90,110,45),(10,14,79,82,115,43)),
+    14: ((1,123,0,0,-12,128),(1,97,6,48,-6,96),
+         (1,0,0,-86,-5,100),(1,0,0,86,32,90),
+         (1,97,7,-45,-10,38),(1,97,17,49,-82,38)),
 }
+# Optical centres of the white art in the pinned starburst and Newer textures.
+# Raw texture centres include unequal transparent margins and extruded shadows.
+HUB_LOGO_ANCHORS = ((94/188,61/138),(208/364,109.5/177))
+# (pipe distance from first marker, walking distance before the jump)
+DESTINATION_LAYOUTS = {9:(168,72),10:(96,24),11:(96,24),12:(192,72),13:(240,168),14:(216,144)}
+
+
+def remove_doodads(dest, layer_index, indices):
+    layer=dest.layers[layer_index]
+    children=dest.pointers(layer+12,dest.u(layer+8))
+    keep=[c for i,c in enumerate(children) if i not in indices]
+    dest.put(layer+8,len(keep))
+    for i,child in enumerate(keep):dest.put(layer+12+i*4,child)
+
+
+def replace_tile_cells(dest, layer, cells):
+    index=dest.layers.index(layer)
+    new=dest.tile_layer(cells,dest.u(layer+8))
+    dest.layers.pop();dest.layers[index]=new
+    dest.data[new+4]=dest.data[layer+4]
+    for pointer in dest.paths:
+        if dest.u(pointer+8)==layer:dest.put(pointer+8,new)
+    for pointer in dest.nodes:
+        if dest.u(pointer+20)==layer:dest.put(pointer+20,new)
+    return new
+
+
+def connect_marker(dest, layer_index, ax, ay, direction, crystal=False):
+    layer=dest.layers[layer_index];cells=dest.cells(layer)
+    column=ax//24+(-2 if direction<0 else 1)
+    upper,lower=((18,37) if direction<0 else (21,40)) if crystal else ((19,38) if direction<0 else (22,41))
+    cells[column,ay//24-1]=upper;cells[column,ay//24]=lower
+    replace_tile_cells(dest,layer,cells)
+
+
+def destination_art(dest, source_hub, source_pipe, source_front, world, ax, ay, px, py):
+    """Use each world's native terrain/props instead of one universal dirt strip."""
+    ground=0xffffffff;terrain=[]
+    if world==10:
+        # The two trees immediately left of Goldwood's first marker, and their shadows.
+        remove_doodads(dest,19,{12});remove_doodads(dest,20,{7})
+        remove_doodads(dest,27,{5,6,44,66})
+        connect_marker(dest,13,ax,ay,-1)
+    elif world==11:
+        remove_doodads(dest,15,{16})
+        connect_marker(dest,12,ax,ay,1)
+    elif world==12:
+        connect_marker(dest,11,ax,ay,-1)
+    elif world==13:
+        connect_marker(dest,13,ax,ay,1,crystal=True)
+    if world in (10,11,12,13):
+        direction=-1 if px<ax else 1
+        end=px if world!=12 else ax-72
+        if world==13:
+            texture=dest.u(dest.layers[8]+8)
+            cells={(x,ay//24+dy):tile for x in range(ax//24+2,px//24)
+                   for dy,tile in ((-1,81 if x%2==0 else 84),(0,96 if x%2==0 else 99))}
+            template=dest.cells(dest.layers[13])
+            landing={(x+(px-ax)//24,y):tile for (x,y),tile in template.items()
+                     if ax//24-2<=x<ax//24+2 and ay//24-2<=y<ay//24+2}
+        else:
+            texture=dest.import_tileset(source_hub,source_hub.u(source_hub.layers[18]+8))
+            cells=pipe_approach_cells(ax+direction*48,ay,end,ay)
+            landing=pipe_landing_cells(px,py)
+        ground=dest.tile_layer(cells,texture);terrain.append(ground)
+        if world!=12:terrain.append(dest.tile_layer(landing,texture))
+    if world==12:
+        # White cloud platform from Sky City's original scenery.
+        layer=dest.layers[4];child=dest.pointers(layer+12,dest.u(layer+8))[0]
+        cloud=dest.pipe_doodad(dest,child,0,0)
+        w,h=struct.unpack_from('>2f',dest.data,cloud+8)
+        dest.place_doodad(cloud,px,py+86,144/w)
+        terrain.append(dest.add_doodads([cloud]))
+    if world==14:
+        layer=dest.layers[97];child=dest.pointers(layer+12,dest.u(layer+8))[6]
+        mountain=dest.pipe_doodad(dest,child,0,0)
+        w,h=struct.unpack_from('>2f',dest.data,mountain+8);scale=210/h
+        dest.place_doodad(mountain,px,py+210,scale)
+        # Wooden bridge from the same world, rotated toward the new mountain.
+        layer=dest.layers[97];child=dest.pointers(layer+12,dest.u(layer+8))[23]
+        bridge=dest.pipe_doodad(dest,child,0,0)
+        struct.pack_into('>5f',dest.data,bridge,px-84,(ay+py)/2-18,168.,36.,90.)
+        terrain.append(dest.add_doodads([mountain,bridge]))
+    back=dest.add_doodads([dest.pipe_doodad(source_hub,source_pipe,px-1680,py-56-1188)])
+    front=dest.add_doodads([dest.pipe_doodad(source_hub,source_front,px-1680,py-56-1188)])
+    for layer in (*terrain,back,front):dest.layers.remove(layer)
+    dest.layers.insert(0,front)
+    index=dest.layers.index(dest.path_layer)+1
+    dest.layers[index:index]=[back,*terrain]
+    return ground,back
+
+
+def pipe_path_cells(ax, ay, bx, by):
+    """A 48-pixel native dirt strip with rounded caps, centred on its nodes."""
+    if any(v % 24 for v in (ax,ay,bx,by)):
+        raise ValueError('Pipe path endpoints must align with the native tile grid')
+    cells={}
+    if ay==by:
+        left,right=sorted((ax//24,bx//24));y=ay//24
+        for x in range(left,right):cells[x,y-1]=83;cells[x,y]=100
+        cells[left-1,y-1]=94;cells[left-1,y]=111
+        cells[right,y-1]=97;cells[right,y]=127
+    elif ax==bx:
+        top,bottom=sorted((ay//24,by//24));x=ax//24
+        for y in range(top,bottom):cells[x-1,y]=175;cells[x,y]=176
+        cells[x-1,top-1]=94;cells[x,top-1]=97
+        cells[x-1,bottom]=111;cells[x,bottom]=127
+    else:raise ValueError('Expected a straight pipe path')
+    return cells
+
+
+def pipe_landing_cells(x, y):
+    """Native four-tile circular landing, centred beneath the pipe."""
+    rows = ((0,78,79,3),(94,20,21,97),(111,39,40,114),(12,128,129,12))
+    return {(x//24+dx-2,y//24+dy-2):tile for dy,row in enumerate(rows)
+            for dx,tile in enumerate(row) if tile != 12}
+
+
+def pipe_approach_cells(ax, ay, bx, by):
+    """Straight strip, cut flush at its level marker; no endpoint caps."""
+    if any(v % 24 for v in (ax,ay,bx,by)):raise ValueError('Unaligned pipe route')
+    if ay == by:
+        return {(x,ay//24+dy):tile for x in range(min(ax,bx)//24,max(ax,bx)//24)
+                for dy,tile in ((-1,83),(0,100))}
+    if ax == bx:
+        return {(ax//24+dx,y):tile for y in range(min(ay,by)//24,max(ay,by)//24)
+                for dx,tile in ((-1,175),(0,176))}
+    raise ValueError('Expected a straight pipe route')
+
+
+def foreground_route_props(dest, map_id, ax, ay, px, py):
+    """Keep nearby authored trees/Bob-ombs in front of Mario and the new dirt."""
+    selection = {8:(16,),9:(15,),1:(97,)}.get(map_id,())
+    moved=[]
+    for index in selection:
+        layer=dest.layers[index]
+        children=dest.pointers(layer+12,dest.u(layer+8));keep=[]
+        for child in children:
+            x,y,w,h=struct.unpack_from('>4f',dest.data,child)
+            overlaps=(x < max(ax,px)+48 and x+w > min(ax,px)-48
+                      and y < max(ay,py)+48 and y+h > min(ay,py)-120)
+            (moved if overlaps else keep).append(child)
+        if len(keep)!=len(children):
+            dest.put(layer+8,len(keep))
+            for i,child in enumerate(keep):dest.put(layer+12+i*4,child)
+    if moved:
+        layer=dest.add_doodads(moved);dest.layers.remove(layer);dest.layers.insert(0,layer)
 
 
 def unpack_map(data):
@@ -222,6 +377,17 @@ class MapFile:
     def add_doodads(self, children):
         layer=self.append(struct.pack('>IB3xI',1,255,len(children))+struct.pack(f'>{len(children)}I',*children))
         self.layers.append(layer);return layer
+    def place_doodad(self, child, x, bottom, scale):
+        w,h=struct.unpack_from('>2f',self.data,child+8)
+        struct.pack_into('>4f',self.data,child,x-w*scale/2,bottom-h*scale,w*scale,h*scale)
+        for i in range(self.u(child+24)):
+            anim=child+28+i*40;kind=self.u(anim+12)
+            if kind in (0,1):
+                start,end=struct.unpack_from('>2i',self.data,anim+16)
+                struct.pack_into('>2i',self.data,anim+16,*[max(-16,min(16,round(v*scale))) for v in (start,end)])
+            # Keep source curve, loop, frame count, delays and opacity phases;
+            # only reset the runtime clock/reverse state for this new instance.
+            self.put(anim+32,0);self.put(anim+36,0)
     def finish(self):
         if self.imported_tilesets:
             table=self.append(self.data[self.tileset_start:self.tileset_start+self.tileset_count*32]+b''.join(self.imported_tilesets),32)
@@ -242,7 +408,9 @@ class MapFile:
 
 def prepare_maps(resources, directory, catalogue):
     root=Path(resources)/'NewerSMBW'; out=Path(directory)/'maps';out.mkdir(parents=True,exist_ok=True)
-    signature=hashlib.sha256(json.dumps([MAP_PATCH_VERSION,catalogue,HUB_ORDER,HUB_LANDMARKS],sort_keys=True).encode()).hexdigest()
+    source=pkgutil.get_data(__package__,'map_patch.py') if __package__ else Path(__file__).read_bytes()
+    source_hash=hashlib.sha256(source).hexdigest()
+    signature=hashlib.sha256(json.dumps([MAP_PATCH_VERSION,source_hash,catalogue,HUB_ORDER,HUB_LANDMARKS,HUB_LOGO_ANCHORS],sort_keys=True).encode()).hexdigest()
     expected={catalogue['maps'][i]['name'].rsplit('/',1)[1]+'.LZ' for i in {13,*[s['map'] for s in catalogue['starts'][8:]]}}
     marker=out/'map-cache.json'
     if marker.is_file():
@@ -256,6 +424,7 @@ def prepare_maps(resources, directory, catalogue):
     maps={r['id']:MapFile((root/(r['name'].lstrip('/')+'.LZ')).read_bytes()) for r in catalogue['maps']}
     hub=maps[13];source_hub=MapFile((root/'Maps/WSEL.kpbin.LZ').read_bytes())
     source_pipe=source_hub.pointers(source_hub.layers[19]+12,source_hub.u(source_hub.layers[19]+8))[0]
+    source_front=source_hub.pointers(source_hub.layers[0]+12,source_hub.u(source_hub.layers[0]+8))[0]
     source_rules={world:[r['path'] for r in catalogue['paths'] if r['map']==13 and r['bit']==world-1]
                   for world in range(1,9)}
     retained={p for paths in source_rules.values() for p in paths}
@@ -268,7 +437,7 @@ def prepare_maps(resources, directory, catalogue):
     for i,path in enumerate(hub.paths):
         if i not in retained:
             hub.data[path+16]=0;hub.put(path+8,0xffffffff);hub.put(path+12,0xffffffff)
-    visual=[];pipes=[];rules=[];stops={};branch_edges={}
+    visual=[];pipes=[];fronts=[];rules=[];stops={};branch_edges={}
     texture=source_hub.u(source_hub.layers[18]+8)
     # Pure straight strips avoid copying old T-junctions and partial corners.
     def strip(ax,ay,bx,by):
@@ -332,25 +501,31 @@ def prepare_maps(resources, directory, catalogue):
                 child=source.pointers(layer+12,source.u(layer+8))[ci]
                 w,h=struct.unpack_from('>2f',source.data,child+8)
                 copied=hub.pipe_doodad(source,child,0,0);scale=min(1.,maximum/max(w,h))
-                struct.pack_into('>4f',hub.data,copied,x+cx-w*scale/2,y-180+cy-h*scale,w*scale,h*scale)
-                hub.put(copied+24,0)
+                hub.place_doodad(copied,x+cx,y-180+cy+(30 if world>=10 else 0),scale)
                 objects.append(copied)
+            if world==9:
+                background,label=objects
+                bx,by,bw,bh=struct.unpack_from('>4f',hub.data,background)
+                lw,lh=struct.unpack_from('>2f',hub.data,label+8)
+                (fx,fy),(tx,ty)=HUB_LOGO_ANCHORS
+                struct.pack_into('>2f',hub.data,label,bx+bw*fx-lw*tx,by+bh*fy-lh*ty)
             props=hub.add_doodads(objects)
             dest=maps[start['map']];ax,ay=dest.xy(start['node'])
             # Straight destination links use the explicitly requested free exit.
             direction={9:3,10:0,11:1,12:0,13:1,14:2}[world]
-            vx,vy=((-1,0),(1,0),(0,-1),(0,1))[direction];px,py=ax+vx*240,ay+vy*240
-            approach=dest.add_node(px,py)
-            rim=dest.add_node(px,py-108)
-            portal=dest.add_node(px,py-48,3,dest='/Maps/WSEL.kpbin',this=200+world,foreign=world)
-            # Keep the new foreground strip away from Mario and the level icon.
-            ground=dest.tile_layer(strip(ax+vx*72,ay+vy*72,px,py),dest.import_tileset(source_hub,texture))
-            pipe=dest.add_doodads([dest.pipe_doodad(source_hub,source_pipe,px-1680,py-108-1188)])
+            vx,vy=((-1,0),(1,0),(0,-1),(0,1))[direction]
+            distance,walk=DESTINATION_LAYOUTS[world]
+            px,py=ax+vx*distance,ay+vy*distance
+            approach=dest.add_node(ax+vx*walk,ay+vy*walk)
+            # The sprite bottom is 68 px below its native rim. The horizontal
+            # tiles have transparent margins: their visible lower edge is +12,
+            # not the nominal tile boundary +24. Seat the pipe on that edge.
+            rim=dest.add_node(px,py-56)
+            portal=dest.add_node(px,py+4,3,dest='/Maps/WSEL.kpbin',this=200+world,foreign=world)
+            ground,pipe=destination_art(dest,source_hub,source_pipe,source_front,world,ax,ay,px,py)
             for a,b,animation,slots in ((start['node'],approach,0,None),
-                    (approach,rim,4,(0 if direction==3 else 2,3)),(rim,portal,14,(0,2))):
+                    (approach,rim,4,None),(rim,portal,14,(0,2))):
                 edge=dest.edge(a,b,0,animation,ground,pipe,slots=slots);rules.append(dict(map=start['map'],path=edge,bit=bit))
-            # The imported graphics must be above the destination's terrain.
-            dest.layers.remove(pipe);dest.layers.remove(ground);dest.layers[0:0]=[pipe,ground]
             definition=next((raw for raw in dest.worlds if raw[34]==world),None)
             if definition is None:raise ValueError('Missing destination world definition')
             raw=bytearray(definition);name=dest.string(struct.unpack_from('>I',raw)[0])
@@ -365,6 +540,7 @@ def prepare_maps(resources, directory, catalogue):
                 node=hub.u(hub.paths[edge]+endpoint);hub.put(node+20,0xffffffff);hub.put(node+24,0xffffffff)
         visual.extend((props,ground));stops[world]=stop;branch_edges[world]=edges
         pipes.append(hub.pipe_doodad(source_hub,source_pipe,x-1680,y-1368))
+        fronts.append(hub.pipe_doodad(source_hub,source_front,x-1680,y-1368))
     # World-change markers retain the native "To ..." HUD style on each stop.
     boundaries={}
     for world,stop in stops.items():
@@ -380,8 +556,9 @@ def prepare_maps(resources, directory, catalogue):
                 (corners[2],corners[6]),(corners[3],corners[7]),
                 (corners[4],corners[6]),(corners[5],corners[7])):hub.edge(a,b)
     pipe_layer=hub.add_doodads(pipes)
+    front_layer=hub.add_doodads(fronts)
     # Keep one shared background, with all conditional branches above it.
-    hub.layers=[hub.path_layer,pipe_layer,*visual,source_hub.layers[20],source_hub.layers[21]]
+    hub.layers=[front_layer,hub.path_layer,pipe_layer,*visual,source_hub.layers[20],source_hub.layers[21]]
     outputs=[]
     for mid in {13,*[s['map'] for s in catalogue['starts'][8:]]}:
         filename=catalogue['maps'][mid]['name'].rsplit('/',1)[1]+'.LZ'

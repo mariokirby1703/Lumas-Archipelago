@@ -22,6 +22,10 @@ class LocalUnlockNamesTest(unittest.TestCase):
         self.assertEqual(parse_unlocks('"Super Mushroom"')[0], 1)
         self.assertEqual(parse_unlocks("pilz")[0], 1)
         self.assertEqual(parse_unlocks("yoshi_flutter")[0], 1 << 23)
+        self.assertEqual(parse_unlocks('Climb')[0],1<<16)
+        self.assertEqual(parse_unlocks('Vine Climb')[0],1<<16)
+        self.assertEqual(parse_unlocks('Swing')[0],1<<20)
+        self.assertEqual(parse_unlocks('Vine Swing')[0],1<<20)
         self.assertEqual(parse_unlocks("all")[0], (1 << len(UNLOCKS)) - 1)
         for name in ("", "spin", "Extra Life", '"unterminated'):
             with self.assertRaises(ValueError):

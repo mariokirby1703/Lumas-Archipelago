@@ -15,11 +15,14 @@ ALIASES = {
     "minipilz": "Mini Mushroom", "mini": "Mini Mushroom", "star": "Super Star", "stern": "Super Star",
     "hammer": "Hammer Suit", "hammeranzug": "Hammer Suit", "rennen": "Run",
     "doppelsprung": "Double Jump", "dreifachsprung": "Triple Jump", "spinjump": "Ground Spin",
-    "mid air spin": "Midair Spin", "groundpound": "Ground Pound", "klettern": "Vine Climb",
-    "wandsprung": "Wall Jump", "swing": "Vine Swing", "swimming": "Swim", "schwimmen": "Swim",
+    "mid air spin": "Midair Spin", "groundpound": "Ground Pound", "klettern": "Climb",
+    "wandsprung": "Wall Jump", "swing": "Swing", "swimming": "Swim", "schwimmen": "Swim",
+    "vine climb": "Climb", "vine swing": "Swing",
     "flutter": "Yoshi Flutter", "tongue": "Yoshi Tongue", "p switch": "P-Switch",
     "! switch": "!-Switch", "? switch": "?-Switch", "checkpoint": "Checkpoints",
     "door": "Doors", "pipe": "Pipes", "red ring": "Red Rings",
+    "hidden wall": "Hidden Walls", "versteckte w?nde": "Hidden Walls",
+    "spine coaster": "Bone Coaster", "screen transition": "Screen Transitions",
 }
 NAMES = {}
 for name, code in UNLOCKS.items():

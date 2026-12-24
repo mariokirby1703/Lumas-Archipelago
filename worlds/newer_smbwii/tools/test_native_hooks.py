@@ -812,7 +812,7 @@ def main():
         assert bool(bytes(native.cpu.mem_read(native.address('courseMapReady'), 1))[0]) == expected
         cases += 1
     # Live rights refresh: defer during movement/animations, rebuild only changed
-    # course markers (freeing the old model), then start the native fade in-place.
+    # course markers (freeing the old model), then reveal instantly without the hub camera pan.
     manager, layer, pointers = 0x81550000, 0x81551000, 0x81552000
     live_nodes = [0x81553000 + i * 64 for i in range(3)]
     extra, vtable, remove_fn = 0x81554000, 0x81555000, 0x81556000
@@ -856,19 +856,19 @@ def main():
     assert updates == [] and native.read(native.address('lastMapPaths')) == 0
     busy[0] = False
     native.call('APRefreshMapState', manager)
-    assert updates == ['unlock', 'remove', 'model', 'free', 'fade']
+    assert updates == ['unlock', 'remove', 'model', 'free']
     assert native.read(native.address('lastMapPaths')) == 1
     native.call('APRefreshMapState', manager)
-    assert len(updates) == 5
+    assert len(updates) == 4
     desired[0] = 0
     native.write(events + 4144, 0)
     native.call('APRefreshMapState', manager)
-    assert updates == ['unlock', 'remove', 'model', 'free', 'fade'] * 2
+    assert updates == ['unlock', 'remove', 'model', 'free'] * 2
     assert native.read(native.address('lastMapPaths')) == 0
     # High-word path items must trigger the same refresh.
     native.write(events + 4148, 1)
     native.call('APRefreshMapState', manager)
-    assert updates[-3:] == ['unlock', 'free', 'fade']
+    assert updates[-2:] == ['unlock', 'free']
     assert native.read(native.address('lastMapPaths') + 4) == 1
     cases += 5
     # Appended mask words refresh visuals just like the original 64 path bits.
@@ -876,10 +876,10 @@ def main():
         before = len(updates)
         native.write(events + 4232 + word * 4, 1)
         native.call('APRefreshMapState', manager)
-        assert updates[before:] == ['unlock', 'free', 'fade']
+        assert updates[before:] == ['unlock', 'free']
         assert native.read(native.address('lastExtraMapPaths') + word * 4) == 1
         native.call('APRefreshMapState', manager)
-        assert len(updates) == before + 3
+        assert len(updates) == before + 2
         cases += 2
     # Native state transitions bypass the old input checks after a ground pound
     # or via the alternate slope entry. Check base and Mario state IDs separately.
@@ -1038,7 +1038,7 @@ def main():
     native.write(mailbox+108,0);native.write(mailbox+112,16);native.write(mailbox+116,1000)
     native.call('APReadUnlocks__Fv')
     assert native.read(mailbox+120)==1000 and native.read(native.address('unlocks')+4)==16
-    native.write(mailbox+112,32);native.write(mailbox+116,1001);native.call('APReadUnlocks__Fv')
+    native.write(mailbox+112,256);native.write(mailbox+116,1001);native.call('APReadUnlocks__Fv')
     assert native.read(mailbox+120)==1000
     native.write(native.address('apSettings')+16,0);native.mask(0);native.call('APSetSpaceGravity',1)
     assert gravity()==(-2.0,0.5,0.5,4.5)  # Legacy seeds retain native gravity.

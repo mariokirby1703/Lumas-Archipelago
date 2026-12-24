@@ -1,6 +1,7 @@
 """Exercise emitted PAL2 trap code with engine doubles; no playable seed output."""
 import json
 import struct
+import math
 from test_native_hooks import Native, ROOT, STACK
 from unicorn import ppc_const as reg
 
@@ -206,9 +207,9 @@ def main():
     for width, height, x, y, axis in ((4000, 512, 500, -256, 0), (512, 2400, 256, -500, 1)):
         setup_zone(width, height, x, y)
         n.call('APTickLevelTraps', actor)
-        assert byte(n.address('CameraLockEnabled')) == 1 and byte(state + OWNED)
+        assert byte(n.address('CameraLockEnabled')) == 0 and byte(state + OWNED)
         assert n.call('APTrapScrollAxis', width, height) == axis
-        assert f(n.address('CameraLockPosition') + axis * 4) == (x if axis == 0 else y) + 0.5
+        assert f(n.address('CameraLockPosition') + axis * 4) == (x if axis == 0 else y) + 1.25
         assert n.read(state + 12) == 10799
         before = len(damage_calls)
         if axis == 0: floats(actor + 0xAC, x - 400, y, 0)
@@ -226,6 +227,21 @@ def main():
         assert n.read(state + 12) == 0 and not byte(n.address('CameraLockEnabled'))
         cases += 7
     # Native autoscrollers, external locks, tiny rooms and zone transitions.
+    setup_zone(4000,512,500,-256)
+    n.call('APTickLevelTraps',actor);first=f(state+40)
+    floats(camera+0x4C,-196)
+    n.call('APTickLevelTraps',actor);second=f(state+40)
+    assert second-first==1.25 and f(state+44)==-196
+    for _ in range(120):
+        before=f(state+40);n.call('APTickLevelTraps',actor)
+        assert f(state+40)-before==1.25
+        cases+=1
+    n.call('APTrapOnDeath')
+    assert n.read(state+52)==0 and n.read(state+12)>0
+    floats(camera+0x48,500,-196)
+    n.call('APTickLevelTraps',actor)
+    assert f(state+40)==501.25
+    cases+=3
     setup_zone(4000, 512, 500, -256)
     n.cpu.mem_write(n.address('CameraLockEnabled'), b'\x01')
     n.call('APTickLevelTraps', actor)
@@ -233,8 +249,10 @@ def main():
     n.cpu.mem_write(n.address('CameraLockEnabled'), b'\0')
     for off in (0x900C6, 0x900E2):
         n.cpu.mem_write(bg + off, b'\x01')
+        remaining=n.read(state+12)
         n.call('APTickLevelTraps', actor)
-        assert byte(state + OWNED) and byte(n.address('CameraLockEnabled'))
+        assert not byte(state + OWNED) and not byte(n.address('CameraLockEnabled'))
+        assert n.read(state+12)==remaining
         n.call('APLeaveLevelTraps')
         n.write(state + 12, 10800)
         n.cpu.mem_write(bg + off, b'\0')
@@ -249,7 +267,7 @@ def main():
     floats(camera + 0x48, 900, -256)
     floats(actor + 0xAC, 900, -256, 0)
     n.call('APTickLevelTraps', actor)
-    assert f(n.address('CameraLockPosition')) == 900.5
+    assert f(n.address('CameraLockPosition')) == 901.25
     assert n.read(state + 32) == 1
     n.intercepts[n.address('APPlayerInDemo')] = lambda: 1
     duration = n.read(state + 12)
@@ -275,19 +293,24 @@ def main():
     n.intercepts[n.address('__ct__Q34nw4r3g3d6CameraFPQ34nw4r3g3d10CameraData')] = lambda: None
     camera_matrix = next(name for name in n.symbols if name.startswith('GetCameraMtx__'))
     n.intercepts[n.address(camera_matrix)] = lambda: None
+    def trig(function):
+        value=struct.unpack('>d',struct.pack('>Q',n.cpu.reg_read(reg.UC_PPC_REG_FPR1)))[0]
+        n.cpu.reg_write(reg.UC_PPC_REG_FPR1,struct.unpack('>Q',struct.pack('>d',function(value)))[0])
+    n.intercepts[n.address('sin')] = lambda: trig(math.sin)
+    n.intercepts[n.address('cos')] = lambda: trig(math.cos)
     submissions = []
     n.intercepts[n.address('GXBegin')] = lambda: submissions.append(tuple(
         n.cpu.reg_read(getattr(reg, f'UC_PPC_REG_{r}')) for r in (3, 4, 5)))
     n.write(state + 4, 3600)
     n.call('drawXlu__18APDarknessRendererFv', n.address('apDarknessRenderer'))
-    assert len(submissions) == 48 * 32 and all(args[2] == 4 for args in submissions)
+    assert len(submissions) == 13 * 96 and all(args[2] == 4 for args in submissions)
     n.intercepts[n.address('APPlayerInDemo')] = lambda: 1
     n.call('drawXlu__18APDarknessRendererFv', n.address('apDarknessRenderer'))
-    assert len(submissions) == 48 * 32
+    assert len(submissions) == 13 * 96
     n.intercepts[n.address('APPlayerInDemo')] = lambda: 0
     n.write(state + 4, 0)
     n.call('drawXlu__18APDarknessRendererFv', n.address('apDarknessRenderer'))
-    assert len(submissions) == 48 * 32
+    assert len(submissions) == 13 * 96
     cases += 3
     print(json.dumps(dict(build_id=json.loads((ROOT/'data/game_build.json').read_text())['build_id'],
                           trap_cases_passed=cases, active_duration_ticks=3600,

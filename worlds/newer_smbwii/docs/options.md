@@ -1,4 +1,4 @@
-# Options (0.11.0)
+# Options (0.12.4)
 
 Options Creator uses these categories. Optional movement/interactable/entrance/checkpoint locks default to on.
 Super Mushroom, DeathLink and the thirty-ring option default to off. New generation is always gameplay;
@@ -7,10 +7,10 @@ Test Mode, Diagnostic Checks and power-up/movement selection lists are removed.
 ## Locks
 
 - lock_movements: lock Mario/Yoshi movement abilities and Space Low Gravity.
-- lock_interactables: lock switches, switch palaces and normal red-ring activation.
+- lock_interactables: lock switches, switch palaces, normal red rings and Bone Coasters.
 - lock_super_mushroom: optionally include the normal mushroom (default off).
 - lock_checkpoints: independently lock checkpoint activation.
-- entrance_locks: lock doors and pipes together, using their two unlock items.
+- entrance_locks: lock Doors, Pipes, horizontal Screen Transitions and Hidden Walls together, using separate items. Hidden Walls restores passage through solid concealing foreground tiles.
 
 Off starts the affected abilities enabled and removes their items from the pool.
 
@@ -46,13 +46,13 @@ There is no custom random_world entry. Path and world-access item locks are alwa
 world_progression is one choice with three mutually exclusive modes:
 
 - progressive (default): normal progression, with the existing secret/tower/world items.
-- progressive_path_locks (**Progressive + Path Locks**): additionally require an
-  AP item for each complete clear-controlled route. The 128 items cover 580
+- path_unlock_items (**Path Unlock Items**): require only the corresponding
+  AP item for each complete clear-controlled route, without a source clear. The 128 items cover 580
   normal-clear-controlled segments; a normal clear alone cannot open its route.
   Initially available segments do not get items. Fork arms have separate items,
   while shared approaches open with either arm; native junction AND/OR rules
   refer to the route items. Cross-map connections are included.
-- open: regular routes open with the corresponding World Access item, including
+- open_world (**Open World**): regular routes open with the corresponding World Access item, including
   tower routes. Secret-exit paths retain their required items.
 
 The separate lock_all_paths YAML option has been removed. Older seed patches
@@ -88,7 +88,7 @@ Controls have their own active-level durations (5-600 seconds):
 
 - inverse_controls_duration: default 30.
 - darkness_duration: default 60.
-- earthquake_duration: default 30.
+- earthquake_duration: default 20.
 - autoscroller_duration: default 180.
 
 Remaining duration pauses on the map and during native pause/demo states, carries
@@ -96,9 +96,19 @@ into the next course, and ends on any level clear. Repeated receipts refresh the
 affected timer. These timers are session state, not persistent across restarting
 Dolphin. Time Attack is an immediate timer change; Iceblock retains its native
 break/escape lifecycle rather than using an AP map-persistent timer.
-Autoscroller moves right in wide zones or up in tall zones, with bounded camera
-position and a final view-matrix update. It preserves native rail state and yields
-to external cinematic camera locks. Fast Timer never stacks into 16x speed.
+Autoscroller moves right in wide zones or up in tall zones through the native
+camera target input; its other axis follows Mario. Backgrounds, projection and
+loading/culling retain the ordinary native pipeline. Speed increases throughout
+the active attempt and resets after death/exit; remaining duration survives that
+reset. Authored autoscrollers, cinematic camera locks and rooms too small to
+scroll suspend the trap and its countdown. Native rails are never overwritten.
+Fast Timer never stacks into 16x speed.
+
+Inventory Power-up is a single filler name (20% of ordinary filler weight).
+Each receipt adds one seeded random item to one of the eight stock slots. It
+does not grant that power-up's ability; stock usage still needs the unlock.
+The old named inventory IDs remain understood for existing seeds, but are no
+longer chosen for new filler pools.
 
 Extra Hit is filler (5% of non-trap filler weight). It banks one normal hit,
 replacing power loss/death with native damage invulnerability. Unused charges
@@ -115,3 +125,9 @@ transition; linked deaths are not rebroadcast. DeathLink is disabled by default.
 
 The full gameplay goal is final Bowser in World 8, Bowser's Keep. Reachability logic is not yet
 implemented. See expansion.md for game behavior and setup.md for launcher setup.
+
+World Progression canonical YAML values are `progressive` (0),
+`path_unlock_items` (2) and `open_world` (1). Old `progressive_path_locks` and
+`open` spellings remain aliases. Path Unlock Items needs only the matching AP
+route items, never a source clear. Cleared levels do not bypass missing items.
+Paths reveal live when the map is idle; moving Mario defers refresh until safe.

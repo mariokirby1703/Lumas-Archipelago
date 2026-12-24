@@ -196,5 +196,12 @@
     "address": 2148793120,
     "gate": 33,
     "original": "9421ffe0"
+  },
+  {
+    "name": "PlayerWrap",
+    "address": 2147894416,
+    "gate": 254,
+    "original": "9421fff0",
+    "before": "APBeforePlayerWrap"
   }
 ]

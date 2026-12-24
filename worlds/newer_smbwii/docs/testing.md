@@ -1,4 +1,106 @@
-# Current validation: 0.11.0
+# Current validation: 0.12.5
+
+## 0.12.5 native pipe halves, themed exits and quiet polling
+
+Build c04039f70531744d05849dbcd305c0bc compiles all 24 native binaries.
+183 Python tests pass across the world suite and added logging regression, with
+4 playable-output tests deselected and 12,589 subtests. Serialized map checks
+cover all reciprocal route IDs, the shorter mainland exits, removed trees,
+stone texture, no new ground for E/9, native front/rear doodad differences and
+renderer-plane ordering. Both halves share their native position and dimensions.
+6,623 emitted PAL2 cases pass: 4,607 general, 878 hidden-wall/pipe/camera,
+793 traps, 309 extra locks/inventory and 36 camera/save regressions. The 240
+new camera cases check connector travel/arrival, other maps, ordinary paths and
+unchanged output coordinates when native following should resume.
+Logging tests verify no normal/wait/race log entries, real error deduplication
+and continued status display. Software previews use each original tileset and
+centred doodad rotation: local/hub-review/hub-v12.png and destination-*-v12.png.
+Final animation appearance and camera feel still require a Dolphin playtest.
+No playable seed/patch or installed running game was generated/overwritten.
+
+## 0.12.4 Hidden Walls and destination pipe presentation
+
+All 24 native binaries compile as build 16a41e834810efa049e0e3e2ee7c694e.
+638 emitted PAL2 cases cover foreground solidity, cave masks, foreground
+presence, ownership, seed settings, collision planes, native u64 kind preservation,
+the actual entry trampoline and added/native pipe jump-depth predicates.
+182 Python tests passed (4 playable-output tests deselected), with 12,589 subtests.
+6,383 emitted PAL2 cases passed: 638 new collision/pipe cases, 4,607 general,
+793 traps, 309 extra locks/inventory and 36 camera/save regressions.
+Map tests assert circular landing tiles, flush
+approaches, World 9 placement, pipe-rim alignment, renderer depth and retained
+foreground source doodad records. Python tests cover bit 39, legacy settings and
+Entrance Locks off precollection. Previews are under local/hub-review/*-v11.png;
+these software renders and engine doubles do not establish final Dolphin visuals.
+Existing seeds retain free Hidden Walls; the new item requires new generation.
+No playable seed/patch or installed running game was generated/overwritten.
+
+## 0.12.3 route modes and World E rocks
+
+Build 9e58880d0fb52b4b8743548952e7972e compiled all 24 native binaries.
+181 Python tests passed, with 4 playable-output tests deselected and 12,589
+subtests. Canonical progression choices and legacy aliases are verified.
+126,008 emitted PAL2 cases cover 118,941 grouped routes/live shared-layer
+redraws, 4,607 general hooks/live grants and 2,460 legacy path cases. Grouped
+predicates are tested with every native level condition returning zero and
+initially open path states: items alone grant routes, missing items close them.
+Shared-layer redraw tests exercise grant/removal/regrant with locked later
+paths and nodes. Serialized doodad/animation tests include both requested World
+E rocks. Software preview: local/hub-review/world-e-v10.png. No Dolphin
+playtest or playable seed generation was performed.
+
+## 0.12.2 constant scroll and horizontal wraps
+
+All 24 native binaries compiled, build a0a0bc10b385e52e6489562b4e8ae9d4.
+181 Python tests passed (4 playable-output tests deselected), with 12,589 subtests.
+5,745 emitted PAL2 cases passed: 4,607 general, 793 traps, 36 camera/save and
+309 extra locks/inventory. Tests verify constant 1.25 scroll increments through
+120 extra frames, resets and unchanged perpendicular camera input. Wrap tests
+cover PLAYER/YOSHI versus another actor, ownership, legacy settings, loop mode,
+execution status, both boundaries, untouched Y/Z and emitted hook argument
+preservation. The generic area-transition hook is absent; Climb/Swing aliases
+retain their item bits. Native normal and mini walking speed tables in the
+supplied PAL DOL both start at 1.5 units/frame. These checks use engine doubles;
+actual camera feel and level entry still need a Dolphin playtest.
+
+## 0.12.1 terrain depth and pipe landing
+
+User screenshots exposed ground strips in the renderer's foreground plane.
+Native drawLayers resets Z to 3500 at PATHS: imported ground now follows PATHS
+in the serialized layer list and is drawn before that reset, below Mario (3000)
+and course markers (498). Pipe art stays in front for the descent. Regression
+tests replay that native layer-depth calculation, check sprite-bottom/landing
+alignment, walk/jump/pipe topology, reciprocal links, rounded caps and the optical
+white-art centre of the hub's Newer logo. Curated animation phases remain tested.
+The six added local routes retain their IDs and native payload. Software previews
+and geometry tests do not establish the final Dolphin appearance.
+
+38 targeted map/options/animation/installer tests passed, with 1,867 subtests.
+The original native payload remains 0821cd3aae25e696449150778c356639; this release
+only rebuilds map overlays and the APWorld. User-edited duration defaults/ranges
+are retained. The existing seed and patch remain valid.
+
+## 0.12.0 extra locks, hub animation and TODO fixes
+
+Tests cover 39-bit commit/ack acceptance and out-of-range rejection; locked,
+unlocked and legacy-default coaster/transition behavior; blocked transition
+entry preserving actor memory; random stock distribution, replay rejection and
+stock sentinels. Source doodad curves, motion scaling, timing and opacity phases
+are checked against serialized generated maps. Options tests verify the two new
+locks use the requested existing categories and random inventory replaces the
+named filler pool. Native camera tests verify unchanged perpendicular input and
+mode, takeover offset, acceleration/death reset, authored-camera veto, paused
+duration and no render-matrix writes. Live map updates have no native pan/fade
+call; renderer tests exercise the emitted radial mask with engine/math doubles.
+These are functional native-code tests and software previews, not a Dolphin
+playtest. Check actual native camera behavior, loading, movement and final visual
+layering after Prepare Seed. No seed/seed patch or running installation is changed.
+
+Final build 0821cd3aae25e696449150778c356639: 24 binaries compiled; 179 Python
+tests passed, 4 playable-output tests deselected and 12,589 subtests passed.
+126,976 emitted PAL2 cases passed: 118,932 grouped routes, 4,607 general hooks,
+2,460 legacy routes, 673 trap cases, 36 camera/save regressions and 268 extra
+lock/random-inventory cases. Original TODO entries were removed after these checks.
 
 ## 0.11.0 pipe visuals and clear-controlled routes
 

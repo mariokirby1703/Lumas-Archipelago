@@ -22,7 +22,7 @@ class LockMovements(DefaultOnToggle):
     display_name = "Lock Movements"
 
 class LockInteractables(DefaultOnToggle):
-    """Require unlocks for switches, palaces and red rings. Checkpoints and entrances have their own toggles."""
+    """Require unlocks for switches, palaces, red rings and Bone Coasters. Checkpoints and entrances have their own toggles."""
     display_name = "Lock Interactables"
 
 class LockSuperMushroom(Toggle):
@@ -35,7 +35,7 @@ class LockCheckpoints(DefaultOnToggle):
     display_name = "Lock Checkpoints"
 
 class EntranceLocks(DefaultOnToggle):
-    """Require Doors and Pipes to use level entrances. Off starts both unlocked."""
+    """Require Doors, Pipes, horizontal Screen Transitions and Hidden Walls. Off starts all four unlocked."""
     display_name = "Lock Entrances"
 
 class RedRingSanity(DefaultOnToggle):
@@ -79,19 +79,21 @@ class StartingWorld(Choice):
     default = "random"
 
 class WorldProgression(Choice):
-    """Progressive keeps normal level progression. Progressive + Path Locks also
-    requires AP route items for ordinary paths. Open enables regular routes with
-    World Access; secret-exit paths still require their items. Shared hub walking
-    stays free in every mode."""
+    """Progressive keeps normal clear-based progression. Path Unlock Items makes
+    route items alone reveal and enable their paths, without completing the
+    source level. Open World opens regular routes with World Access; secret-exit
+    paths keep their items. Local blue-pipe exits stay free in every mode."""
     display_name = "World Progression"
     option_progressive = 0
-    option_progressive_path_locks = 2
-    option_open = 1  # Retain the numeric value used by existing seed patches.
+    option_path_unlock_items = 2
+    option_open_world = 1  # Preserve numeric values in existing seed patches.
+    alias_progressive_path_locks = 2
+    alias_open = 1
     default = 0
 
     @classmethod
     def get_option_name(cls, value):
-        return {0: "Progressive", 2: "Progressive + Path Locks", 1: "Open"}[value]
+        return {0: "Progressive", 2: "Path Unlock Items", 1: "Open World"}[value]
 
 class TrapPercentage(Range):
     """Percentage of ordinary filler replaced by traps. Progression and AP shop currency are preserved."""
@@ -147,7 +149,7 @@ class InverseControlsDuration(Range):
     """Inverse-control duration in active level seconds. Pauses on the map; ends on a level clear."""
     display_name = "Inverse Controls Duration"
     range_start = 5
-    range_end = 600
+    range_end = 300
     default = 30
 
 class DarknessDuration(Range):
@@ -157,10 +159,10 @@ class DarknessDuration(Range):
     range_end = 600
     default = 60
 
-class EarthquakeDuration(DarknessDuration):
+class EarthquakeDuration(InverseControlsDuration):
     """Earthquake duration in active level seconds. Pauses on the map; ends on a level clear."""
     display_name = "Earthquake Duration"
-    default = 30
+    default = 20
 
 class AutoscrollerDuration(DarknessDuration):
     """Autoscroller duration in active level seconds. Pauses on the map; ends on a level clear."""

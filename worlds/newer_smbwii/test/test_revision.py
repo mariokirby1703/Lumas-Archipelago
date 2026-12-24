@@ -10,14 +10,15 @@ from . import test_todo as map_helpers
 class DurationOptionsTest(unittest.TestCase):
     def test_independent_durations_and_reserved_settings_words(self):
         fields = ('inverse_controls_duration', 'darkness_duration', 'earthquake_duration', 'autoscroller_duration')
-        defaults = (30, 60, 30, 180)
+        defaults = (30, 60, 20, 180)
+        maxima = (300, 600, 300, 600)
         group = next(g.options for g in NewerSMBWWeb.option_groups if g.name == 'Traps')
-        for field, default in zip(fields, defaults):
+        for field, default, maximum in zip(fields, defaults, maxima):
             option = NewerSMBWOptions.type_hints[field]
             self.assertEqual(option.default, default)
             self.assertIn(option, group)
-            self.assertEqual(option.from_any(600).value, 600)
-            with self.assertRaises(Exception): option.from_any(601)
+            self.assertEqual(option.from_any(maximum).value, maximum)
+            with self.assertRaises(Exception): option.from_any(maximum+1)
         slot = dict(zip(fields, (5, 17, 83, 600)))
         data = settings_bytes({'slot_data': slot})
         self.assertEqual(len(data), 64)
@@ -54,9 +55,10 @@ class RevisedMapsTest(unittest.TestCase):
             definition = next(raw for raw in hub.worlds if raw[32] == world)
             self.assertTrue(hub.string(struct.unpack_from('>I', definition)[0]).startswith(b'To '))
 
-    def test_straight_destination_connections_and_foreground_layers(self):
+    def test_straight_destination_connections_terrain_depth_and_pipe_alignment(self):
         from ..Items import MAP_DATA
-        vectors = {9: (0, 240), 10: (-240, 0), 11: (240, 0), 12: (-240, 0), 13: (240, 0), 14: (0, -240)}
+        from ..map_patch import DESTINATION_LAYOUTS
+        vectors = {9: (0,168),10: (-96,0),11: (96,0),12: (-192,0),13: (240,0),14: (0,-216)}
         for start in MAP_DATA['starts'][8:]:
             world = start['world']
             name = MAP_DATA['maps'][start['map']]['name'].rsplit('/', 1)[1] + '.LZ'
@@ -65,7 +67,7 @@ class RevisedMapsTest(unittest.TestCase):
             anchor = dest.nodes[start['node']]
             ax, ay = struct.unpack_from('>2h', dest.data, anchor)
             px, py = struct.unpack_from('>2h', dest.data, portal)
-            self.assertEqual((px - ax, py - ay + 48), vectors[world])
+            self.assertEqual((px - ax, py - ay - 4), vectors[world])
             edge = next(p for p in dest.paths if portal in (dest.u(p), dest.u(p + 4)))
             rim = dest.u(edge) if dest.u(edge + 4) == portal else dest.u(edge + 4)
             jump = next(p for p in dest.paths if rim in (dest.u(p),dest.u(p+4)) and dest.u(p+24)==4)
@@ -75,15 +77,77 @@ class RevisedMapsTest(unittest.TestCase):
             self.assertEqual(dest.u(edge + 24), 14)
             cx, cy = struct.unpack_from('>2h', dest.data, approach)
             rx, ry = struct.unpack_from('>2h', dest.data, rim)
-            self.assertEqual((rx,ry),(cx,cy-108))
             self.assertEqual((px,py),(rx,ry+60))
-            self.assertTrue(ax==cx or ay==cy)
+            foot=(px,py-4)
+            self.assertEqual((rx,ry),(foot[0],foot[1]-56))
+            vx,vy=(int(v/abs(v)) if v else 0 for v in vectors[world])
+            self.assertEqual((cx,cy),(ax+vx*DESTINATION_LAYOUTS[world][1],ay+vy*DESTINATION_LAYOUTS[world][1]))
             ground, pipe = dest.u(edge + 8), dest.u(edge + 12)
-            self.assertIn(ground, dest.layers[:2]); self.assertIn(pipe, dest.layers[:2])
+            if world in (9,14):self.assertEqual(ground,0xffffffff)
+            else:self.assertGreater(dest.layers.index(ground),dest.layers.index(dest.path_layer))
+            self.assertGreater(dest.layers.index(pipe),dest.layers.index(dest.path_layer))
+            z=-100-2*len(dest.layers);depths={}
+            for layer in reversed(dest.layers):
+                z+=2
+                if layer==dest.path_layer:z=3500
+                depths[layer]=z
+            if world not in (9,14):self.assertLess(depths[ground],498)
+            self.assertLess(depths[pipe],3000)  # Full pipe is behind Mario.
             self.assertEqual(dest.u(pipe + 8), 1)
-            self.assertTrue(dest.cells(ground))
-            self.assertTrue(all(max(abs(x*24-ax),abs(y*24-ay))>=48 for x,y in dest.cells(ground)))
+            from ..map_patch import pipe_approach_cells, pipe_landing_cells
+            if world in (10,11,12):
+                end=foot[0] if world!=12 else ax-72
+                self.assertEqual(dest.cells(ground),pipe_approach_cells(ax+vx*48,ay,end,ay))
+            if world in (10,11):
+                landing=next(l for l in dest.layers if dest.u(l)==0 and dest.cells(l)==pipe_landing_cells(*foot))
+                self.assertGreater(dest.layers.index(landing),dest.layers.index(dest.path_layer))
+            if world==13:
+                self.assertTrue(dest.string(dest.u(dest.u(ground+8)+12)-0x10000000).endswith(b'WCCPaths.bin'))
             doodad=dest.pointers(pipe+12,dest.u(pipe+8))[0]
-            dx,dy=struct.unpack_from('>2f',dest.data,doodad)
+            dx,dy,dw,dh=struct.unpack_from('>4f',dest.data,doodad)
             self.assertEqual((dx,dy),(rx-26,ry+4))
+            self.assertEqual(dy+dh,foot[1]+12)
+            front=dest.layers[0]
+            self.assertGreater(depths[front],3000)
+            child=dest.pointers(front+12,dest.u(front+8))[0]
+            self.assertEqual(struct.unpack_from('>4f',dest.data,child),(dx,dy,dw,dh))
+            self.assertNotEqual(dest.u(child+20),dest.u(doodad+20))  # Different native front/back textures.
+
+    def test_requested_trees_are_removed_without_losing_other_scenery(self):
+        from ..Items import MAP_DATA
+        from ..map_patch import MapFile
+        from pathlib import Path
+        for world,source_layer,removed in ((10,19,{12}),(10,20,{7}),(11,15,{16})):
+            start=MAP_DATA['starts'][world-1]
+            name=MAP_DATA['maps'][start['map']]['name'].rsplit('/',1)[1]+'.LZ'
+            dest=self.maps[name]
+            source=MapFile((Path(__file__).resolve().parents[1]/'notes/Newer Super Mario Bros Wii Mod Files/NewerSMBW/Maps'/name).read_bytes())
+            candidates=source.pointers(source.layers[source_layer]+12,source.u(source.layers[source_layer]+8))
+            # Authored doodad records are retained, including animation data.
+            records={bytes(source.data[c:c+28+source.u(c+24)*40]) for i,c in enumerate(candidates) if i in removed}
+            scenery=[]
+            for layer in dest.layers:
+                if dest.u(layer)==1:
+                    scenery += [bytes(dest.data[c:c+28+dest.u(c+24)*40]) for c in dest.pointers(layer+12,dest.u(layer+8))]
+            self.assertFalse(records.intersection(scenery),world)
+
+    def test_optical_logo_centres_match(self):
+        from ..map_patch import HUB_LOGO_ANCHORS
+        from ..Items import MAP_DATA
+        hub=self.maps['WSEL.kpbin.LZ'];bit=8
+        rule=next(r for r in self.rules if r['map']==13 and r['bit']==bit)
+        props=hub.u(hub.paths[rule['path']]+12)
+        background,label=hub.pointers(props+12,hub.u(props+8))
+        bx,by,bw,bh=struct.unpack_from('>4f',hub.data,background)
+        lx,ly,lw,lh=struct.unpack_from('>4f',hub.data,label)
+        (fx,fy),(tx,ty)=HUB_LOGO_ANCHORS
+        self.assertAlmostEqual(bx+bw*fx,lx+lw*tx,places=3)
+        self.assertAlmostEqual(by+bh*fy,ly+lh*ty,places=3)
+
+    def test_pipe_ground_has_rounded_reversible_caps(self):
+        from ..map_patch import pipe_path_cells
+        for end in ((240,0),(-240,0),(0,240),(0,-240)):
+            cells=pipe_path_cells(0,0,*end)
+            self.assertEqual(cells,pipe_path_cells(*end,0,0))
+            self.assertTrue({94,97,111,127}<=set(cells.values()))
 

@@ -14,7 +14,7 @@ from .Options import (NewerSMBWOptions, LockMovements, LockInteractables, LockSu
 from .Regions import create_regions
 from .Rules import set_rules
 
-VERSION = "0.11.0"
+VERSION = "0.12.5"
 
 
 class NewerSMBWWeb(WebWorld):
@@ -48,6 +48,8 @@ class NewerSMBWWorld(World):
                           "Checkpoints": self.options.lock_checkpoints.value,
                           "Doors": self.options.entrance_locks.value,
                           "Pipes": self.options.entrance_locks.value}
+        separate_locks['Screen Transitions'] = self.options.entrance_locks.value
+        separate_locks['Hidden Walls'] = self.options.entrance_locks.value
         self.unlock_names = []
         for i, name in enumerate(names):
             if name in separate_locks:
@@ -61,9 +63,9 @@ class NewerSMBWWorld(World):
             if locked:
                 self.unlock_names.append(name)
         self.default_unlocks = sum(1 << i for i, name in enumerate(names) if name not in self.unlock_names)
-        self.path_names = list(PATH_ITEMS if self.options.world_progression.value == WorldProgression.option_progressive_path_locks else BASE_PATH_ITEMS)
+        self.path_names = list(PATH_ITEMS if self.options.world_progression.value == WorldProgression.option_path_unlock_items else BASE_PATH_ITEMS)
         self.default_paths = 0
-        if self.options.world_progression.value == WorldProgression.option_open:
+        if self.options.world_progression.value == WorldProgression.option_open_world:
             for bit, row in enumerate(MAP_DATA['rights']):
                 if row['kind'] == 'tower':
                     self.path_names.remove(row['name'])
@@ -109,7 +111,7 @@ class NewerSMBWWorld(World):
                     seed_name=self.multiworld.seed_name, player=self.player,
                     game_build=build_id().hex(), native_save_slot=0, gameplay_unlocks=1, location_schema=2,
                     always_unlocked=self.default_unlocks, default_paths=self.default_paths,
-                    starting_world=self.start_world, path_layout=2, world_progression=self.options.world_progression.value, lock_all_paths=bool(self.options.world_progression.value == WorldProgression.option_progressive_path_locks),
+                    starting_world=self.start_world, path_layout=2, extra_interactables=True, hidden_walls=True, world_progression=self.options.world_progression.value, lock_all_paths=bool(self.options.world_progression.value == WorldProgression.option_path_unlock_items),
                     verified_goal_checks=True, secret_exit_flagpoles=True, extended_hub=True, finale_fixed=True, space_gravity_lock=True,
                     inverse_controls_duration=self.options.inverse_controls_duration.value,
                     darkness_duration=self.options.darkness_duration.value, earthquake_duration=self.options.earthquake_duration.value,

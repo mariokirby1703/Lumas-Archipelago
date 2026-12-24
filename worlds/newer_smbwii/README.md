@@ -1,4 +1,4 @@
-# Newer Super Mario Bros. Wii - Archipelago 0.11.0
+# Newer Super Mario Bros. Wii - Archipelago 0.12.5
 
 Experimental Newer v1.30 integration with an AP launcher client, cached game/mod
 preparation, immediate Star Coin checks and autosaving, power-up/movement locks,
@@ -7,6 +7,55 @@ filler and Death Link. Includes level shuffle, Flagpole Tip Sanity and Roulette
 Block Sanity. The gameplay goal is final Bowser in World 8's Bowser's Keep. Version 0.7.0 adds
 a fourteen-world pipe hub, open-world progression, Space Low Gravity and separate
 secret-exit/pole checks; new seeds are needed to include these features.
+
+Version 0.12.5 restores the native split blue-pipe artwork (full rear, cut-out
+front) in the hub and added destinations. Worlds A/B use short mainland routes
+with the requested trees removed; C uses a cloud landing and fixed connector
+camera, D uses WCCPaths rock terrain, E uses a flat mountain and wooden bridge,
+and 9 has no added ground. Hub E's right Bob-omb/blaster and C's gear are adjusted.
+Routine game synchronization/waiting messages stay in the setup status only;
+actual errors remain logged. Update and Prepare Seed; no new seed is needed.
+
+Version 0.12.4 adds Hidden Walls to Entrance Locks (new seeds). Locked solid
+concealing foreground tiles behave as ordinary solid terrain; owning the item
+restores normal passage. Legacy seeds keep passage enabled. Added destination
+pipes now reuse the native hub's jump-depth lift, followed by ordinary occluded
+descent. Six circular pipe landings, flush level-marker connections, foreground
+route props and a higher World 9 destination replace the previous capped strips.
+Update and Prepare Seed for map/animation fixes on existing seeds.
+
+Version 0.12.3 adds the requested Fullmap L123 C0/L97 C6 rocks above World E's
+hub pipe. World Progression now offers Progressive, Path Unlock Items and Open
+World. In Path Unlock Items mode, ownership alone opens and reveals each route;
+source level clears are unnecessary and cannot bypass a missing item. Live
+redraw combines shared graphics layers, so locked neighbors cannot hide grants.
+Existing numeric modes and old YAML aliases remain compatible.
+
+Version 0.12.2 gives Autoscroller a constant speed of 1.25 units/frame, below
+Mario's native walking speed of 1.5. Screen Transitions now gates only horizontal
+player/Yoshi wraps, leaving normal area changes such as Rooftop Hop's opening
+usable. Climb and Swing replace the Vine-prefixed names with unchanged item IDs;
+old command aliases remain accepted. Update and Prepare Seed for existing seeds.
+
+Version 0.12.1 corrects the destination pipe layers: dirt stays on the terrain
+plane behind Mario/level markers; pipes keep the foreground plane for descent.
+Rounded landing strips join the level markers and support the pipe bottoms.
+The jump starts before the pipe and ends at its rim. World 9's Newer wordmark
+is aligned by its white artwork centre, and the A/C props receive small placement
+adjustments. Map caches include the patch source fingerprint. Existing seeds and
+the native payload remain unchanged; update and Prepare Seed to rebuild maps.
+
+Version 0.12.0 adds Bone Coaster (Interactables) and Screen Transitions (Entrance
+Locks), with legacy seeds leaving both usable. Inventory Power-up is one seeded
+random stock receipt; old specific receipts remain supported. Autoscroller now
+feeds native calcScroll instead of moving the render matrix, follows the player
+on the other axis and waits in authored autoscrollers. See 0.12.2 for its speed.
+Darkness uses circular rings with a wider smooth edge. Live world/path grants
+reveal instantly without the hub's incompatible camera-pan sequence.
+The bonus-world hub props sit lower and keep their original animation curves,
+including the rotating gear and phased Parabeetle, with the Newer starburst logo
+for World 9. New items require a new seed; fixes/visuals apply to older seeds
+after updating and Prepare Seed. A Dolphin playtest is still required.
 
 Version 0.11.0 rebuilds the pipe hub with rounded native corners and hand-picked
 bonus-world landmarks, without separate shadow assets. The six added destination

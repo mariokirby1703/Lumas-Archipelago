@@ -43,10 +43,34 @@ def generate(root):
             asm += [f".extern {row['after']}", f"bl {row['after']}"] + restore() + ["blr"]
             asm += [name + "Original:", f".long 0x{original:08x}", f"b {continuation}", name + "Blocked:"]
         else:
+            if row.get('before'):
+                asm += [f'lwz r{i},{24+(i-3)*4}(r1)' for i in range(3,11)]
+                asm += [f".extern {row['before']}", f"bl {row['before']}"]
             asm += restore() + [f".long 0x{original:08x}", f"b {continuation}", name + "Blocked:"]
         blocked = (["li r0,0", "stb r0,0(r5)", "mr r3,r4"] if row.get("blocked") == "current_powerup" else ["li r3,0"])
         asm += restore() + blocked + ["blr"]
         hook(row["name"], row["address"], name)
+
+    # Tile-info returns a 64-bit type/kind pair in r3/r4. Preserve that pair and
+    # all input registers while adding locked foreground collision.
+    symbols['APTileInfoContinue'] = 0x80077654
+    asm += ['.global APHookHiddenWalls', '.extern APTileInfoContinue', '.extern APHiddenWallTile', 'APHookHiddenWalls:'] + save()
+    asm += ['bl APTileInfoOriginal', 'mr r7,r3', 'mr r8,r4']
+    asm += [f'lwz r{i},{24+(i-3)*4}(r1)' for i in range(3,7)]
+    asm += ['bl APHiddenWallTile', 'stw r3,24(r1)', 'stw r4,28(r1)'] + restore() + ['blr']
+    asm += ['.global APTileInfoOriginal', 'APTileInfoOriginal:', 'stwu r1,-48(r1)', 'b APTileInfoContinue']
+    hook('HiddenWalls', 0x80077650, 'APHookHiddenWalls')
+
+    # Native calcScroll receives BG, player-position reference and camera index.
+    # Keep the substituted vector alive on our stack across the original call.
+    symbols['APNativeScrollContinue'] = 0x8007A6C4
+    asm += ['.global APHookTrapScroll', '.extern APNativeScrollContinue', '.extern APTrapScrollTarget', 'APHookTrapScroll:'] + save()
+    asm += ['addi r5,r1,136', 'bl APTrapScrollTarget', 'cmpwi r3,0', 'beq APTrapScrollFallback']
+    asm += [f'lwz r{i},{24+(i-3)*4}(r1)' for i in range(3,11)]
+    asm += ['addi r4,r1,136', 'bl APTrapScrollOriginal'] + restore() + ['blr']
+    asm += ['APTrapScrollFallback:'] + restore() + ['stwu r1,-176(r1)', 'b APNativeScrollContinue']
+    asm += ['.global APTrapScrollOriginal', 'APTrapScrollOriginal:', 'stwu r1,-176(r1)', 'b APNativeScrollContinue']
+    hook('TrapScroll', 0x8007A6C0, 'APHookTrapScroll')
 
     # setDamage2 receives player, source actor and damage kind in r3-r5. Intercept
     # only a successful Extra Hit; preserve native checks and return otherwise.

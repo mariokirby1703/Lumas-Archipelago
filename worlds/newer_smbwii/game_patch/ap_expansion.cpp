@@ -17,6 +17,7 @@ struct APSettings {
 static APSettings apSettings;
 static dDvdLoader_c settingsLoader;
 static bool settingsReady = false;
+bool APExtraInteractablesEnabled() { return (apSettings.flags & 16384) != 0; }
 static u32 lastExtraTick = 0;
 static u32 lastMapPaths[2] = {0xFFFFFFFF, 0xFFFFFFFF};
 static u32 lastExtraMapPaths[16];
@@ -439,6 +440,70 @@ void APApplyPathRights(dKPLayer_s *layer, u8 *availability) {
     if (dScKoopatlas_c::instance) APApplyMapRights(layer, availability, dScKoopatlas_c::instance->currentMapID);
 }
 
+extern "C" void APRevealAvailableMapLayers(dKPLayer_s *layer) {
+    // Paths/nodes may share artwork. Hide first, then OR every visible owner;
+    // a later locked branch must not erase a newly granted route's graphics.
+    for (int i = 0; i < layer->pathCount; ++i) layer->paths[i]->setLayerAlpha(0);
+    for (int i = 0; i < layer->nodeCount; ++i) {
+        layer->nodes[i]->isNew = false;
+        layer->nodes[i]->setLayerAlpha(0);
+    }
+    for (int i = 0; i < layer->pathCount; ++i)
+        if (layer->paths[i]->isAvailable) layer->paths[i]->setLayerAlpha(255);
+    for (int i = 0; i < layer->nodeCount; ++i)
+        if (layer->nodes[i]->isUnlocked()) layer->nodes[i]->setLayerAlpha(255);
+}
+
+bool APMapJumpInFront(bool nativeHub, dWMPathManager_c *manager) {
+    if (nativeHub) return true;
+    if (!gameplay || !manager || !manager->isMoving || !manager->currentPath) return false;
+    dKPPath_s *jump = manager->currentPath;
+    if (jump->animation != dKPPath_s::JUMP) return false;
+    dKPNode_s *ends[2] = {jump->start, jump->end};
+    for (int i = 0; i < 2; ++i) if (ends[i]) for (int d = 0; d < 4; ++d) {
+        dKPPath_s *path = ends[i]->exits[d];
+        if (!path || path->animation != dKPPath_s::PIPE) continue;
+        dKPNode_s *portal = path->getOtherNodeTo(ends[i]);
+        if (portal && portal->type == dKPNode_s::CHANGE && portal->thisID >= 209 && portal->thisID <= 214) return true;
+    }
+    return false;
+}
+
+extern "C" bool APAddedPipeCameraPosition(dWMPathManager_c *manager, int map, float *x, float *y) {
+    if (!gameplay || map != 11 || !manager || !manager->pathLayer) return false;
+    dKPLayer_s *layer=manager->pathLayer;
+    bool onConnector=false;dKPNode_s *anchor=0;
+    for (int i=0; i<AP_EXTRA_BLUE_ROUTE_COUNT; ++i) {
+        const APPathRule &rule=apExtraBlueRoutes[i];
+        if (rule.map!=map || rule.path>=layer->pathCount) continue;
+        dKPPath_s *path=layer->paths[rule.path];
+        if (manager->isMoving && manager->currentPath==path) onConnector=true;
+        dKPNode_s *ends[2]={path->start,path->end};
+        for (int j=0; j<2; ++j) if (ends[j]) {
+            if (ends[j]->type==dKPNode_s::LEVEL) anchor=ends[j];
+            else if (!manager->isMoving && manager->currentNode==ends[j]) onConnector=true;
+        }
+    }
+    if (!onConnector || !anchor) return false;
+    *x=anchor->x;*y=-anchor->y;
+    return true;
+}
+
+extern "C" u64 APTileInfoOriginal(void *bg, u16 x, u16 y, u8 layer);
+extern "C" bool APCaveMask();
+extern "C" u64 APHiddenWallTile(void *bg, u32 x, u32 y, u32 layer, u32 type, u32 kind) {
+    u64 native = ((u64)type << 32) | kind;
+    if (!gameplay || !APInCourse() || !(apSettings.flags & 32768) || APAllowed(39)
+        || layer != 0 || !BGDatClass || !APCaveMask()) return native;
+    // dBgGlobal maps course L1/L2/L0 to unit indices 0/1/2. L0 is the
+    // concealing foreground; only its solid tiles become ordinary collision.
+    int area = GetAreaNum();
+    if (area < 0 || area >= 4 || !((void**)((u8*)BGDatClass + 0x34 + area*12))[2]) return native;
+    u64 foreground = APTileInfoOriginal(bg, x, y, 2);
+    if ((u32)(foreground >> 32) & 1) native |= (u64)1 << 32;
+    return native;
+}
+
 extern "C" void APRefreshMapState(dWMPathManager_c *manager) {
     bool extraChanged = false;
     for (int i = 0; i < 16; ++i) if (events.extraPaths[i] != lastExtraMapPaths[i]) extraChanged = true;
@@ -462,9 +527,14 @@ extern "C" void APRefreshMapState(dWMPathManager_c *manager) {
         node->setupNodeExtra();
     }
     delete[] before;
-    // unlockPaths deliberately hides new paths/nodes. Schedule the native fade
-    // and camera transition so they become visible on this same map instance.
-    manager->finalisePathUnlocks();
+    // The hub camera has a fixed view; starting the native pan there can leave
+    // panningCameraToPaths set forever. Live AP updates reveal instantly.
+    APRevealAvailableMapLayers(layer);
+    manager->newlyAvailablePaths = manager->newlyAvailableNodes = 0;
+    manager->countdownToFadeIn = manager->waitAfterUnlock = manager->waitBeforePanBack = 0;
+    manager->panningCameraToPaths = manager->panningCameraFromPaths = false;
+    manager->unlockingAlpha = -1;
+    manager->camBoundsValid = false;
     lastMapPaths[0] = events.pathsLow; lastMapPaths[1] = events.pathsHigh;
     for (int i = 0; i < 16; ++i) lastExtraMapPaths[i] = events.extraPaths[i];
 }
@@ -496,6 +566,30 @@ static void APGrantInventoryPowerup(SaveBlock *save, int slot, bool inCourse) {
 
 #include "archipelago/ap_traps.cpp"
 
+extern "C" u32 APLoopType;
+extern "C" float APWrapLeft(void*);
+extern "C" float APWrapRight(void*);
+
+extern "C" void APBeforePlayerWrap(void *actor, int status) {
+    // postExecute wraps X next. Clamp only playable actors in looping areas;
+    // do not touch enemies, entrances, vertical movement or demo transitions.
+    if (!gameplay || !APInCourse() || !APExtraInteractablesEnabled() || APAllowed(38)
+        || !actor || status != 2 || !APLoopType || !BG_GM_ptr) return;
+    int profile = ((fBase_c*)actor)->name;
+    if ((profile != PLAYER && profile != YOSHI) || APPlayerInDemo(actor)
+        || APPlayerIsStatus(actor,4)) return;
+    float left = APWrapLeft(BG_GM_ptr) + 8, right = APWrapRight(BG_GM_ptr) - 8;
+    if (right <= left) return;
+    dActor_c *player = (dActor_c*)actor;
+    float x = player->pos.x;
+    if (!(x < left || x > right)) return;
+    bool low = x < left;
+    player->pos.x = low ? left : right;
+    if ((low && player->speed.x < 0) || (!low && player->speed.x > 0)) player->speed.x = 0;
+    float &forward = *(float*)((u8*)actor+0x10C);
+    if ((low && forward < 0) || (!low && forward > 0)) forward = 0;
+}
+
 void APHandleInbox(bool allowed, bool inCourse) {
     if (!allowed) return;
     u32 commit = gAPMailbox.commit;
@@ -504,7 +598,7 @@ void APHandleInbox(bool allowed, bool inCourse) {
     barrier();
     if (!commit || commit == handledCommit || commit != gAPMailbox.commit) return;
     if (index <= gAPMailbox.applied) { handledCommit = commit; return; }
-    bool inventory = item >= 0x4E530020 && item < 0x4E530028;
+    bool inventory = item == 0x4E530007 || (item >= 0x4E530020 && item < 0x4E530028);
     if (item != 0x4E530002 && item != 0x4E530003 && !inventory && !inCourse) return;
     int player = Player_ID[0];
     SaveFile *file = GetSaveFile();
@@ -516,7 +610,7 @@ void APHandleInbox(bool allowed, bool inCourse) {
     bool newEffect = item == 0x4E530006 || (item >= 0x4E530013 && item <= 0x4E530017);
     if (newEffect && (!APTrapPlayerReady(actor) || !APTrapClockRunning())) return;
     if (inventory) {
-        int slot = item - 0x4E530020;
+        int slot = item == 0x4E530007 ? APRoll(index, 4) % 8 : item - 0x4E530020;
         // Newer deliberately expands the stock to eight slots, using the byte
         // immediately after the vanilla seven-byte array for Hammer Suit.
         APGrantInventoryPowerup(save, slot, inCourse);

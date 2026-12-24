@@ -15,6 +15,7 @@ from ..Locations import LOCATION_BASE, STAR_COIN_BASE
 from ..Patch import read_patch, validate_manifest
 from ..Installer import install, atomic_json, launch_dolphin
 from .journal import Journal, RecoveryRequired
+from .memory import GameNotReady
 
 logger = logging.getLogger("Client")
 
@@ -219,11 +220,12 @@ class NewerContext(CommonContext):
             self.tags.discard('DeathLink')
         self.set_status("Seed loaded. Prepare the game, then click Connect" + (f" ({server})." if server else " for your AP room."))
 
-    def set_status(self, message):
+    def set_status(self, message, *, error=False):
         self.game_status = message
-        if message != self._last_status:
-            logger.info(message)
-            self._last_status = message
+        if error and message != getattr(self, '_last_error', None):
+            logger.error(message)
+        self._last_error = message if error else None
+        self._last_status = message
         if self.ui and hasattr(self.ui, "refresh_setup"):
             self.ui.refresh_setup()
 
@@ -270,7 +272,7 @@ class NewerContext(CommonContext):
             self._dolphin_process = launch_dolphin(self.setup.get("dolphin", ""), self.installation["descriptor"])
             self.set_status("Dolphin started. Load save slot 1, then enter Palm Beach.")
         except (OSError, ValueError) as error:
-            self.set_status(str(error))
+            self.set_status(str(error), error=True)
 
     async def server_auth(self, password_requested=False):
         await super().server_auth(password_requested)
@@ -348,7 +350,6 @@ class NewerContext(CommonContext):
             if self.manifest is None:
                 self.manifest = candidate
                 self.seed_name = slot["seed_name"]
-            logger.info("Connected to Archipelago (%s).", self.mode)
         self.maybe_goal()
 
     def reset_server_state(self):
@@ -369,7 +370,6 @@ class NewerContext(CommonContext):
         # this game session. CommonClient handles retries after our first attempt.
         if self.server or self.slot or (self.server_task and not self.server_task.done()):
             return
-        logger.info("AP game detected; connecting to the server from the selected seed patch.")
         await self.connect(address)
 
     async def game_watcher(self):
@@ -422,12 +422,14 @@ class NewerContext(CommonContext):
                         self.maybe_goal()
                     self.set_status(("In level; pickups synchronized" if snapshot.get("in_level") or snapshot["state"] == 2 else
                                      "Connected to game" if snapshot["live"] else "Waiting for return to the world map")
-                                    + (f"; checks: {len(self.journal.data['locations'])}; unlocks: {self.journal.effective_unlocks().bit_count()}/36; "
+                                    + (f"; checks: {len(self.journal.data['locations'])}; unlocks: {self.journal.effective_unlocks().bit_count()}/{len(UNLOCKS)}; "
                                        if gameplay else f"; Star Coins: {self.journal.data['checked'].bit_count()}/3; ")
                                     +
                                       f"applied items: {self.journal.data['cursor']}.")
-                except (ValueError, RuntimeError, OSError) as error:
+                except GameNotReady as error:
                     self.set_status(str(error))
+                except (ValueError, RuntimeError, OSError) as error:
+                    self.set_status(str(error), error=True)
             await asyncio.sleep(0.25)
 
     def make_gui(self):

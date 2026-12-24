@@ -44,6 +44,24 @@ def main():
             for path in free:
                 assert bytes(n.cpu.mem_read(available+path,1))==b'\x03',(mid,path,mask)
                 cases+=1
+    # Live redraw must combine shared artwork instead of letting the final
+    # locked path/node hide a granted path. Exercise both grants and removals.
+    nodes,pair,shared,private=0x81500000,0x81501000,0x81502000,0x81503000
+    n.cpu.mem_write(layer,struct.pack('>6I',2,0,2,nodes,2,pointers))
+    n.intercepts[n.address('isUnlocked__9dKPNode_sFv')]=lambda:0
+    for i in range(2):
+        node=pair+i*64;path=0x81410000+i*32
+        n.cpu.mem_write(node,b'\0'*64);n.write(nodes+i*4,node)
+        n.write(node+20,shared);n.cpu.mem_write(node+32,b'\x01')
+        n.write(path+8,shared);n.write(path+12,private if i else 0)
+    for owned in (1,0,1):
+        n.cpu.mem_write(0x81410000+16,bytes([3 if owned else 0]))
+        n.cpu.mem_write(0x81410000+32+16,b'\0')
+        n.call('APRevealAvailableMapLayers',layer)
+        assert bytes(n.cpu.mem_read(shared+4,1))==bytes([255 if owned else 0])
+        assert bytes(n.cpu.mem_read(private+4,1))==b'\0'
+        assert bytes(n.cpu.mem_read(pair+32,1))==b'\0'
+        cases+=3
     print(json.dumps(dict(build_id=json.loads((ROOT/'data/game_build.json').read_text())['build_id'],
                           grouped_path_cases_passed=cases,routes=len(routes),
                           scope='emitted PAL2 code with engine doubles; not a Dolphin playtest')))

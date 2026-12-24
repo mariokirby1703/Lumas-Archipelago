@@ -101,28 +101,40 @@ def main():
         assert n.stopped==n.address('APHook'+hook+'Continue')
         cases+=2
 
-    # Validate the final render camera, not only the credits/BG intermediate
-    # position. Ordinary levels previously ignored that intermediate override.
+    # Native camera input changes only the scrolling axis. Render/view matrices
+    # remain wholly owned by the native bounds/background/culling pipeline.
     view=0x81410000
     n.write(n.address('instance__19ClassWithCameraInfo'),view)
     n.cpu.mem_write(view+0x38,struct.pack('>6f',250,-168,400,224,450,-280))
     n.cpu.mem_write(state+40,struct.pack('>2f',500,-300))
     n.cpu.mem_write(state+26,b'\x01');n.write(state+12,300)
-    n.intercepts[n.address('GetCameraByID__Fi')]=lambda:0x81420000
-    n.intercepts[n.address('__ct__Q34nw4r3g3d6CameraFPQ34nw4r3g3d10CameraData')]=lambda:None
-    matrix_get=next(name for name in n.symbols if name.startswith('GetCameraMtx__'))
-    matrix_set=next(name for name in n.symbols if name.startswith('SetCameraMtxDirectly__'))
-    def get_matrix():
-        pointer=n.cpu.reg_read(reg.UC_PPC_REG_4)
-        n.cpu.mem_write(pointer,struct.pack('>12f',1,0,0,0,0,1,0,0,0,0,1,0))
-    matrices=[]
-    def set_matrix():matrices.append(struct.unpack('>12f',bytes(n.cpu.mem_read(n.cpu.reg_read(reg.UC_PPC_REG_4),48))))
-    n.intercepts[n.address(matrix_get)]=get_matrix;n.intercepts[n.address(matrix_set)]=set_matrix
-    n.call('APApplyTrapCamera')
-    assert matrices[-1][3]==-50 and matrices[-1][7]==20
-    assert struct.unpack('>2f',bytes(n.cpu.mem_read(view+0x48,8)))==(500.,-300.)
+    bg=0x81000000;source=0x81430000;target=source+16
+    n.write(state+36,bg);n.write(state+28,0);n.write(state+32,0);n.write(state+48,0)
+    n.cpu.mem_write(bg+0x900C6,b'\0');n.cpu.mem_write(bg+0x900E2,b'\0')
+    n.cpu.mem_write(source,struct.pack('>3f',470,-220,4))
+    assert n.call('APTrapScrollTarget',bg,source,target)==1
+    assert struct.unpack('>3f',bytes(n.cpu.mem_read(target,12)))==(520.,-220.,4.)
+    assert struct.unpack('>2f',bytes(n.cpu.mem_read(view+0x48,8)))==(450.,-280.)
+    received=[]
+    def native_scroll():
+        received.append((n.cpu.reg_read(reg.UC_PPC_REG_3),
+                         struct.unpack('>3f',bytes(n.cpu.mem_read(n.cpu.reg_read(reg.UC_PPC_REG_4),12))),
+                         n.cpu.reg_read(reg.UC_PPC_REG_5)))
+    n.intercepts[n.address('APTrapScrollOriginal')]=native_scroll
+    n.call('APHookTrapScroll',bg,source,2)
+    assert received==[(bg,(520.,-220.,4.),2)]
+    del n.intercepts[n.address('APTrapScrollOriginal')]
+    n.write(state+48,1);n.cpu.mem_write(state+60,b'\0')
+    assert n.call('APTrapScrollTarget',bg,source,target)==1
+    assert struct.unpack('>3f',bytes(n.cpu.mem_read(target,12)))==(470.,-240.,4.)
+    n.cpu.mem_write(bg+0x900C6,b'\x01')
+    assert n.call('APTrapScrollTarget',bg,source,target)==0
+    assert bytes(n.cpu.mem_read(state+26,1))==b'\0'
+    n.call('APHookTrapScroll',bg,source,2,stops=(n.address('APNativeScrollContinue'),))
+    assert n.stopped==n.address('APNativeScrollContinue')
+    n.cpu.mem_write(bg+0x900C6,b'\0')
     cases+=2
-    for squared,alpha in ((0,0),(1600,0),(1568,0),(2500,255),(10000,255)):
+    for squared,alpha in ((0,0),(1600,0),(1568,0),(6400,255),(10000,255)):
         assert n.call('APDarknessAlphaSquared',squared,40)==alpha
         cases+=1
     print(json.dumps(dict(build_id=json.loads((ROOT/'data/game_build.json').read_text())['build_id'],

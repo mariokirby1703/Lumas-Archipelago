@@ -127,7 +127,9 @@ class ExtendedMapsTest(unittest.TestCase):
         hub=self.maps['WSEL.kpbin.LZ']
         self.assertEqual(len(hub.nodes),146)
         self.assertEqual(hub.u(40),14)
-        self.assertEqual(hub.u(hub.layers[1]+8),14)
+        self.assertEqual(hub.u(hub.layers[0]+8),14)
+        self.assertEqual(hub.layers[1],hub.path_layer)
+        self.assertEqual(hub.u(hub.layers[2]+8),14)
         seen={hub.nodes[1]};queue=list(seen)
         while queue:
             node=queue.pop()

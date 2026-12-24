@@ -1,4 +1,17 @@
+0.12.4 appends Hidden Walls at bit 39 (item 1314062631). The high word accepts
+bits 0..7 (40 abilities total); higher bits remain rejected. APSettings flag
+32768 enables the new lock, absent from old seed settings so legacy passage is
+preserved. Existing item IDs, low word and commit/ack layout are unchanged.
+
 # Newer AP mailbox protocol 1
+
+0.12.0 appends ability bits 37/38 (Bone Coaster, Screen Transitions), without
+changing any existing bit or mailbox offset. The high ability word accepts bits
+0..6 (39 total), rejects higher bits, and uses the existing commit/ack protocol.
+APSettings flag bit 14 (16384), extra_interactables, opts new seeds into these
+two locks. Legacy settings omit the flag and leave both actions available.
+Inventory Power-up ID 0x4E530007 is an ordinary idempotent consumable; old named
+stock receipts retain their original semantics.
 
 0.10.0 retains main protocol 1, event extension v4/4296 bytes and the 64-byte
 APSettings.bin. Former reserved settings words 52/56/60 now store Darkness,

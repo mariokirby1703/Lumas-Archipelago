@@ -17,8 +17,8 @@ class ExpansionDataTest(unittest.TestCase):
         self.assertEqual(list(INVENTORY_ITEMS.values()), list(range(0x4E530020, 0x4E530028)))
         self.assertTrue(set(INVENTORY_ITEMS.values()) <= CONSUMABLE_IDS & MAP_ITEMS)
         self.assertEqual(sum(FILLER_WEIGHTS.values()), 200)
-        self.assertEqual(sum(FILLER_WEIGHTS[n] for n in INVENTORY_ITEMS), 40)
-        self.assertTrue(all(FILLER_WEIGHTS[n] == 5 for n in INVENTORY_ITEMS))
+        self.assertEqual(FILLER_WEIGHTS['Inventory Power-up'], 40)
+        self.assertFalse(set(INVENTORY_ITEMS) & set(FILLER_WEIGHTS))
 
     def test_all_starts_and_world_gates(self):
         self.assertEqual([r['world'] for r in MAP_DATA['starts']], list(range(1, 15)))
