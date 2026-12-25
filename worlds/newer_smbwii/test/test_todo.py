@@ -62,7 +62,7 @@ class TodoDataTest(unittest.TestCase):
 
     def test_new_items_starts_and_music(self):
         self.assertEqual(UNLOCK_BITS[UNLOCKS['Space Low Gravity']],36)
-        self.assertTrue(all(f'World {w:X} Access' in PATH_ITEMS for w in range(1,15)))
+        self.assertTrue(all(row['name'] in PATH_ITEMS for row in MAP_DATA['rights'] if row['kind']=='world'))
         self.assertEqual(MAP_DATA['starts'][6],dict(world=7,map=5,node=3))
         seven=[r for r in MAP_DATA['blue_routes'] if r['bit']==6]
         self.assertTrue(seven)
@@ -82,7 +82,7 @@ class OpenWorldTest(WorldTestBase):
         slot=self.world.fill_slot_data()
         self.assertEqual(slot['world_progression'],1)
         pre=[i.name for i in self.multiworld.precollected_items[self.player]]
-        self.assertIn('World A Access',pre)
+        self.assertIn('Goldwood Forest Travel Pass',pre)
         for bit,row in enumerate(MAP_DATA['rights']):
             if row['kind']=='tower':
                 self.assertTrue(slot['default_paths'] & (1<<bit))

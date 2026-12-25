@@ -1,3 +1,9 @@
+0.12.6 uses APSettings flag 65536 to preload /NewerRes/APMusic.bin. APMUS001
+has a 16-byte header (magic, version=1, count), followed by sorted 24-byte rows:
+u32 course/area/zone key, char alias[20]. Key = ((course*4+area)*64+zone).
+Normal and hurry aliases map only to existing local user streams. The mailbox
+layout and red-ring event/location indices are unchanged.
+
 0.12.4 appends Hidden Walls at bit 39 (item 1314062631). The high word accepts
 bits 0..7 (40 abilities total); higher bits remain rejected. APSettings flag
 32768 enables the new lock, absent from old seed settings so legacy passage is
@@ -153,3 +159,54 @@ same numeric item/transport bit range and 4296-byte gameplay mailbox. The client
 continues accepting all 323 legacy bits in journals and writes, even though new
 generation exposes fewer route items. Local blue-pipe connectors are exempt from
 both lock tables; hub entry branches still use the corresponding world bits.
+
+0.12.7 uses settings flag bit 17 (`yoshi_house`) for the new route/coloured pipe
+behavior. `1-1 to 1-Yoshi Path` is item 0x4E550100, transport bit 323, appended
+after all legacy bits. It gates YoshiIsland paths 1/2/3 after grouped route rules.
+Yoshi House pipe indices are course 40's base +6..+9, in yellow/green/red/blue
+order, recorded only after entering the respective destination room.
+House success uses base+5 and SaveBlock condition 0x400 (on house courses only).
+Normal/secret native house-used flags are cleared on return unless success was
+recorded; success restores native normal-clear state and survives offline restarts.
+
+0.12.8 passes the actual zone-record pointer from the native music query into
+APMusicForUse, which finds its loaded course/area instead of trusting the current
+stage area during transitions. APMUS001 keys/layout stay unchanged; repeated
+course/theme aliases are valid. Runtime hijacker reuse compares alias contents.
+APRing metadata appends its authored event number; native eighth-coin completion
+can match an event-spawned/unique course group if the activating actor is gone.
+Location IDs are unchanged. Open World dependencies are derived from original
+map conditions in data/open_dependencies.json; native OR terms use the existing
+absolute path ownership masks. No mailbox/settings schema change is needed.
+
+## 0.12.10 local form control and savestate reconciliation
+
+The 128-byte main mailbox and event offsets through 4295 are unchanged.
+Event version 5 has size 4312, appending four big-endian u32 fields:
+
+| Offset | Owner | Meaning |
+| --- | --- | --- |
+| 4296 | client | Local command commit token; write zero, payload, token last |
+| 4300 | client | Form: 0 small, 1 mushroom, 2 fire, 3 mini, 4 propeller, 5 penguin, 6 ice, 7 hammer, 8 Star |
+| 4304 | native | Acknowledged local token |
+| 4308 | native | Result: 1 accepted/applied, 2 invalid value |
+
+The native handler runs on the main thread in an active course, waiting for a
+ready player and running timer. It uses existing native transformation/Star APIs,
+bypasses unlock ownership for this deliberate local override, and never changes
+AP item indices, unlock masks, inventory or check bits. It does not write engine
+RAM from Python. Duplicate tokens are idempotent. Non-Star forms end a Star effect.
+
+Clients still read v3/4168 and v4/4296 events. Only the explicit previous native
+build 597136e9599dd7a9695b1bebf25324ec is additionally accepted for old savestates;
+seed digest and slot checks remain mandatory. Older events cannot execute /set.
+
+The durable journal retains checked locations and ownership across restores.
+Backward applied/heartbeat/sequence counters, or a return to a previously known
+session, rewind the delivery cursor to the restored native index. Progression
+receipts are batched after absolute-state acknowledgement; consumables retain
+intent/native-ack delivery. An unknown fresh session retains completed receipts
+and rebinds an interrupted pending delivery. Up to 32 seen sessions are retained.
+A pre-write counter check retries a restore racing with item delivery. Absolute
+unlock writes are reissued if a state restores an older request commit, so local
+give/remove overrides cannot remain stuck waiting for an obsolete acknowledgement.

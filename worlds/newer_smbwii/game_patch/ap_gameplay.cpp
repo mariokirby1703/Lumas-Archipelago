@@ -8,6 +8,8 @@ extern "C" u8 APStartInfo[16];
 extern "C" u32 APStageFlags[8];
 extern "C" u32 APCollectionCoins[3];
 extern "C" bool APPlayerIsStatus(void *player, int status);
+extern "C" bool APCaveMask();
+extern bool APYoshiHouseEnabled();
 struct BG_GM_hax;
 extern BG_GM_hax *BG_GM_ptr;
 
@@ -19,8 +21,9 @@ struct APEvents {
     u32 walletTotal, walletSpent, inverseFrames, pathsLow, pathsHigh;
     u32 deathRequest, deathAck, naturalDeaths, linkedDeaths;
     u32 requestExtraPaths[16], extraPaths[16];
+    u32 localCommit, localPowerup, localAck, localResult;
 };
-static volatile APEvents events = {{'N','S','M','W','A','P','E','1'}, 4, sizeof(APEvents)};
+static volatile APEvents events = {{'N','S','M','W','A','P','E','1'}, 5, sizeof(APEvents)};
 static u32 unlocks[2] = {0, 0};
 static int activeRings[16];
 static void *lastStage = 0;
@@ -114,6 +117,7 @@ void APObserveSave(SaveBlock *save) {
         const APLevel &level = apLevels[i];
         u32 flags = save->GetLevelCondition(level.world, level.level);
         int base = (level.world * 42 + level.level) * 64;
+        if (level.house && (flags & 0x400)) events.bits[(base+5)>>5] |= 1U << ((base+5)&31);
         if (level.flags & 2) for (int coin = 0; coin < 3; ++coin)
             if (flags & (1 << coin)) events.bits[(base + coin) >> 5] |= 1U << ((base + coin) & 31);
         if ((level.flags & 0x10) && (flags & COND_NORMAL)) {
@@ -141,7 +145,11 @@ void APRecordHouse() {
     if (!APInCourse()) return;
     for (int i = 0; i < AP_LEVEL_COUNT; ++i)
         if (apLevels[i].house && apLevels[i].world == APStartInfo[12] && apLevels[i].level == APStartInfo[13])
+        {
             APMark((APStartInfo[12] * 42 + APStartInfo[13]) * 64 + 5);
+            GetSaveFile()->GetBlock(0)->SetLevelCondition(APStartInfo[12], APStartInfo[13], 0x400);
+            APRequestNativeSave();
+        }
 }
 
 extern "C" void APStarCoin(int coin, int player) {
@@ -164,6 +172,15 @@ extern "C" void APStarCoin(int coin, int player) {
     if (coin >= 0 && coin < 3) APCollectionCoins[coin] = player;
 }
 
+extern "C" void APRecordYoshiPipe() {
+    if (!APInCourse() || !APYoshiHouseEnabled() || APStartInfo[12]!=0 || APStartInfo[13]!=40 || GetAreaNum()!=1) return;
+    int room=GetZoneNum();
+    if (room>=0 && room<4) {
+        int index=40*64+6+room;
+        if (!(events.bits[index>>5] & (1U<<(index&31)))) APMark(index);
+    }
+}
+
 static void APStageTick() {
     APFlushCoinSave();
     if (!configured || !APInCourse()) { APSuspendTrapCamera(); return; }
@@ -173,6 +190,7 @@ static void APStageTick() {
         for (int i = 0; i < 16; ++i) activeRings[i] = -1;
         lastStage = StagePtr; lastArea = area; lastCourse = course;
     }
+    APRecordYoshiPipe(); // Own seqlock, before the stage snapshot begins.
     ++gAPMailbox.sequence;
     barrier();
     ++gAPMailbox.heartbeat;
@@ -242,6 +260,7 @@ extern "C" void APFilterPlayerState(void *actor, dStateBase_c **state, u32 *argu
 }
 
 extern "C" bool APGate(int gate, void *arg) {
+    if (gate==112) return !APHiddenWallsLocked() || !APInCourse() || !APCaveMask();
     if (gate == 111) return !gameplay; // Checkpoint growth only; activation/check stays native.
     if (gate == 109) { if (gameplay && arg == GetSpecificPlayerActor(0)) APTrapOnDeath(); APRecordPlayerDeath(arg); return true; }
     if (gate == 254) return true;
@@ -252,6 +271,15 @@ extern "C" bool APGate(int gate, void *arg) {
         return stock < 0 || stock >= 8 || APAllowed(bits[stock]);
     }
     if (!gameplay || !APInCourse()) return true;
+    if (gate == 33 && APYoshiHouseEnabled() && APStartInfo[12]==0 && APStartInfo[13]==40 && GetAreaNum()==0) {
+        // Source pipe mouths, confirmed from course1's entrance/object records.
+        static const int x[4]={1792,1904,2016,2128}, y[4]={1440,1392,1344,1296}, palace[4]={27,28,25,26};
+        Vec &pos=((dStageActor_c*)arg)->pos;
+        for (int i=0;i<4;++i) {
+            float dx=pos.x-x[i],dy=pos.y+y[i];
+            if (dx>=-32 && dx<=48 && dy>=-32 && dy<=48 && !APAllowed(palace[i])) return false;
+        }
+    }
     if (gate == 100) { // Ground spin and midair spin are independent; propeller uses its own unlock.
         // Native propeller-box detection uses the carried actor ID at 0x2A78.
         // Its own flight belongs to Pickup, not Mario's spin or power-up rights.
@@ -281,23 +309,36 @@ extern "C" bool APGate(int gate, void *arg) {
         u32 settings = *(u32*)((u8*)arg + 4);
         int best = -1;
         float distance = 33.0f;
+        int event=*((u8*)arg+0x355);
         Vec &pos = *(Vec*)((u8*)arg + 0xAC);
         for (int i = 0; i < AP_RING_COUNT; ++i) {
             const APRing &ring = apRings[i];
             if (ring.world != APStartInfo[12] || ring.level != APStartInfo[13]
                 || ring.area != GetAreaNum() || ring.set != (settings & 15)) continue;
+            // Event IDs remain stable even if a ring's displayed position moves.
+            if (event && ring.event==event) { best=ring.index;break; }
             float dx = pos.x - ring.x, dy = pos.y + ring.y;
             if (dx < 0) dx = -dx;
             if (dy < 0) dy = -dy;
             if (dx + dy < distance) { distance = dx + dy; best = ring.index; }
         }
-        activeRings[settings & 15] = best;
+        if (best>=0) activeRings[settings & 15] = best;
         return true;
     }
-    if (gate == 105) { // Native eighth-coin branch; timeout/touching the ring never calls this.
-        if (APInCourse()) {
-            int set = *(u32*)((u8*)arg + 0x668);
-            if (set >= 0 && set < 16) APMark(activeRings[set]);
+    if (gate == 105) { // Called only by the native successful eighth-coin branch.
+        if (APAllowed(35)) {
+            int set=*(u32*)((u8*)arg+0x668),best=-1,count=0,event=*((u8*)arg+0x355);
+            for (int i=0;i<AP_RING_COUNT;++i) {
+                const APRing &ring=apRings[i];
+                if (ring.world!=APStartInfo[12] || ring.level!=APStartInfo[13]
+                    || ring.area!=GetAreaNum() || ring.set!=set) continue;
+                ++count;best=ring.index;
+                if (event && ring.event>0 && ring.event+1==event) {count=1;break;}
+            }
+            // Event-spawned groups such as Pyramid Castle need not retain the
+            // ring actor. A unique verified group still identifies its check.
+            if (count==1) APMark(best);
+            else if (set>=0 && set<16) APMark(activeRings[set]);
         }
         return true;
     }
@@ -312,6 +353,17 @@ extern "C" bool APGate(int gate, void *arg) {
         return true;
     }
     return APAllowed(gate);
+}
+
+extern "C" bool APRedRingTouch(void *actor) {
+    if (!APGate(104,actor)) return false;
+    // Dragonride Firesea's 30 permanent event rings have no red coins. Their
+    // successful native contact is the completion, not an eight-coin reward.
+    if (gameplay && APInCourse() && actor && APStartInfo[12]==7 && APStartInfo[13]==7) {
+        u32 settings=*(u32*)((u8*)actor+4);
+        if (settings & 0x10000000) APMark(activeRings[settings & 15]);
+    }
+    return true;
 }
 
 // Unlock only hub access paths, stopping at level and other map-change nodes.

@@ -58,7 +58,7 @@ class RevisedMapsTest(unittest.TestCase):
     def test_straight_destination_connections_terrain_depth_and_pipe_alignment(self):
         from ..Items import MAP_DATA
         from ..map_patch import DESTINATION_LAYOUTS
-        vectors = {9: (0,168),10: (-96,0),11: (96,0),12: (-192,0),13: (240,0),14: (0,-216)}
+        vectors = {9: (0,168),10: (-96,0),11: (96,0),12: (-192,0),13: (168,0),14: (0,-192)}
         for start in MAP_DATA['starts'][8:]:
             world = start['world']
             name = MAP_DATA['maps'][start['map']]['name'].rsplit('/', 1)[1] + '.LZ'
@@ -72,8 +72,8 @@ class RevisedMapsTest(unittest.TestCase):
             rim = dest.u(edge) if dest.u(edge + 4) == portal else dest.u(edge + 4)
             jump = next(p for p in dest.paths if rim in (dest.u(p),dest.u(p+4)) and dest.u(p+24)==4)
             approach = dest.u(jump) if dest.u(jump+4)==rim else dest.u(jump+4)
-            walk = next(p for p in dest.paths if {dest.u(p), dest.u(p + 4)} == {anchor, approach})
-            self.assertEqual(dest.u(walk + 24), 0)
+            walk = next(p for p in dest.paths if anchor in (dest.u(p),dest.u(p+4)) and dest.u(p+12)==dest.u(edge+12))
+            self.assertEqual(dest.u(walk + 24),4 if world==14 else 0)
             self.assertEqual(dest.u(edge + 24), 14)
             cx, cy = struct.unpack_from('>2h', dest.data, approach)
             rx, ry = struct.unpack_from('>2h', dest.data, rim)
@@ -81,7 +81,7 @@ class RevisedMapsTest(unittest.TestCase):
             foot=(px,py-4)
             self.assertEqual((rx,ry),(foot[0],foot[1]-56))
             vx,vy=(int(v/abs(v)) if v else 0 for v in vectors[world])
-            self.assertEqual((cx,cy),(ax+vx*DESTINATION_LAYOUTS[world][1],ay+vy*DESTINATION_LAYOUTS[world][1]))
+            self.assertEqual((cx,cy),(ax-24,ay-144) if world==14 else (ax+vx*DESTINATION_LAYOUTS[world][1],ay+vy*DESTINATION_LAYOUTS[world][1]))
             ground, pipe = dest.u(edge + 8), dest.u(edge + 12)
             if world in (9,14):self.assertEqual(ground,0xffffffff)
             else:self.assertGreater(dest.layers.index(ground),dest.layers.index(dest.path_layer))
@@ -96,18 +96,21 @@ class RevisedMapsTest(unittest.TestCase):
             self.assertEqual(dest.u(pipe + 8), 1)
             from ..map_patch import pipe_approach_cells, pipe_landing_cells
             if world in (10,11,12):
-                end=foot[0] if world!=12 else ax-72
-                self.assertEqual(dest.cells(ground),pipe_approach_cells(ax+vx*48,ay,end,ay))
+                end=foot[0]-vx*24 if world!=12 else ax-96
+                cells=pipe_approach_cells(ax+vx*48,ay,end,ay)
+                column=min(x for x,y in cells) if vx<0 else max(x for x,y in cells)
+                cells[column,ay//24-1]=115 if vx<0 else 121;cells[column,ay//24]=130 if vx<0 else 136
+                self.assertEqual(dest.cells(ground),cells)
             if world in (10,11):
-                landing=next(l for l in dest.layers if dest.u(l)==0 and dest.cells(l)==pipe_landing_cells(*foot))
-                self.assertGreater(dest.layers.index(landing),dest.layers.index(dest.path_layer))
+                self.assertFalse(any(dest.u(l)==0 and dest.cells(l)==pipe_landing_cells(*foot) for l in dest.layers))
             if world==13:
                 self.assertTrue(dest.string(dest.u(dest.u(ground+8)+12)-0x10000000).endswith(b'WCCPaths.bin'))
             doodad=dest.pointers(pipe+12,dest.u(pipe+8))[0]
             dx,dy,dw,dh=struct.unpack_from('>4f',dest.data,doodad)
             self.assertEqual((dx,dy),(rx-26,ry+4))
             self.assertEqual(dy+dh,foot[1]+12)
-            front=dest.layers[0]
+            front=next(l for l in dest.layers if dest.u(l)==1 and depths[l]>3000 and
+                any(struct.unpack_from('>4f',dest.data,c)==(dx,dy,dw,dh) for c in dest.pointers(l+12,dest.u(l+8))))
             self.assertGreater(depths[front],3000)
             child=dest.pointers(front+12,dest.u(front+8))[0]
             self.assertEqual(struct.unpack_from('>4f',dest.data,child),(dx,dy,dw,dh))
@@ -117,7 +120,7 @@ class RevisedMapsTest(unittest.TestCase):
         from ..Items import MAP_DATA
         from ..map_patch import MapFile
         from pathlib import Path
-        for world,source_layer,removed in ((10,19,{12}),(10,20,{7}),(11,15,{16})):
+        for world,source_layer,removed in ((10,19,{12}),(10,20,{7}),(11,15,{16}),(11,16,{5})):
             start=MAP_DATA['starts'][world-1]
             name=MAP_DATA['maps'][start['map']]['name'].rsplit('/',1)[1]+'.LZ'
             dest=self.maps[name]
@@ -130,6 +133,48 @@ class RevisedMapsTest(unittest.TestCase):
                 if dest.u(layer)==1:
                     scenery += [bytes(dest.data[c:c+28+dest.u(c+24)*40]) for c in dest.pointers(layer+12,dest.u(layer+8))]
             self.assertFalse(records.intersection(scenery),world)
+
+    def test_first_marker_ground_is_owned_by_marker_not_a_locked_road(self):
+        from ..Items import MAP_DATA
+        for start in MAP_DATA['starts']:
+            if start['world'] in (8,9):continue
+            name=MAP_DATA['maps'][start['map']]['name'].rsplit('/',1)[1]+'.LZ'
+            dest=self.maps[name];ground=dest.u(dest.nodes[start['node']]+20)
+            if start['world']==7:
+                # Starry Sky starts on authored asteroid artwork, not path tiles.
+                ax,ay=dest.xy(start['node']);static=[]
+                owned={dest.u(p+12)for p in dest.paths}
+                for layer in dest.layers:
+                    if dest.u(layer)!=1 or layer in owned:continue
+                    for child in dest.pointers(layer+12,dest.u(layer+8)):
+                        x,y,w,h=struct.unpack_from('>4f',dest.data,child)
+                        if x<=ax<=x+w and y<=ay<=y+h:static.append(child)
+                self.assertTrue(static)
+                continue
+            self.assertIn(ground,dest.layers,start['world'])
+            self.assertTrue(dest.cells(ground),start['world'])
+            self.assertFalse(any(dest.u(p+8)==ground for p in dest.paths),start['world'])
+
+    def test_static_cloud_and_two_animated_jump_landings(self):
+        cloud_map=self.maps['SkyCity.kpbin.LZ'];clouds=[]
+        for layer in cloud_map.layers:
+            if cloud_map.u(layer)!=1:continue
+            for child in cloud_map.pointers(layer+12,cloud_map.u(layer+8)):
+                x,y,w,h=struct.unpack_from('>4f',cloud_map.data,child)
+                if w==144 and x+w/2==1464:clouds.append(child)
+        self.assertEqual(len(clouds),1)
+        self.assertEqual(cloud_map.u(clouds[0]+24),0)
+        dest=self.maps['Fullmap.kpbin.LZ'];landings=[]
+        for layer in dest.layers:
+            if dest.u(layer)!=1:continue
+            for child in dest.pointers(layer+12,dest.u(layer+8)):
+                x,y,w,h=struct.unpack_from('>4f',dest.data,child)
+                if (w,h) in ((78,38),(80,40)) and y<6400 and 6700<x<6850:
+                    landings.append(child)
+        self.assertEqual(len(landings),2)
+        rules=[row for row in self.rules if row['map']==1]
+        self.assertEqual(len(rules),4)
+        self.assertEqual(sorted(dest.u(dest.paths[row['path']]+24)for row in rules),[4,4,4,14])
 
     def test_optical_logo_centres_match(self):
         from ..map_patch import HUB_LOGO_ANCHORS

@@ -31,9 +31,9 @@ class AllPathsDataTest(unittest.TestCase):
     def test_legacy_high_route_bit_survives_new_smaller_catalogue(self):
         from ..Items import PATH_BIT_COUNT
         from ..client.journal import Journal
-        bit=len(BASE_PATH_ITEMS)+281
+        bit=len(MAP_DATA["rights"])+281
         self.assertGreaterEqual(bit,len(PATH_ITEMS))
-        self.assertEqual(PATH_BIT_COUNT,323)
+        self.assertEqual(PATH_BIT_COUNT,324)
         self.assertEqual(progression_snapshot([0x4E560000+281])[0],1<<bit)
         with TemporaryDirectory() as directory:
             path=Path(directory)/'journal.json'
@@ -111,7 +111,7 @@ class AllPathsDataTest(unittest.TestCase):
                     for term in expr['terms']:validate(term)
             validate(rule['expression'])
         codes = list(REGULAR_PATH_ITEMS.values())
-        self.assertEqual(PATH_BITS[codes[0]], len(BASE_PATH_ITEMS))
+        self.assertEqual(PATH_BITS[codes[0]], len(MAP_DATA["rights"]))
         self.assertEqual(progression_snapshot(codes)[0], sum(1 << PATH_BITS[code] for code in codes))
 
     def test_extended_masks_roundtrip_and_legacy_transport(self):
@@ -181,6 +181,6 @@ class ProgressivePathLocksStartingWorldATest(AllPathsOnTest):
             if row['kind'] == 'tower':
                 self.assertIn(row['name'], self.world.path_names)
                 self.assertFalse(slot['default_paths'] & (1 << bit))
-        bit = PATH_BITS[PATH_ITEMS['World A Access']]
+        bit = PATH_BITS[PATH_ITEMS['Goldwood Forest Travel Pass']]
         self.assertTrue(slot['default_paths'] & (1 << bit))
 

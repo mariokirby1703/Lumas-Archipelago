@@ -209,7 +209,7 @@ def main():
         n.call('APTickLevelTraps', actor)
         assert byte(n.address('CameraLockEnabled')) == 0 and byte(state + OWNED)
         assert n.call('APTrapScrollAxis', width, height) == axis
-        assert f(n.address('CameraLockPosition') + axis * 4) == (x if axis == 0 else y) + 1.25
+        assert f(n.address('CameraLockPosition') + axis * 4) == (x if axis == 0 else y) + (1.0 if axis == 0 else 0.5)
         assert n.read(state + 12) == 10799
         before = len(damage_calls)
         if axis == 0: floats(actor + 0xAC, x - 400, y, 0)
@@ -226,21 +226,42 @@ def main():
         n.call('APTickLevelTraps', actor)
         assert n.read(state + 12) == 0 and not byte(n.address('CameraLockEnabled'))
         cases += 7
+    # The native centre injector runs after smoothing, without advancing time.
+    setup_zone(4000,512,500,-256)
+    n.call('APTickLevelTraps',actor)
+    for _ in range(8):
+        floats(bg+0x8FE84,123,0,456,789)
+        assert n.call('APApplyTrapCamera')==1
+        assert f(bg+0x8FE88)==501 and f(bg+0x8FE84)==123 and f(bg+0x8FE8C)==456 and f(bg+0x8FE90)==789
+    n.intercepts[n.address('APPlayerInDemo')]=lambda:1
+    frames=n.read(state+12);x=f(state+40)
+    n.call('APTickLevelTraps',actor)
+    assert byte(state+OWNED) and n.read(state+12)==frames and f(state+40)==x
+    assert n.call('APApplyTrapCamera')==1
+    n.intercepts[n.address('APPlayerInDemo')]=lambda:0
+    # Bowser's Keep's downward zone yields and retains the remaining duration.
+    n.cpu.mem_write(n.address('APStartInfo')+12,bytes((7,23)))
+    n.cpu.mem_write(0x81010000+0x120F,b'\x01');n.cpu.mem_write(zone+12,b'\x01')
+    n.call('APTickLevelTraps',actor)
+    assert not byte(state+OWNED) and n.read(state+12)==frames
+    n.cpu.mem_write(n.address('APStartInfo')+12,b'\0\0')
+    n.cpu.mem_write(0x81010000+0x120F,b'\0');n.cpu.mem_write(zone+12,b'\0')
+    cases+=13
     # Native autoscrollers, external locks, tiny rooms and zone transitions.
     setup_zone(4000,512,500,-256)
     n.call('APTickLevelTraps',actor);first=f(state+40)
     floats(camera+0x4C,-196)
     n.call('APTickLevelTraps',actor);second=f(state+40)
-    assert second-first==1.25 and f(state+44)==-196
+    assert second-first==1.0 and f(state+44)==-196
     for _ in range(120):
         before=f(state+40);n.call('APTickLevelTraps',actor)
-        assert f(state+40)-before==1.25
+        assert f(state+40)-before==1.0
         cases+=1
     n.call('APTrapOnDeath')
     assert n.read(state+52)==0 and n.read(state+12)>0
     floats(camera+0x48,500,-196)
     n.call('APTickLevelTraps',actor)
-    assert f(state+40)==501.25
+    assert f(state+40)==501.0
     cases+=3
     setup_zone(4000, 512, 500, -256)
     n.cpu.mem_write(n.address('CameraLockEnabled'), b'\x01')
@@ -267,7 +288,7 @@ def main():
     floats(camera + 0x48, 900, -256)
     floats(actor + 0xAC, 900, -256, 0)
     n.call('APTickLevelTraps', actor)
-    assert f(n.address('CameraLockPosition')) == 901.25
+    assert f(n.address('CameraLockPosition')) == 901.0
     assert n.read(state + 32) == 1
     n.intercepts[n.address('APPlayerInDemo')] = lambda: 1
     duration = n.read(state + 12)

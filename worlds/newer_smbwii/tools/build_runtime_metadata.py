@@ -46,8 +46,18 @@ def courses():
     maps_data['starts'][6] = dict(world=7, map=sky, node=node7)
     for world in range(10, 15):
         name = f'World {world:X} Access'
-        if not any(r['name'] == name for r in maps_data['rights']):
+        if not any(r['kind']=='world' and r['world']==world for r in maps_data['rights']):
             maps_data['rights'].append(dict(name=name, kind='world', world=world))
+    # Keep visible labels tied to the actual world's native name, with stable IDs.
+    import sys
+    sys.path.insert(0,str(ROOT))
+    from map_patch import MapFile
+    for right in maps_data['rights']:
+        if right['kind'] != 'world': continue
+        start=next(s for s in maps_data['starts'] if s['world']==right['world'])
+        native=MapFile((MOD/(maps_data['maps'][start['map']]['name'].lstrip('/')+'.LZ')).read_bytes())
+        definition=next(raw for raw in native.worlds if raw[34]==right['world'])
+        right['name']=native.string(struct.unpack_from('>I',definition)[0]).decode()+' Travel Pass'
     # Each hub pipe owns a complete conditional branch, not just its two
     # adjacent paths. Include the approach, stop node and world-label layers.
     hub = next(i for i, m in enumerate(maps) if m['name'] == '/Maps/WSEL.kpbin')
@@ -194,3 +204,5 @@ def courses():
 
 if __name__=='__main__':
     music_loops();courses()
+    from build_open_dependencies import build
+    build()

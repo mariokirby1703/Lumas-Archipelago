@@ -97,6 +97,10 @@ static void APTickTrapScroll(void *player) {
     if (!view || !zone || !BG_GM_ptr || view->screenWidth <= 0 || view->screenHeight <= 0
         || zone->xSize <= 0 || zone->ySize <= 0) { APSuspendTrapCamera(); return; }
     int area = GetAreaNum(), zoneID = GetZoneNum();
+    // Bowser's Keep descends here; upward scrolling would block progression.
+    if (APStartInfo[12] == 7 && APStartInfo[13] == 23 && area == 0 && zoneID == 1) {
+        APSuspendTrapCamera(); return;
+    }
     if (apTraps.scrollOwned && (area != apTraps.scrollArea || zoneID != apTraps.scrollZone
                                || BG_GM_ptr != apTraps.scrollBg)) APSuspendTrapCamera();
     // Respect level-authored scrolling and other Newer camera owners. Never
@@ -118,7 +122,7 @@ static void APTickTrapScroll(void *player) {
         apTraps.scrollY = view->screenCentreY;
         apTraps.scrollOwned = true;
     }
-    const float speed = 1.25f; // Native normal/mini walking speed is 1.5.
+    const float speed = axis == 0 ? 1.0f : 0.5f; // Native normal/mini walking speed is 1.5.
     if (axis == 0) { apTraps.scrollX += speed; apTraps.scrollY = view->screenCentreY; }
     else { apTraps.scrollY += speed; apTraps.scrollX = view->screenCentreX; }
     // Narrow zones may be letterboxed: keep their perpendicular centre fixed.
@@ -160,7 +164,7 @@ extern "C" void APTickLevelTraps(void *player) {
     if (!player || !APInCourse() || APPlayerInDemo(player) || APPlayerIsStatus(player, 4)
         || !APTrapClockRunning()) {
         apTraps.timerSample = false;
-        if (!player || !APInCourse() || APPlayerInDemo(player) || APPlayerIsStatus(player, 4))
+        if (!player || !APInCourse() || APPlayerIsStatus(player, 4))
             APSuspendTrapCamera();
         return;
     }
@@ -219,6 +223,21 @@ extern "C" bool APTrapScrollTarget(void *bg, Vec *position, Vec *target) {
     else target->y = apTraps.scrollY + apTraps.scrollInputOffset;
     // Feed the ordinary camera BEFORE its bounds, background, culling and
     // projection work. The perpendicular component remains the real player.
+    return true;
+}
+
+// Use the same native centre setter as Newer's camera lock, after its normal
+// smoothing. This keeps the scrolling axis at a constant rate without touching
+// rails, background pointers or the perpendicular player-follow axis.
+extern "C" bool APApplyTrapCamera() {
+    if (!gameplay || !apTraps.scrollOwned || !apTraps.scrollFrames || !APInCourse()
+        || !BG_GM_ptr || BG_GM_ptr != apTraps.scrollBg
+        || apTraps.scrollArea != GetAreaNum() || apTraps.scrollZone != GetZoneNum()) return false;
+    if (CameraLockEnabled || *((u8*)BG_GM_ptr + 0x900C6) || *((u8*)BG_GM_ptr + 0x900E2)) {
+        APSuspendTrapCamera(); return false;
+    }
+    float *centre = (float*)((u8*)BG_GM_ptr + 0x8FE88);
+    centre[apTraps.scrollAxis] = apTraps.scrollAxis ? apTraps.scrollY : apTraps.scrollX;
     return true;
 }
 

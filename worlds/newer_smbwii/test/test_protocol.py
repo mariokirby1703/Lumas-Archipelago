@@ -139,17 +139,18 @@ class ProtocolTest(unittest.TestCase):
             self.assertEqual(resumed.data["cursor"], 1)
             self.assertIsNone(resumed.data["pending"])
             self.assertEqual(resumed.data["checked"], 1)
-            with self.assertRaises(RecoveryRequired):
-                resumed.observe(snapshot)
+            self.assertTrue(resumed.observe(snapshot))
+            self.assertEqual(resumed.data['cursor'], 0)
+            self.assertEqual(resumed.data['checked'], 1)
 
-    def test_interrupted_consumable_is_not_replayed(self):
+    def test_interrupted_consumable_rebinds_without_blocking_checks(self):
         with TemporaryDirectory() as directory:
             path = Path(directory) / "journal.json"
             snapshot = decode_snapshot(mailbox(), game_manifest())
             journal = Journal(path, game_manifest())
             journal.intent(1, EXTRA_LIFE_ID, snapshot)
             restarted = Journal(path, game_manifest())
-            with self.assertRaises(RecoveryRequired):
-                restarted.observe(decode_snapshot(mailbox(session=18), game_manifest()))
+            restarted.observe(decode_snapshot(mailbox(session=18), game_manifest()))
+            self.assertEqual(restarted.data['pending']['session'], '0000000000000012')
             restarted.discard_pending()
             self.assertEqual(restarted.data["cursor"], 1)

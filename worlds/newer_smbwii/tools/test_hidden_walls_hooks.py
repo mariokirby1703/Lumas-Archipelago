@@ -15,30 +15,32 @@ def main():
     n.write(n.address('BGDatClass'),global_bg)
     cave=[True];foreground=[1];calls=[]
     n.intercepts[n.address('APCaveMask')]=lambda:int(cave[0])
-    def original():
+    def foreground_tile():
         args=tuple(n.cpu.reg_read(getattr(reg,f'UC_PPC_REG_{i}')) for i in range(3,7))
-        calls.append(args)
-        # Native query receives the same coordinates, foreground unit index 2.
-        assert args==(0x81000000,320,480,2)
-        n.cpu.reg_write(reg.UC_PPC_REG_4,0x999)
-        return foreground[0]
-    n.intercepts[n.address('APTileInfoOriginal')]=original
+        calls.append(args);assert args==(0x81000000,320,480,2)
+        n.cpu.mem_write(0x81340000,struct.pack('>H',foreground[0]&65535))
+        return 0x81340000
+    n.intercepts[n.address('APForegroundTile')]=foreground_tile
     for enabled in (False,True):
         for owned in (False,True):
             for masked in (False,True):
                 for layer in (0,1,2):
                     for exists in (False,True):
-                        for tile in (0,1,0x10001,0x8000):
+                        for tile in (0,1,0x10001,0x8000,0xFFFF):
                             n.write(settings+16,32768 if enabled else 0);n.mask((1<<39)if owned else 0)
                             cave[0]=masked;foreground[0]=tile
                             n.write(global_bg+0x3C,0x81330000 if exists else 0)
                             calls.clear()
                             result=n.call('APHiddenWallTile',0x81000000,320,480,layer,0x400,0x123)
                             queried=enabled and not owned and masked and layer==0 and exists
-                            assert result==(0x401 if queried and tile&1 else 0x400)
+                            assert result==(0x401 if queried and tile&65535 not in (0,65535) else 0x400)
                             assert n.cpu.reg_read(reg.UC_PPC_REG_4)==0x123
                             assert len(calls)==int(queried)
                             cases+=3
+    for enabled,owned,masked in ((1,0,1),(1,1,1),(1,0,0),(0,0,1)):
+        n.write(settings+16,32768 if enabled else 0);n.mask((1<<39)if owned else 0);cave[0]=masked
+        assert bool(n.call('APGate',112,0))==bool(not enabled or owned or not masked)
+        cases+=1
     # Actual trampoline keeps the u64 return and uses original input coordinates.
     n.write(settings+16,32768);n.mask(0);cave[0]=True;foreground[0]=1
     n.write(global_bg+0x3C,0x81330000)

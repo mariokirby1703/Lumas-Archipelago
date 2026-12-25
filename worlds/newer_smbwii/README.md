@@ -1,4 +1,4 @@
-# Newer Super Mario Bros. Wii - Archipelago 0.12.5
+# Newer Super Mario Bros. Wii - Archipelago 0.12.10
 
 Experimental Newer v1.30 integration with an AP launcher client, cached game/mod
 preparation, immediate Star Coin checks and autosaving, power-up/movement locks,
@@ -7,6 +7,59 @@ filler and Death Link. Includes level shuffle, Flagpole Tip Sanity and Roulette
 Block Sanity. The gameplay goal is final Bowser in World 8's Bowser's Keep. Version 0.7.0 adds
 a fourteen-world pipe hub, open-world progression, Space Low Gravity and separate
 secret-exit/pole checks; new seeds are needed to include these features.
+
+Version 0.12.10 automatically reconciles savestate loads without stopping checks.
+Sent checks and local give/remove overrides stay durable; restored-away receipts
+are replayed from the original AP history. Normal fresh boots retain the completed
+delivery cursor. Local `/set small|mushroom|fire|ice|mini|propeller|penguin|hammer|star`
+changes Mario's current form/star independently of unlocks and AP item history.
+The dedicated command/ack uses appended event-mailbox fields, not player-memory
+writes. States from native build 597136e9599dd7a9695b1bebf25324ec (0.12.8/0.12.9)
+remain readable for check sync; `/set` requires states made with the new game code.
+Update, Prepare Seed and restart Dolphin once for that code. No new seed needed.
+
+Version 0.12.9 adds coarse world-access generation logic. Each check requires
+the Travel Pass of its physical map world after Level Shuffle; shops and houses
+stay fixed. A randomized placement order prevents world-access self-locks and
+cycles even with minimal accessibility. In solo play the first new world pass
+must be in the starting world. Multiworld can distribute passes remotely.
+Individual paths, movements, power-ups and check requirements are not modeled,
+so this does not establish full gameplay reachability. New generation is required
+to use these rules; existing seeds are unchanged. No native-code rebuild needed.
+
+Version 0.12.8 applies destination world/map music after all six added blue-pipe
+arrivals. Music lookup uses the actual requested zone record during transitions;
+zones sharing an authored theme within a course reuse one shuffled normal/hurry
+assignment, including room returns. Open World preserves secret-side-branch
+requirements on 29 derived outgoing/return road segments, including A-A, 6-A,
+2-A and the 6-7/E-1 branch. Pyramid Castle's eighth event-spawned red coin can
+identify its check without a retained ring actor. Dragonride Firesea ring labels
+follow the authored event order 1..30 while pickup IDs remain unchanged.
+World E uses its native faded ends and properly ordered blaster layers; its hub
+Bob-omb is lowered. Update and Prepare Seed for existing-seed fixes; new generation
+is needed only to see corrected ring labels in the server's location names.
+
+Version 0.12.7 adds local give/remove bundles (powerups, movements, worlds,
+paths, entrances, switches, interactables), world-named Travel Pass items,
+independent Challenge/Music House Sanity and four Yoshi House pipe checks.
+Houses remain available until a successful run. Yoshi House has its own
+1-1 to 1-Yoshi Path item; coloured pipes require their matching Switch Palace.
+Autoscroller uses a stable 1.0 horizontal / 0.5 vertical speed, holds its camera
+during power-up animations, and pauses in Bowser's Keep's downward zone.
+The secret branch around 6-7/6-8 and E-1 remains gated in Open World. Map revisions
+use the actual yellow platforms in E, faded stubs, corrected scenery depth,
+a raised C cloud/longer approach and a foreground A fence.
+Update/Prepare Seed for existing-seed fixes; generate a new seed yourself for
+the added checks, Yoshi House path item and new item labels.
+
+Version 0.12.6 fixes Dragonride Firesea's 30 permanent event rings: native
+successful contact sends each check, while ordinary challenges still require
+all eight red coins. It also completes the notes/TODO map revisions, keeps first
+marker ground independent of road locks, gates the two return routes by World
+Access, and blocks Hidden Walls at their foreground edge without reveal effects.
+Music Shuffle now assigns balanced, independent normal/hurry tracks per stage
+zone, including separate boss arenas, while retaining the existing UI/map shuffle.
+Update and Prepare Seed for an existing seed; no new generation is required.
 
 Version 0.12.5 restores the native split blue-pipe artwork (full rear, cut-out
 front) in the hub and added destinations. Worlds A/B use short mainland routes
@@ -119,7 +172,7 @@ The APWorld includes the combined Newer/AP code and small metadata catalogues.
 Players supply their own original game and clean Newer mod archive; original game
 assets are not distributed. See docs/licenses.md for notices.
 
-Reachability logic is not implemented. Current automated coverage includes Python
+Only coarse world-access logic is implemented. Current automated coverage includes Python
 and compiled PAL2 hooks with engine doubles; it does not establish a complete
 Dolphin playtest. Seed generation/hosting is user-managed. Development finishes
 source files and the APWorld without automatically making playable seeds/patches.

@@ -1,4 +1,4 @@
-"""Experimental Newer gameplay unlocks and event transport, without reachability logic."""
+"""Newer gameplay integration with coarse world-access reachability."""
 from pathlib import Path
 from Options import OptionGroup
 
@@ -8,19 +8,19 @@ from .Items import GAME, NewerSMBWItem, item_name_to_id, UNLOCKS, PATH_ITEMS, BA
 from .Locations import location_name_to_id, GAMEPLAY_LOCATIONS, locations_for_slot, BOWSER_LOCATION
 from .Options import (NewerSMBWOptions, LockMovements, LockInteractables, LockSuperMushroom,
                       LockCheckpoints, EntranceLocks, RedRingSanity, ChallengeRedRingSanity, CheckpointSanity,
-                      ShopSanity, FlagpoleTipSanity, RouletteBlockSanity, LevelShuffle, StartingWorld, WorldProgression, TrapPercentage, TimeAttackTrapFrequency,
+                      YoshiHousePipeSanity, ChallengeHouseSanity, MusicHouseSanity, ShopSanity, FlagpoleTipSanity, RouletteBlockSanity, LevelShuffle, StartingWorld, WorldProgression, TrapPercentage, TimeAttackTrapFrequency,
                       InverseControlsTrapFrequency, ShortTrapFrequency, InverseControlsDuration, MusicShuffle, DeathLink,
                       IceblockTrapFrequency, FastTimerTrapFrequency, DarknessTrapFrequency, EarthquakeTrapFrequency, AutoscrollerTrapFrequency, DarknessDuration, EarthquakeDuration, AutoscrollerDuration)
 from .Regions import create_regions
 from .Rules import set_rules
 
-VERSION = "0.12.5"
+VERSION = "0.12.10"
 
 
 class NewerSMBWWeb(WebWorld):
     option_groups = [
         OptionGroup("Locks", [LockMovements, LockInteractables, LockSuperMushroom, LockCheckpoints, EntranceLocks]),
-        OptionGroup("Sanities", [RedRingSanity, ChallengeRedRingSanity, CheckpointSanity, ShopSanity, FlagpoleTipSanity, RouletteBlockSanity]),
+        OptionGroup("Sanities", [RedRingSanity, ChallengeRedRingSanity, CheckpointSanity, YoshiHousePipeSanity, ChallengeHouseSanity, MusicHouseSanity, ShopSanity, FlagpoleTipSanity, RouletteBlockSanity]),
         OptionGroup("World", [StartingWorld, WorldProgression, LevelShuffle]),
         OptionGroup("Traps", [TrapPercentage, TimeAttackTrapFrequency, InverseControlsTrapFrequency, ShortTrapFrequency, IceblockTrapFrequency, FastTimerTrapFrequency,
                               DarknessTrapFrequency, EarthquakeTrapFrequency, AutoscrollerTrapFrequency, InverseControlsDuration, DarknessDuration, EarthquakeDuration, AutoscrollerDuration]),
@@ -31,14 +31,14 @@ class NewerSMBWWeb(WebWorld):
 
 
 class NewerSMBWWorld(World):
-    """Experimental gameplay unlocks and checks. No reachability logic; use controlled test seeds."""
+    """World-access logic; course, path and movement reachability is still incomplete."""
     game = GAME
     web = NewerSMBWWeb()
     options_dataclass = NewerSMBWOptions
     options: NewerSMBWOptions
     item_name_to_id = item_name_to_id
     location_name_to_id = location_name_to_id
-    topology_present = False
+    topology_present = True
 
     def generate_early(self):
         from .shuffle import make_mapping
@@ -71,7 +71,7 @@ class NewerSMBWWorld(World):
                     self.path_names.remove(row['name'])
                     self.default_paths |= 1 << bit
         self.start_world = self.options.starting_world.value
-        self.free_access = f"World {self.start_world:X} Access"
+        self.free_access = next(row["name"] for row in MAP_DATA["rights"] if row["kind"] == "world" and row["world"] == self.start_world)
         if self.free_access:
             self.multiworld.push_precollected(self.create_item(self.free_access))
             self.default_paths |= 1 << PATH_BITS[PATH_ITEMS[self.free_access]]
@@ -112,14 +112,14 @@ class NewerSMBWWorld(World):
                     game_build=build_id().hex(), native_save_slot=0, gameplay_unlocks=1, location_schema=2,
                     always_unlocked=self.default_unlocks, default_paths=self.default_paths,
                     starting_world=self.start_world, path_layout=2, extra_interactables=True, hidden_walls=True, world_progression=self.options.world_progression.value, lock_all_paths=bool(self.options.world_progression.value == WorldProgression.option_path_unlock_items),
-                    verified_goal_checks=True, secret_exit_flagpoles=True, extended_hub=True, finale_fixed=True, space_gravity_lock=True,
+                    verified_goal_checks=True, yoshi_house=True, secret_exit_flagpoles=True, extended_hub=True, finale_fixed=True, space_gravity_lock=True,
                     inverse_controls_duration=self.options.inverse_controls_duration.value,
                     darkness_duration=self.options.darkness_duration.value, earthquake_duration=self.options.earthquake_duration.value,
                     autoscroller_duration=self.options.autoscroller_duration.value,
                     goal="bowser", goal_location=BOWSER_LOCATION, level_mapping=self.level_mapping, unlock_items=self.unlock_names, path_items=self.path_names,
                     trap_percentage=self.options.trap_percentage.value, path_unlocks=True, world_access=True, lock_powerups=True,
                     **{name: bool(getattr(self.options, name).value) for name in
-                       ("red_ring_sanity", "challenge_red_ring_sanity", "checkpoint_sanity", "shop_sanity", "music_shuffle",
+                       ("red_ring_sanity", "challenge_red_ring_sanity", "checkpoint_sanity", "challenge_house_sanity", "music_house_sanity", "yoshi_house_pipe_sanity", "shop_sanity", "music_shuffle",
                         "lock_super_mushroom", "lock_checkpoints", "entrance_locks",
                         "lock_movements", "lock_interactables", "death_link", "flagpole_tip_sanity", "roulette_block_sanity", "level_shuffle")})
         data["diagnostic_checks"] = len(locations_for_slot(data))  # Internal legacy transport count.

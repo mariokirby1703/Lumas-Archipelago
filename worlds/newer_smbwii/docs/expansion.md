@@ -1,4 +1,46 @@
-# Gameplay expansion 0.12.5
+# Gameplay expansion 0.12.6
+
+## 0.12.6
+
+Dragonride Firesea contains 30 permanent event rings and zero red coins in the
+supplied 08-08 course. The previous timed-event/eighth-coin hooks could not
+complete these. A new PAL 0x80A93218 trampoline processes the native successful
+contact result before sound, state or event changes. It gates Red Rings ownership,
+records the actual nearby ring, and marks permanent rings only in course (7,7).
+A failed native contact never awards a check. Ordinary rings still wait for coin
+eight. Course identity remains physical under level shuffle. Existing location IDs
+and both sanity filters stay unchanged. Previously missed touches are not invented;
+revisit the rings after updating.
+
+Map patch 13 detaches the first markers' authored path tiles into node-owned
+layers, so a locked outgoing route cannot hide their circles. Starry Sky's native
+static asteroid art is retained; worlds 8/9 retain their native marker presentation.
+A/B/C use native faded ends, A/B have no extra dirt landing circles, B loses the
+old tree shadow, and C's cloud is static. D's stone route shortens by 72 px and
+renders behind its crystal landing. E's pipe lowers 24 px, its mountain is behind
+the grass island, and three jumps traverse two gently moving yellow platforms.
+The original three portal route IDs and cursor nodes remain; E appends one edge
+and one landing node. World 9 gains two native white dots. Hub hive/tree/gear/
+Bob-omb placement follows the TODO. Minimega's downward World 2 return and World
+8's launch-star return require destination access as well as native/route rights;
+the actual local blue-pipe exits stay free.
+
+Hidden Walls collision now considers nonempty foreground tiles, including edge
+art without the solid bit. The native player cave-reveal predicate is disabled
+while locked; normal darkness lighting is unaffected. Legacy seeds still bypass
+this lock unless settings flag 32768 is present.
+
+Music Shuffle uses a sorted APMUS001 table (settings flag 65536), prepared from the
+user's actual zone records. Each stage/area/zone gets a stable file alias with
+independent normal/hurry targets, drawn from shuffled bags of looping two-channel
+background streams. The supplied content has 682 eligible uses and 87 targets,
+so each stream occurs 7 or 8 times per tempo. Original source-track popularity
+cannot bias that distribution. Zones/boss arenas get separate choices; repeated
+queries within a use keep the stream cached and do not restart it. The native
+zone ID is captured before its music-byte load at PAL 0x8008E5D8, avoiding stale
+player-zone context during transitions. Silence and SINGALONG remain unchanged.
+The table is preloaded/validated on map setup; no audio is generated or embedded.
+UI and map music retain their earlier shuffle and ADPCM pairing.
 
 ## 0.12.5
 
@@ -409,3 +451,22 @@ and ability item IDs are unchanged, but their names no longer append Unlock.
 The extra Dragonride Firesea ring locations require normal Red Ring Sanity too.
 Fixed path/world-access/special-power-up locks apply to newly generated slots;
 existing seeds retain the item placements and baselines stored in their slot data.
+
+## 0.12.8 follow-up behavior
+
+Added pipe arrivals apply the destination world's native definition and map track
+before the map resumes, so the existing shuffled stream/ADPCM mapping is used.
+Music has stable assignments per original theme in each course; zones and areas
+sharing that theme share one alias. Boss/different themes remain independent.
+
+Open World's additional 29 secret-dependent segments come from a fixed point
+of native map clear dependencies. Only map roads are modeled: this does not add
+Mario movement/item reachability logic. An unreachable secret-only level cannot
+pretend to be clear and open its branch from the far end. The normal route-item
+mode retains its separate explicit-item behavior.
+
+Dragonride Firesea ring numbers use event IDs 1..30. The final ring at x=600
+retains its original pickup ID but is labeled Red Ring 30 in newly generated seeds.
+Pyramid Castle's eighth red coin identifies its verified ring group even when
+its activating actor was not retained. Touching a normal ring alone still never
+awards the completion check.

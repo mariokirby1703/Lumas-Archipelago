@@ -58,9 +58,14 @@ for row in LEVELS:
         add_location(f"{prefix} - Secret Exit", base + 4)
     if row["display_level"] == 38:
         add_location(f"{prefix} - Challenge Complete", base + 5)
+    if (w, level) == (0, 40):
+        for n, colour in enumerate(('Yellow', 'Green', 'Red', 'Blue')):
+            add_location(f"{prefix} - {colour} Pipe", base + 6 + n)
+    if row["display_level"] == 36:
+        add_location(f"{prefix} - Music House Complete", base + 5)
     stage_rings = [ring for ring in RED_RINGS if (ring["world"], ring["level"]) == (w, level)]
     for n, ring in enumerate(stage_rings, 1):
-        add_location(f"{prefix} - Red Ring {n}", ring["index"])
+        add_location(f"{prefix} - Red Ring {ring.get('number', n)}", ring["index"])
         if (w, level) == (7, 7):
             CHALLENGE_RED_RING_LOCATIONS.add(GAMEPLAY_BASE + ring["index"])
 
@@ -93,6 +98,9 @@ def locations_for_slot(slot):
             and (not slot.get('secret_exit_flagpoles', False) or code not in LEGACY_SECRET_ONLY_TIPS)
             and (slot.get('secret_exit_flagpoles', False) or code not in EXTRACTED_SECRET_EXITS)
             and (slot.get('roulette_block_sanity', False) or ' - Roulette Block ' not in name)
+            and (slot.get('yoshi_house_pipe_sanity', False) or ' House - ' not in name or not name.endswith(' Pipe'))
+            and (slot.get('challenge_house_sanity', True) or ' - Challenge Complete' not in name)
+            and (slot.get('music_house_sanity', False) or ' - Music House Complete' not in name)
             and (slot.get("shop_sanity", True) or " - Purchase " not in name)}
 
 

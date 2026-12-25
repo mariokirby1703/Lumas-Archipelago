@@ -203,5 +203,11 @@
     "gate": 254,
     "original": "9421fff0",
     "before": "APBeforePlayerWrap"
+  },
+  {
+    "name": "HiddenWallReveal",
+    "address": 2147843280,
+    "gate": 112,
+    "original": "9421fff0"
   }
 ]

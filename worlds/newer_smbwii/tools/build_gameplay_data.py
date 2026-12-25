@@ -84,7 +84,7 @@ def rings(data):
         sprite, x, y = struct.unpack_from(">HHH", data, pos)
         if sprite == 156:
             settings = int.from_bytes(data[pos + 8:pos + 12], "big")
-            found.append({"x": x, "y": y, "set": settings & 15})
+            found.append({"x": x, "y": y, "set": settings & 15, "event": data[pos + 7]})
     return found
 
 
@@ -113,6 +113,11 @@ def main():
             raise ValueError("More than 58 rings in a stage: extend the stable ID layout")
         row["index"] = (row["world"] * 42 + row["level"]) * 64 + 6 + n
         counts[key] = n + 1
+        if key == (7, 7):
+            row['number'] = row['event'] # Authored event order 1..30, not X order.
+
+    if sorted(row['number'] for row in output if (row['world'],row['level'])==(7,7)) != list(range(1,31)):
+        raise ValueError('Dragonride Firesea must have authored ring events 1..30')
     (ROOT / "data/red_rings.json").write_text(json.dumps(output, indent=2) + "\n")
     print(f"Extracted {len(output)} red ring locations")
 

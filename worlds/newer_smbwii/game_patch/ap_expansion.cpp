@@ -1,3 +1,4 @@
+#include <dCourse.h>
 #include "koopatlas/core.h"
 #include "archipelago/ap_expansion_data.h"
 
@@ -17,6 +18,57 @@ struct APSettings {
 static APSettings apSettings;
 static dDvdLoader_c settingsLoader;
 static bool settingsReady = false;
+static dDvdLoader_c musicUsesLoader;
+static u8 *musicUses=0;
+static u32 musicUseCount=0;
+
+static bool APPrepareMusicUses() {
+    if (!(apSettings.flags & 65536) || musicUses) return true;
+    u8 *data=(u8*)musicUsesLoader.load("/NewerRes/APMusic.bin");
+    if (!data) return false;
+    if (musicUsesLoader.size<16) {gAPMailbox.error=6;return false;}
+    u32 count=((u32*)data)[3],logical=16+count*24;
+    if (strncmp((char*)data,"APMUS001",8) || ((u32*)data)[2]!=1
+        || !count || count>8192 || logical>musicUsesLoader.size || musicUsesLoader.size>((logical+31)&~31U)) {
+        gAPMailbox.error=6;return false;
+    }
+    for (u32 i=0;i<count;++i) {
+        u8 *row=data+16+i*24;
+        if ((i && *(u32*)(row-24)>=*(u32*)row) || strncmp((char*)row+4,"APU",3) || row[23]) {
+            gAPMailbox.error=6;return false;
+        }
+    }
+    musicUses=data+16;musicUseCount=count;return true;
+}
+
+static const char *APMusicUseAt(u32 theme,int area,u32 zone) {
+    if (!gameplay || !configured || !StagePtr || !(apSettings.flags & 65536) || !musicUses
+        || !theme || theme==134 || zone>=64 || area<0 || area>=4
+        || APStartInfo[12]>=10 || APStartInfo[13]>=42) return 0;
+    u32 key=((APStartInfo[12]*42+APStartInfo[13])*4+area)*64+zone;
+    u32 low=0,high=musicUseCount;
+    while(low<high) {
+        u32 mid=(low+high)/2;u8 *row=musicUses+mid*24;u32 found=*(u32*)row;
+        if(found==key)return (char*)row+4;
+        if(found<key)low=mid+1;else high=mid;
+    }
+    return 0;
+}
+
+extern "C" const char *APMusicForUse(u32 theme,const void *zonePointer) {
+    // The engine can query the destination area BEFORE StagePtr changes area.
+    // Resolve the actual loaded zone record instead of using GetAreaNum().
+    if (!zonePointer || !dCourseFull_c::instance) return 0;
+    for (int area=0;area<4;++area) {
+        dCourse_c *course=dCourseFull_c::instance->get(area);
+        if (!course || course->zoneCount<1 || course->zoneCount>64 || !course->zone) continue;
+        u32 first=(u32)course->zone,ptr=(u32)zonePointer,size=sizeof(dCourse_c::zone_s);
+        if (ptr>=first && ptr<first+course->zoneCount*size && (ptr-first)%size==0)
+            return APMusicUseAt(theme,area,((const dCourse_c::zone_s*)zonePointer)->entryID);
+    }
+    return 0;
+}
+bool APHiddenWallsLocked() { return gameplay && (apSettings.flags&32768) && !APAllowed(39); }
 bool APExtraInteractablesEnabled() { return (apSettings.flags & 16384) != 0; }
 static u32 lastExtraTick = 0;
 static u32 lastMapPaths[2] = {0xFFFFFFFF, 0xFFFFFFFF};
@@ -89,7 +141,29 @@ extern "C" void APDeathLinkTick() {
     else linkedDeathActor = 0; // Demo/power-up transition: retain the request and retry.
 }
 
+extern "C" int APAddedArrivalWorld(int map,u32 settings) {
+    if (!(settings&0x10000000)) return 0;
+    int world=((settings>>20)&255)-200;
+    static const int maps[6]={12,8,9,11,10,1};
+    return world>=9 && world<=14 && maps[world-9]==map ? world : 0;
+}
+
+static void APApplyAddedArrival() {
+    dScKoopatlas_c *wm=dScKoopatlas_c::instance;
+    if (!gameplay || !wm || !wm->mapData.data) return;
+    int world=APAddedArrivalWorld(wm->currentMapID,wm->settings);
+    if (!world) return;
+    dKPMapFile_s *data=wm->mapData.data;
+    if (data->worldCount<1 || data->worldCount>64 || !data->worlds) return;
+    for (int i=0;i<data->worldCount;++i) if (data->worlds[i].worldID==world) {
+        wm->pathManager.copyWorldDefToSave(&data->worlds[i]);
+        dKPMusic::play(data->worlds[i].trackID);
+        return;
+    }
+}
+
 void APFinishSeedMap() {
+    APApplyAddedArrival();
     if (!appliedStart || startDefinitionSet || !gameplay) return;
     dScKoopatlas_c *wm = dScKoopatlas_c::instance;
     dKPLayer_s *layer = wm->mapData.pathLayer;
@@ -136,6 +210,7 @@ bool APInitSeedMap(void *worldMap) {
         settingsReady = true;
     }
     dScKoopatlas_c *wm = (dScKoopatlas_c*)worldMap;
+    if (!APPrepareMusicUses()) return false;
     if (!APPrepareLevelShuffle(worldMap)) return false;
     if (!appliedStart && (wm->settings & 0x80000000) && gameplay) {
         SaveFile *file = GetSaveFile();
@@ -267,6 +342,15 @@ extern "C" void APRestoreLevelFacts(SaveBlock *save) {
             if (APHasEvent(base + coin)) known |= 1U << coin;
         if ((level.flags & 16) && APHasEvent(base + 3)) known |= 16;
         if ((level.flags & 32) && APHasEvent(base + 4)) known |= 32;
+        // A failed/abandoned house must remain available. Native music houses
+        // use BEAT_LEVEL even after a failure, so only our success event counts.
+        if (level.house) {
+            if (APHasEvent(base + 5) || (save->GetLevelCondition(level.world, level.level) & 0x400)) known |= COND_NORMAL | 0x400;
+            else if (save->GetLevelCondition(level.world, level.level) & 0x30) {
+                save->UnsetLevelCondition(level.world, level.level, 0x30);
+                restored = true;
+            }
+        }
         u32 missing = known & ~save->GetLevelCondition(level.world, level.level);
         if (missing) { save->SetLevelCondition(level.world, level.level, missing); restored = true; }
     }
@@ -344,7 +428,21 @@ extern "C" void APRefreshAllMapMarkers() {
 // Vanilla hub labels depend on beating a previous world's boss. AP uses the
 // world-access branch gates instead, including starts in a later world.
 bool APUseWorldAccess() { return gameplay; }
+bool APYoshiHouseEnabled() { return gameplay && (apSettings.flags & 131072); }
 bool APExtendedHub() { return gameplay && (apSettings.flags & 1024); }
+
+static bool APOpenSecretAllowed(int map,int path) {
+    for (int i=0;i<AP_OPEN_DEPENDENCY_COUNT;++i) {
+        const APOpenDependency &dep=apOpenDependencies[i];
+        if (dep.map!=map || dep.path!=path) continue;
+        for (int t=0;t<dep.count;++t) {
+            const APOpenTerm &term=apOpenTerms[dep.first+t];
+            if ((events.pathsLow&term.low)==term.low && (events.pathsHigh&term.high)==term.high) return true;
+        }
+        return false;
+    }
+    return true;
+}
 
 void APApplyMapRights(dKPLayer_s *layer, u8 *availability, int map) {
     if (!gameplay || !layer) return;
@@ -362,9 +460,14 @@ void APApplyMapRights(dKPLayer_s *layer, u8 *availability, int map) {
     if ((apSettings.flags & 256) && map != 13) {
         for (int i = 0; i < AP_OPEN_ROUTE_COUNT; ++i) {
             const APOpenRoute &route = apOpenRoutes[i];
-            if (route.map != map || route.path >= layer->pathCount
-                || (events.pathsLow & route.low) != route.low || (events.pathsHigh & route.high) != route.high) continue;
+            if (route.map != map || route.path >= layer->pathCount) continue;
             dKPPath_s *path = layer->paths[route.path];
+            // Secret side branches cannot open backwards from their far end.
+            if (!APOpenSecretAllowed(map,route.path)) {
+                path->isAvailable=dKPPath_s::NOT_AVAILABLE;
+                availability[route.path]=0;path->setLayerAlpha(0);continue;
+            }
+            if ((events.pathsLow & route.low) != route.low || (events.pathsHigh & route.high) != route.high) continue;
             path->isAvailable = dKPPath_s::ALWAYS_AVAILABLE;
             availability[route.path] = path->isAvailable;
             path->setLayerAlpha(255);
@@ -416,6 +519,22 @@ void APApplyMapRights(dKPLayer_s *layer, u8 *availability, int map) {
             availability[route.path] = path->isAvailable;
             path->setLayerAlpha(255);
         }
+    }
+    if (APYoshiHouseEnabled() && map==0) {
+        for (int i=1;i<=3 && i<layer->pathCount;++i) {
+            bool available=APPathAllowed(323);
+            layer->paths[i]->isAvailable=available?dKPPath_s::ALWAYS_AVAILABLE:dKPPath_s::NOT_AVAILABLE;
+            availability[i]=layer->paths[i]->isAvailable;layer->paths[i]->setLayerAlpha(available?255:0);
+        }
+    }
+    // Native return routes to the previous world are not the free hub exits.
+    // Keep route-item/native requirements, and additionally require that world.
+    int returnPath=map==6?6:(map==9?16:-1),returnBit=map==6?6:1;
+    if (returnPath>=0 && returnPath<layer->pathCount) {
+        dKPPath_s *path=layer->paths[returnPath];
+        bool available=path->isAvailable && APPathAllowed(returnBit);
+        path->isAvailable=available?dKPPath_s::ALWAYS_AVAILABLE:dKPPath_s::NOT_AVAILABLE;
+        availability[returnPath]=path->isAvailable;path->setLayerAlpha(available?255:0);
     }
 }
 
@@ -491,6 +610,7 @@ extern "C" bool APAddedPipeCameraPosition(dWMPathManager_c *manager, int map, fl
 
 extern "C" u64 APTileInfoOriginal(void *bg, u16 x, u16 y, u8 layer);
 extern "C" bool APCaveMask();
+extern "C" u16 *APForegroundTile(void*, int, int, int, int*, bool);
 extern "C" u64 APHiddenWallTile(void *bg, u32 x, u32 y, u32 layer, u32 type, u32 kind) {
     u64 native = ((u64)type << 32) | kind;
     if (!gameplay || !APInCourse() || !(apSettings.flags & 32768) || APAllowed(39)
@@ -499,8 +619,10 @@ extern "C" u64 APHiddenWallTile(void *bg, u32 x, u32 y, u32 layer, u32 type, u32
     // concealing foreground; only its solid tiles become ordinary collision.
     int area = GetAreaNum();
     if (area < 0 || area >= 4 || !((void**)((u8*)BGDatClass + 0x34 + area*12))[2]) return native;
-    u64 foreground = APTileInfoOriginal(bg, x, y, 2);
-    if ((u32)(foreground >> 32) & 1) native |= (u64)1 << 32;
+    u16 *foreground=APForegroundTile(bg,x,y,2,0,false);
+    // Edge tiles can have no collision flag but still conceal the entrance.
+    // Block the visible L0 boundary itself instead of its first solid interior.
+    if (foreground && *foreground && *foreground!=0xFFFF) native |= (u64)1 << 32;
     return native;
 }
 
@@ -590,7 +712,29 @@ extern "C" void APBeforePlayerWrap(void *actor, int status) {
     if ((low && forward < 0) || (!low && forward > 0)) forward = 0;
 }
 
+extern "C" void APHandleLocalPowerup(bool allowed) {
+    if (!allowed || !gameplay || !APInCourse()) return;
+    u32 commit=events.localCommit;
+    barrier();
+    u32 power=events.localPowerup;
+    barrier();
+    if (!commit || commit==events.localAck || commit!=events.localCommit) return;
+    if (power>8) {events.localResult=2;barrier();events.localAck=commit;return;}
+    void *actor=GetSpecificPlayerActor(0);
+    if (!APTrapPlayerReady(actor) || !APTrapClockRunning()) return;
+    // Deliberate local test override, independent of AP ownership/history.
+    if (power==8) APSetStar(actor,0,660);
+    else {
+        APEndStar(actor);
+        if (*(u32*)((u8*)actor+0x1090)!=power && !dAcPy_c__ChangePowerupWithAnimation(actor,power)) return;
+    }
+    events.localResult=1;
+    barrier();
+    events.localAck=commit;
+}
+
 void APHandleInbox(bool allowed, bool inCourse) {
+    APHandleLocalPowerup(allowed && inCourse);
     if (!allowed) return;
     u32 commit = gAPMailbox.commit;
     barrier();

@@ -44,6 +44,10 @@ def main():
     (kamek / "src/archipelago/ap_expansion_data.h").write_text(expansion)
     header = "#define AP_BUILD_BYTES {" + ",".join(str(value) for value in build_id) + "}\n"
     (kamek / "src/archipelago/ap_build.h").write_text(header)
+    credits = (source / 'Kamek/creditsMgr.yaml').read_text()
+    if credits.count("target_func: 'AutoScrollInjector'") != 1:
+        raise RuntimeError('Native camera centre integration changed')
+    (kamek / 'creditsMgr.yaml').write_text(credits.replace("target_func: 'AutoScrollInjector'",'target_func: APHookStableScroll'))
     original = (source / "Kamek/src/koopatlas/core.cpp").read_text()
     marker = "\tif (!canDoStuff()) return true;"
     if original.count(marker) != 1:
@@ -55,7 +59,7 @@ def main():
     (kamek / "archipelago.yaml").write_text(yaml.safe_dump(dict(
         source_files=["../src/archipelago/ap_main.cpp", "../src/archipelago/ap_hooks.S"], hooks=hooks), sort_keys=False))
     # Add only documented PAL symbols; makeGame's existing address mapper produces all variants.
-    symbols.update(APCaveMask=0x800CD3B0)
+    symbols.update(APCaveMask=0x800CD3B0, APForegroundTile=0x80077520)
     symbols.update(APLoopType=0x8042A4E8, APWrapLeft=0x800789A0, APWrapRight=0x80078B40)
     symbols.update(APStartInfo=0x80315E90, APStageFlags=0x8042A4E0, APCollectionCoins=0x803744B0,
                    APPlayerIsStatus=0x80056CF0, APSetTimer=0x800E3A00, APIncCoin=0x80060250,
@@ -108,6 +112,16 @@ def main():
     camera_source = 'extern "C" bool APAddedPipeCameraPosition(class dWMPathManager_c*, int, float*, float*);\n' + camera_source.replace(
         marker_camera, '\t} else if (APAddedPipeCameraPosition(&dScKoopatlas_c::instance->pathManager, dScKoopatlas_c::instance->currentMapID, &currentX, &currentY)) {\n\t\t// Keep Sky City scenery fixed while using its added cloud-platform pipe.\n' + marker_camera)
     (kamek / "src/koopatlas/camera.cpp").write_text(camera_source)
+    music_source = (source / "Kamek/src/music.cpp").read_text()
+    music_marker = 'extern "C" u8 after_course_getMusicForZone(u8 realThemeID) {'
+    if music_source.count(music_marker) != 1:
+        raise RuntimeError('Per-use music integration marker changed')
+    music_source = 'extern "C" const char *APMusicForUse(unsigned int,const void*);\n' + music_source.replace(
+        music_marker, 'extern "C" u8 after_course_getMusicForZone(u8 realThemeID, const void *zone) {\n'
+        '\tstatic const char *lastUse=0;\n\tconst char *use=APMusicForUse(realThemeID,zone);\n'
+        '\tif (use) {\n\t\tif (!lastUse || strcmp(lastUse,use)) { Hijackers[0].currentCustomTheme=0;lastUse=use; }\n'
+        '\t\treturn hijackMusicWithSongName(use,254,true,2,1,0);\n\t}\n\tlastUse=0;')
+    (kamek / "src/music.cpp").write_text(music_source)
     path_source = (source / "Kamek/src/koopatlas/pathmanager.cpp").read_text()
     marker = '\tSpammyReport("UNLOCKING PATHS: All complete @ %p\\n", in);'
     if path_source.count(marker) != 1:
@@ -167,7 +181,7 @@ def main():
     hud = '#include "koopatlas/core.h"\nextern dLevelInfo_c::entry_s *APPhysicalLevelEntry(dLevelInfo_c::entry_s*);\n' + hud.replace(
         marker_number, 'dLevelInfo_c::entry_s *physicalEntry = APPhysicalLevelEntry(infEntry);\n\tgetNewerLevelNumberString(physicalEntry->displayWorld, physicalEntry->displayLevel, levelNumber);')
     (kamek / "src/koopatlas/hud.cpp").write_text(hud)
-    camera = (source / 'Kamek/src/koopatlas/camera.cpp').read_text()
+    camera = (kamek / 'src/koopatlas/camera.cpp').read_text()
     camera = camera.replace('currentX = 2040.0f;', 'currentX = APExtendedHub() ? 2400.0f : 2040.0f;')
     camera = camera.replace('zoomLevel = 3.4f;', 'zoomLevel = APExtendedHub() ? 6.0f : 3.4f;')
     (kamek / 'src/koopatlas/camera.cpp').write_text('extern bool APExtendedHub();\n' + camera)
@@ -205,6 +219,10 @@ def main():
         raise RuntimeError("Challenge integration marker changed")
     (kamek / "src/challengeStar.cpp").write_text('extern void APRecordHouse();\n' + challenge.replace(
         marker, marker + "\n\t\tAPRecordHouse();"))
+    music_house = (source / 'Kamek/src/bonusRoom.cpp').read_text()
+    marker_win = 'void dSingAlong::beginState_Win() {'
+    if music_house.count(marker_win) != 1: raise RuntimeError('Music house completion integration changed')
+    (kamek / 'src/bonusRoom.cpp').write_text('extern void APRecordHouse();\n' + music_house.replace(marker_win,marker_win+'\n\tAPRecordHouse();'))
     glue = (source / "Kamek/src/sceneGlue.cpp").read_text()
     marker = 'extern "C" void EnterOpeningLevel() {'
     if glue.count(marker) != 1:
@@ -254,8 +272,9 @@ def main():
     manifest = {"protocol_version": 1, "build_id": build_id.hex(), "upstream_commit": expected,
                 # Schema 2 defaults still expose the same 788 checks. The extra
                 # thirty rings are opt-in, so existing 0.3.0 seeds retain identity.
-                "compatible_seed_builds": ["16a41e834810efa049e0e3e2ee7c694e", "9e58880d0fb52b4b8743548952e7972e", "a0a0bc10b385e52e6489562b4e8ae9d4", "0821cd3aae25e696449150778c356639", "82a59f3e5b7be1305d2a206f5dd240cd", "927ebbf32f69eba81e0f4e9380398a03", "fb3e7dd8867ae6dc903999003d0e138e", "a4958a5a0009611052d3c14258fd30a8", "caa7a4adbdc1abab00e3dafb2e551746", "ea2c9595250aae7a6e743a700f78bfa2", "5390126fe1b2084031829606ccebdad1", "3fad2397019aa8a12c21f4849568ec32", "7abe249c51dcb90125ad359e50a60d2d", "2a005bfb0799d1dd714de447149195a8", "fdb9c061e868a18ba670a001873a8496", "22e5514a2c50cc643af7c20abbd677e5", "8c2d57f23303effc6cbdca9db3247b9a", "56ebab77730cdc2aa64ba9e3f82a4aee", "e97132a8d23f7803258587615c5b69c5", "802ee176885bc070ea25ede618b9d710", "c46e6ea7a04c539a27dd711e72471d75", "3da8031fa6171be4bfb4cf30b14c9553", "d11b2f9261138471ed05e9a441e08619", "3c84dc32ac19a2a7ad24ff9bd77d13ca",
-                                           "bcf989a3a1a73c556d55c262ad997667", "58acb31d8f47b7d3e974a5666ee4193a"],
+                "compatible_seed_builds": ["c04039f70531744d05849dbcd305c0bc", "16a41e834810efa049e0e3e2ee7c694e", "9e58880d0fb52b4b8743548952e7972e", "a0a0bc10b385e52e6489562b4e8ae9d4", "0821cd3aae25e696449150778c356639", "82a59f3e5b7be1305d2a206f5dd240cd", "927ebbf32f69eba81e0f4e9380398a03", "fb3e7dd8867ae6dc903999003d0e138e", "a4958a5a0009611052d3c14258fd30a8", "caa7a4adbdc1abab00e3dafb2e551746", "ea2c9595250aae7a6e743a700f78bfa2", "5390126fe1b2084031829606ccebdad1", "3fad2397019aa8a12c21f4849568ec32", "7abe249c51dcb90125ad359e50a60d2d", "2a005bfb0799d1dd714de447149195a8", "fdb9c061e868a18ba670a001873a8496", "22e5514a2c50cc643af7c20abbd677e5", "8c2d57f23303effc6cbdca9db3247b9a", "56ebab77730cdc2aa64ba9e3f82a4aee", "e97132a8d23f7803258587615c5b69c5", "802ee176885bc070ea25ede618b9d710", "c46e6ea7a04c539a27dd711e72471d75", "3da8031fa6171be4bfb4cf30b14c9553", "d11b2f9261138471ed05e9a441e08619", "3c84dc32ac19a2a7ad24ff9bd77d13ca",
+                                           "bcf989a3a1a73c556d55c262ad997667", "58acb31d8f47b7d3e974a5666ee4193a", "b874777364a56653efa5ad789398b77a", "14ec8da253b9d009eef5d26e5b0b0b73", "597136e9599dd7a9695b1bebf25324ec"],
+                "compatible_native_builds": ["597136e9599dd7a9695b1bebf25324ec"],
                 "status": "experimental; compiled, not Dolphin validated", "files": {
                     name: hashlib.sha256((output / name).read_bytes()).hexdigest() for name in binary_names}}
     bundle = ROOT / "game_patch/newer_ap_code.zip"

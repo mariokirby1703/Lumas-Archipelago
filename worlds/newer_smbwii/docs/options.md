@@ -1,4 +1,4 @@
-# Options (0.12.4)
+# Options (0.12.9)
 
 Options Creator uses these categories. Optional movement/interactable/entrance/checkpoint locks default to on.
 Super Mushroom, DeathLink and the thirty-ring option default to off. New generation is always gameplay;
@@ -26,6 +26,9 @@ an Unlock suffix. Item IDs are unchanged.
 - challenge_red_ring_sanity: **Dragonride Firesea Red Rings**, included only if
   red_ring_sanity is also on.
 - checkpoint_sanity: each distinct checkpoint touch.
+- challenge_house_sanity: eight mini-star houses, all stars in one successful run (default on).
+- music_house_sanity: eleven music houses, all four songs correct in one run (default on).
+- yoshi_house_pipe_sanity: the four coloured Yoshi House pipe entries (default on).
 - shop_sanity: six one-time AP purchases per shop, paid with AP Star Coins.
 - flagpole_tip_sanity: separate checks for earning the native 1-Up at normal and
   secret goal flagpoles (105 normal and 17 secret, default on).
@@ -62,14 +65,30 @@ legacy seeds. The hub's world entrance branches still require World Access.
 Route names refer to physical map slots independently of Level Shuffle, e.g.
 `3-Airship to 4-1 Path`. Secret names include the full course label, e.g.
 `1-8 Switch Shift Grove - Secret Exit Path`. Generation verifies enough locations are
-enabled for required items/shop currency. Reachability logic remains absent.
-All fourteen worlds have Access items and blue hub pipes. World 7 enters at 7-4.
+enabled for required items/shop currency. Individual path/check reachability remains incomplete.
+All fourteen worlds have world-named Travel Pass items and blue hub pipes,
+e.g. `Yoshi's Island Travel Pass`. IDs are unchanged. World 7 enters at 7-4.
+New seeds always include `1-1 to 1-Yoshi Path`; it opens that route without a
+1-1 clear in every progression mode. Each coloured Yoshi House pipe requires its
+matching Switch Palace. House retry behavior does not depend on sanity toggles:
+failed/abandoned attempts do not consume the house. Success is persisted locally.
+Open World keeps the 6-7/6-8/E-1 secret branch behind 6-6's Secret Exit Path.
 
 level_shuffle defaults to on. All 130 eligible courses mix, including towers,
 castles, bosses and all four switch palaces. Challenge/Toad houses, shops, Yoshi's House and World 8
 Bowser's Castle and Bowser's Keep finale stay fixed. Map slot numbers stay physical; names show the assigned
 course. AP locations retain original course names/numbers and hints include the
-destination map slot. There is no reachability logic yet.
+destination map slot. World-access rules use that physical destination world,
+not the course's original world. Fixed shops and houses use their own world.
+
+World-access logic is always enabled for newly generated seeds. Each world's
+checks require its Travel Pass; the starting world's pass is precollected.
+A random placement ranking starts with the selected starting world. World passes
+placed in Newer slots must advance to a higher rank, preventing self-locks and
+mutual access cycles even with minimal accessibility. Rank one must be placed
+in a starting-world check in solo play. Remote placement in multiworld remains
+supported. This is placement ordering, not a forced in-game travel order.
+Movement, power-up, path and individual-check requirements remain unmodeled.
 
 ## Traps
 
@@ -131,3 +150,19 @@ World Progression canonical YAML values are `progressive` (0),
 `open` spellings remain aliases. Path Unlock Items needs only the matching AP
 route items, never a source clear. Cleared levels do not bypass missing items.
 Paths reveal live when the map is idle; moving Mario defers refresh until safe.
+
+Music Shuffle assigns balanced choices per stage zone (including boss arenas),
+with independent normal/hurry streams. Repeated original underground or boss
+music no longer forces those uses to share their random replacement. Existing
+UI/map shuffling remains. Both Red Ring Sanity and Dragonride Firesea Red Rings
+must be on for the thirty permanent-ring touch checks to be sent.
+
+Autoscroller moves at 1.0 world units/frame horizontally and 0.5 vertically.
+Power-up demos hold the scrolling position, and Bowser's Keep area 1, zone 1's
+downward section pauses the trap until an eligible zone is entered again.
+
+0.12.8 preserves secret-side-branch prerequisites in Open World even for roads
+unlocked by a normal exit of the secret-only level (including A-A, 6-A and 2-A).
+Music Shuffle reuses one assignment per original course/theme across room visits.
+Different native themes, such as a separate boss arena, still shuffle separately;
+normal/hurry selections remain independent. No extra YAML option is needed.

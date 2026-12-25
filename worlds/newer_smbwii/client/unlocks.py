@@ -1,7 +1,7 @@
 """Exact local debug-command names and aliases; never send synthetic AP items."""
 import shlex
 
-from ..Items import UNLOCKS, UNLOCK_BITS
+from ..Items import UNLOCKS, UNLOCK_BITS, PATH_ITEMS, PATH_BITS, PATH_BIT_COUNT, MAP_DATA
 
 
 def normalize(value):
@@ -39,3 +39,51 @@ def parse_unlocks(text):
     if code is None:
         raise ValueError("Unknown unlock. Use /unlocks for names; e.g. /give Run or /remove Super Mushroom.")
     return 1 << UNLOCK_BITS[code], next(name for name, value in UNLOCKS.items() if value == code)
+
+
+ABILITY_BUNDLES = {
+    "powerups": sum(1 << i for i in range(8)),
+    "movements": sum(1 << i for i in (*range(8, 25), 36)),
+    "interactables": sum(1 << i for i in (*range(25, 32), 35, 37)),
+    "entrances": sum(1 << i for i in (32, 33, 38, 39)),
+    "switches": sum(1 << i for i in range(25, 32)),
+    "yoshi abilities": sum(1 << i for i in range(22, 25)),
+}
+WORLD_MASK = sum(1 << i for i, row in enumerate(MAP_DATA["rights"]) if row["kind"] == "world")
+PATH_NAMES = {normalize(name): 1 << PATH_BITS[code] for name, code in PATH_ITEMS.items()}
+for bit, row in enumerate(MAP_DATA["rights"]):
+    if row["kind"] == "world":
+        number = str(row["world"]) if row["world"] <= 9 else chr(ord("A") + row["world"] - 10)
+        for alias in (f"world {number}", f"world {number} access"):
+            PATH_NAMES[normalize(alias)] = 1 << bit
+
+
+def parse_overrides(text):
+    """Return ability mask, path/world mask and label for local commands."""
+    key = normalize(text.strip().strip('"'))
+    aliases = {"power ups": "powerups", "powerup": "powerups", "movement": "movements",
+               "abilities": "movements", "world": "worlds", "path": "paths", "entrance": "entrances"}
+    key = aliases.get(key, key)
+    if key in ABILITY_BUNDLES:
+        return ABILITY_BUNDLES[key], 0, key
+    if key in ("all", "alles"):
+        return (1 << len(UNLOCKS)) - 1, (1 << PATH_BIT_COUNT) - 1, "all unlocks and routes"
+    if key == "worlds":
+        return 0, WORLD_MASK, "all worlds"
+    if key == "paths":
+        return 0, ((1 << PATH_BIT_COUNT) - 1) & ~WORLD_MASK, "all paths"
+    if key in PATH_NAMES:
+        return 0, PATH_NAMES[key], text.strip()
+    mask, label = parse_unlocks(text)
+    return mask, 0, label
+
+
+POWERUP_FORMS = {"small": 0, "mushroom": 1, "fire": 2, "mini": 3,
+                 "propeller": 4, "penguin": 5, "ice": 6, "hammer": 7, "star": 8}
+
+
+def parse_powerup(text):
+    key = normalize(text)
+    if key not in POWERUP_FORMS:
+        raise ValueError("Use /set " + ", ".join(POWERUP_FORMS))
+    return POWERUP_FORMS[key]

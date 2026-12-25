@@ -70,6 +70,11 @@ seed again before starting Dolphin. No new seed or save is required.
 7. Connect to your AP room and use native AP save slot 1. Each seed has its own
    save directory. Do not load an old emulator savestate to install new hooks.
 
+Savestates are supported for logic testing: checks and local overrides remain
+synchronized after a restore. For `/set`, update the APWorld, Prepare Seed and
+restart Dolphin once, then create fresh test states with the new handler loaded.
+No new AP seed is required. Previous 0.12.8/0.12.9 states still permit check sync.
+
 Star Coin pickups check and request a native autosave immediately. Gameplay
 receipts work in stages; stage-only traps wait for a playable level. Inventory
 power-ups are stored for the map menu and require their matching unlock to use.
@@ -87,8 +92,9 @@ where supported, but their old item pools/options stay as generated. Use the new
 YAML keys for new generation. Seed creation is user-managed; normal development
 verification does not produce new playable seeds or player patches.
 
-No reachability logic yet: controlled tests may require local /give and /remove
-commands or AP starting inventory. Random starting worlds can produce locked seeds.
+New seeds include coarse world-access logic. Individual path, movement and check
+requirements are not yet modeled, so controlled tests may still need local /give
+and /remove commands or AP starting inventory. Full gameplay completion is not guaranteed.
 Current validation uses Python and compiled PAL2 engine tests, not a complete
 Dolphin playtest of every new feature. See testing.md.
 

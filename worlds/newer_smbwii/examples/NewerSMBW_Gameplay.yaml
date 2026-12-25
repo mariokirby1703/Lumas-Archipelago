@@ -1,6 +1,6 @@
 name: Luma
 game: Newer Super Mario Bros. Wii
-description: "Defeat final Bowser in World 8. No reachability logic yet."
+description: "Defeat final Bowser in World 8. World-access logic only; individual check requirements remain incomplete."
 Newer Super Mario Bros. Wii:
   progression_balancing: 0
   accessibility: minimal
@@ -14,11 +14,14 @@ Newer Super Mario Bros. Wii:
   red_ring_sanity: true
   challenge_red_ring_sanity: false  # 30 Red Rings from Dragonride Firesea
   checkpoint_sanity: true
+  challenge_house_sanity: true
+  music_house_sanity: true
+  yoshi_house_pipe_sanity: true
   shop_sanity: true
   flagpole_tip_sanity: true
   roulette_block_sanity: true
   # World; path/world access items and special power-up locks are always enabled.
-  world_progression: progressive  # progressive / progressive_path_locks / open
+  world_progression: progressive  # progressive / path_unlock_items / open_world
   starting_world: random
   level_shuffle: true
   # Traps: percentage controls total count; frequencies set relative weights.

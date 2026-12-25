@@ -14,9 +14,9 @@
   Star Coin checks in a gameplay seed.
 - **Changed/missing Newer resource:** choose the clean supported v1.30 ZIP again.
   Do not point the importer at an already modified Newer installation.
-- **Interrupted life / journal rollback:** see save_system.md. Keep the journal;
-  never delete it to replay consumables. `/discard_pending` explicitly accepts
-  skipping an ambiguous item.
+- **Savestate / journal rollback:** 0.12.10 resumes automatically. Update the
+  client and keep the seed journal; see save_system.md. `/discard_pending` is
+  only an explicit way to skip a pending receipt, not required for savestates.
 - **Build BLOCKED:** read `local/build-preflight.json` and `build.md`; supplying
   Newer resource binaries does not supply the compiler or its license.
 - **No archive in dist:** run `build_apworld.py`. Game input files must never be

@@ -47,6 +47,12 @@ class Native:
                 self.write(address, self.read(address) | ((target - address) & 0x3FFFFFC))
             else:
                 raise ValueError(f"Unsupported relocation: {kind}")
+        # Engine FPR save/restore stubs are outside the injected payload.
+        for prefix, opcode in (("_savefpr_", 54), ("_restfpr_", 50)):
+            for register in range(14, 32):
+                self.write(self.address(prefix + str(register)), (opcode << 26) | (register << 21)
+                           | (11 << 16) | ((-8 * (32 - register)) & 65535))
+            self.write(self.address(prefix + "31") + 4, 0x4E800020)
         self.cpu.reg_write(reg.UC_PPC_REG_MSR, 0x2000)  # Enable floating point for ABI saves.
         self.intercepts = {}
         self.stops = {STOP}
@@ -527,8 +533,8 @@ def main():
         cases += 1
     cases += 2
     # DeathLink: one common native death hook, pending requests, acknowledgements and echo suppression.
-    assert native.read(events + 8) == 4 and native.read(events + 12) == 4296
-    assert native.read(mailbox + 92) == 4296
+    assert native.read(events + 8) == 5 and native.read(events + 12) == 4312
+    assert native.read(mailbox + 92) == 4312
     native.write(native.address("apSettings") + 16, 16)
     native.cpu.mem_write(native.address("APStartInfo"), b"\0" * 16)
     dead = [False]

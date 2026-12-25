@@ -51,6 +51,54 @@ def shuffled_groups(groups, rng):
         yield from zip(rows, targets)
 
 
+def balanced_uses(uses, streams, rng):
+    """Independent shuffled bags per tempo: no source-theme frequency bias."""
+    bags=[[],[]]
+    for key in sorted(set(uses)):
+        selected=[]
+        for bag in bags:
+            if not bag:
+                bag.extend(streams);rng.shuffle(bag)
+            selected.append(bag.pop())
+        yield key,*selected
+
+
+def prepare_music_uses(root, directory, seed):
+    from .stage_archive import archive_files
+    uses={}
+    for path in sorted((root/'Stages').glob('??-??.arc.LZ')):
+        w,level=(int(v)-1 for v in path.name[:5].split('-'))
+        if not (0<=w<10 and 0<=level<42):continue
+        for name,course in archive_files(path.read_bytes()):
+            if name not in ('course1.bin','course2.bin','course3.bin','course4.bin'):continue
+            area=int(name[6])-1;offset,size=struct.unpack_from('>2I',course,9*8)
+            if size%24 or offset+size>len(course):raise ValueError('Invalid music-use zone table')
+            for pos in range(offset,offset+size,24):
+                if course[pos+22] and course[pos+22]!=134:
+                    key=((w*42+level)*4+area)*64+course[pos+12]
+                    uses[key]=(w*42+level)*256+course[pos+22]
+    streams=[p for p in sorted((root/'Music').glob('*.er'))
+             if not re.fullmatch(r'map\d+',p.stem) and p.stem not in NON_BACKGROUND_CUSTOM
+             and is_looping(p.read_bytes()[:512]) and channels(p.read_bytes()[:512])==2]
+    if not streams or not uses:raise ValueError('No eligible background music uses or streams')
+    # Re-entering another zone with the same authored course theme must reuse
+    # its song, including bonus-room returns. Boss/different themes stay distinct.
+    groups={};mappings=[]
+    for i,(group,normal,hurry) in enumerate(balanced_uses(uses.values(),streams,random.Random(str(seed)+':music-uses-v2-course-themes'))):
+        alias=f'APU{i:06d}'
+        groups[group]=(alias,normal,hurry)
+        mappings.extend((('/Sound/new/'+alias+'.er',normal),('/Sound/new/'+alias+'_F.er',hurry)))
+    rows=[];report=[]
+    for key,group in sorted(uses.items()):
+        alias,normal,hurry=groups[group]
+        rows.append(struct.pack('>I20s',key,alias.encode()))
+        report.append(dict(key=key,group=group,alias=alias,normal=normal.name,hurry=hurry.name))
+    path=directory/'APMusic.bin';path.write_bytes(struct.pack('>8sII',b'APMUS001',1,len(rows))+b''.join(rows))
+    (directory/'music-uses.json').write_text(json.dumps(report,indent=2)+'\n')
+    mappings.append(('/NewerRes/APMusic.bin',path))
+    return mappings
+
+
 def prepare_music(resources, directory, seed):
     root = Path(resources) / "NewerSMBW"
     music = root / "Music"
@@ -110,4 +158,5 @@ def prepare_music(resources, directory, seed):
     path.write_bytes(updated)
     mappings.append(("/NewerRes/MapADPCMInfo.bin", path))
     (directory / "music-permutation.json").write_text(json.dumps(report, indent=2)+"\n")
+    mappings.extend(prepare_music_uses(root,directory,seed))
     return mappings

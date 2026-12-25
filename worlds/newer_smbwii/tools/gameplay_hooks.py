@@ -61,6 +61,27 @@ def generate(root):
     asm += ['.global APTileInfoOriginal', 'APTileInfoOriginal:', 'stwu r1,-48(r1)', 'b APTileInfoContinue']
     hook('HiddenWalls', 0x80077650, 'APHookHiddenWalls')
 
+    # Native red-ring contact has just returned its hit-test result. Reject a
+    # locked ring before sound/state/event changes; permanent event rings never
+    # reach the timed-event routine or the eighth-red-coin branch.
+    symbols['APRingTouchContinue'] = 0x80A9321C
+    asm += ['.global APHookRingTouch', '.extern APRingTouchContinue', '.extern APRedRingTouch', 'APHookRingTouch:'] + save()
+    asm += ['lwz r3,24(r1)', 'cmpwi r3,0', 'beq APRingTouchDone', 'mr r3,r27', 'bl APRedRingTouch', 'stw r3,24(r1)', 'APRingTouchDone:']
+    asm += restore() + ['cmpwi r3,0', 'b APRingTouchContinue']
+    hook('RingTouch', 0x80A93218, 'APHookRingTouch')
+
+    # Capture the requested zone's entry ID before the native music-byte load.
+    # Do not use the player's previous zone during a transition, or clobber r0
+    # containing the native caller's pending LR restore.
+    symbols['APMusicZoneContinue']=0x8008E5DC
+    asm += ['.global APHookMusicZone', '.extern APMusicZoneContinue', 'APHookMusicZone:',
+            'mr r4,r3', 'lbz r3,22(r3)', 'b APMusicZoneContinue']
+    hook('MusicZone',0x8008E5D8,'APHookMusicZone')
+
+    asm += ['.global APHookStableScroll', '.extern APApplyTrapCamera', '.extern AutoScrollInjector', 'APHookStableScroll:'] + save()
+    asm += ['bl APApplyTrapCamera', 'cmpwi r3,0', 'beq APStableScrollNative']
+    asm += restore() + ['blr', 'APStableScrollNative:'] + restore() + ['b AutoScrollInjector']
+
     # Native calcScroll receives BG, player-position reference and camera index.
     # Keep the substituted vector alive on our stack across the original call.
     symbols['APNativeScrollContinue'] = 0x8007A6C4
@@ -130,10 +151,10 @@ def location_header(root):
     levels = [row for row in levels if row["level_slot"] < 42]
     text = "struct APLevel { int world, level, flags, house; };\nstatic const APLevel apLevels[] = {\n"
     text += "".join("{%d,%d,%d,%d},\n" % (r["world_slot"], r["level_slot"],
-        r["flags"] | (32 if (r['world_slot'], r['level_slot']) in secret_courses else 0), r["display_level"] == 38) for r in levels)
+        r["flags"] | (32 if (r['world_slot'], r['level_slot']) in secret_courses else 0), (1 if r["display_level"] == 38 else 2 if r["display_level"] == 36 else 0)) for r in levels)
     text += f"}};\n#define AP_LEVEL_COUNT {len(levels)}\n"
-    text += "struct APRing { int world, level, area, x, y, set, index; };\nstatic const APRing apRings[] = {\n"
-    text += "".join("{%d,%d,%d,%d,%d,%d,%d},\n" % tuple(r[k] for k in ("world", "level", "area", "x", "y", "set", "index")) for r in rings)
+    text += "struct APRing { int world, level, area, x, y, set, index, event; };\nstatic const APRing apRings[] = {\n"
+    text += "".join("{%d,%d,%d,%d,%d,%d,%d,%d},\n" % tuple(r[k] for k in ("world", "level", "area", "x", "y", "set", "index", "event")) for r in rings)
     bowser = next(row for row in levels if row["display_world"] == 8 and row["name"] == "Bowser's Keep")
     w, level = bowser["world_slot"], bowser["level_slot"]
     return (text + f"}};\n#define AP_RING_COUNT {len(rings)}\n"
@@ -152,7 +173,7 @@ def expansion_header(root):
     text += "struct APPathRule { int map, path, bit; };\nstatic const APPathRule apPathRules[] = {\n"
     text += "".join("{%d,%d,%d},\n" % (p["map"], p["path"], p["bit"]) for p in paths)
     regular = json.loads((root / 'data/legacy_regular_paths.json').read_text(encoding='utf-8'))
-    text += f"}};\n#define AP_PATH_RULE_COUNT {len(paths)}\n#define AP_PATH_RIGHT_COUNT {len(maps['rights']) + len(regular)}\n"
+    text += f"}};\n#define AP_PATH_RULE_COUNT {len(paths)}\n#define AP_PATH_RIGHT_COUNT {max(324, len(maps['rights']) + len(regular))}\n"
     text += 'static const APPathRule apRegularPathRules[] = {\n'
     rules = [(row['map'], path, len(maps['rights']) + i) for i, row in enumerate(regular) for path in row['paths']]
     text += ''.join('{%d,%d,%d},\n' % rule for rule in rules)
@@ -174,6 +195,16 @@ def expansion_header(root):
     text += 'struct APOpenRoute { int map, path; unsigned int low, high; };\nstatic const APOpenRoute apOpenRoutes[] = {\n'
     text += ''.join('{%d,%d,%dU,%dU},\n' % (p['map'],p['path'],p['mask']&0xffffffff,p['mask']>>32) for p in maps['open_routes'])
     text += f'}};\n#define AP_OPEN_ROUTE_COUNT {len(maps["open_routes"])}\n'
+    dependencies=json.loads((root/'data/open_dependencies.json').read_text())
+    terms=[mask for row in dependencies for mask in row['terms']]
+    text += 'struct APOpenTerm { unsigned int low,high; };\nstatic const APOpenTerm apOpenTerms[] = {\n'
+    text += ''.join('{%dU,%dU},\n'%(mask&0xffffffff,mask>>32) for mask in terms)+'};\n'
+    text += 'struct APOpenDependency { int map,path,first,count; };\nstatic const APOpenDependency apOpenDependencies[] = {\n'
+    offset=0
+    for row in dependencies:
+        text += '{%d,%d,%d,%d},\n'%(row['map'],row['path'],offset,len(row['terms']))
+        offset+=len(row['terms'])
+    text += f'}};\n#define AP_OPEN_DEPENDENCY_COUNT {len(dependencies)}\n'
     text += "struct APBlueRoute { int map, path, world, level, bit; };\nstatic const APBlueRoute apBlueRoutes[] = {\n"
     text += "".join("{%d,%d,%d,%d,%d},\n" % tuple(p[k] for k in ('map','path','world','level','bit')) for p in maps['blue_routes'])
     text += f"}};\n#define AP_BLUE_ROUTE_COUNT {len(maps['blue_routes'])}\n"

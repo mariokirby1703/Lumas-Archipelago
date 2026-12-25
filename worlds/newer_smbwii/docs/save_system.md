@@ -1,4 +1,24 @@
-# Star Coin persistence (0.3.1)
+# Saves and savestates (0.12.10)
+
+Savestate loads no longer stop item/check synchronization. The client recognizes
+backward native receipt/frame/sequence counters and returns to a previously seen
+game session. Confirmed checks, AP ownership/currency and local give/remove
+overrides remain durable. Checks observed after the restore continue to be sent.
+The loaded player position and physical level state remain under Dolphin's control;
+already sent checks cannot be undone or awarded a second time on the AP server.
+
+Receipts absent from restored RAM are delivered again using their original AP
+indices, while unlock/path/currency runs are acknowledged together after absolute
+state sync. No synthetic AP items are created. A normal new game process retains
+the completed cursor; only an interrupted pending delivery is rebound for retry.
+This remains a testing-oriented recovery scheme, not exactly-once persistence
+across arbitrary crashes of the native save writer. Keep the seed's journal.
+
+States containing the previous 0.12.8/0.12.9 native build are accepted for sync.
+Different seeds/slots and unrecognized builds remain rejected. `/set` needs the
+new native handler, so make fresh test states after installing its game code.
+
+## Star Coin persistence (0.3.1)
 
 Actual pickups immediately set their native SaveBlock coin bit and start a normal
 native asynchronous save through Newer's save API. No clear, exit or manual save
@@ -12,8 +32,8 @@ server connectivity is not required for retaining observed checks. Give a native
 save write time to finish before terminating Dolphin. An abrupt kill during a
 write is not a guaranteed durable save.
 
-Consumable item recovery still follows the intent/ack journal described below;
-this pickup fix does not add crash-safe replay of previously acknowledged filler.
+Historical notes below describe the earlier refusal-based recovery policy;
+the 0.12.10 savestate behavior above supersedes it.
 
 ---
 

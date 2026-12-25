@@ -2,7 +2,7 @@
 import struct
 import time
 
-from ..protocol import MAGIC, SIZE, decode_snapshot, EVENT_SIZE, EXTENDED_EVENT_SIZE, EXTRA_PATH_WORDS, path_locks_enabled
+from ..protocol import MAGIC, SIZE, decode_snapshot, EVENT_SIZE, EXTENDED_EVENT_SIZE, DEBUG_EVENT_SIZE, EXTRA_PATH_WORDS, path_locks_enabled
 
 
 class GameNotReady(ValueError):
@@ -42,19 +42,25 @@ class GameMemory:
         self.unlock_mask = None
         self.progression_request = None
 
+    def invalidate_sync(self):
+        self.progression_request = None
+        self.unlock_session = None
+
     def read_at(self, address):
         first = bytes(self.engine.read_bytes(address, SIZE))
+        if len(first) == SIZE and first[:8] == MAGIC and struct.unpack_from('>I', first, 52)[0] & 1:
+            raise GameNotReady('Game snapshot changed while reading; retrying.')
         snapshot = decode_snapshot(first, self.manifest)
         sequence = bytes(self.engine.read_bytes(address + 52, 4))
         if sequence != first[52:56]:
             raise GameNotReady("Game snapshot changed while reading; retrying.")
         if self.manifest["slot_data"]["mode"] == "gameplay":
             pointer, size = snapshot["events_address"], snapshot["events_size"]
-            if size not in (EVENT_SIZE, EXTENDED_EVENT_SIZE) or not (0x80000000 <= pointer <= 0x81800000 - size
+            if size not in (EVENT_SIZE, EXTENDED_EVENT_SIZE, DEBUG_EVENT_SIZE) or not (0x80000000 <= pointer <= 0x81800000 - size
                                     or 0x90000000 <= pointer <= 0x94000000 - size) or pointer & 3:
                 raise ValueError("Invalid gameplay event mailbox.")
             events = bytes(self.engine.read_bytes(pointer, size))
-            if events[:16] != struct.pack(">8sII", b"NSMWAPE1", 4 if size == EXTENDED_EVENT_SIZE else 3, size):
+            if events[:16] != struct.pack(">8sII", b"NSMWAPE1", {EVENT_SIZE: 3, EXTENDED_EVENT_SIZE: 4, DEBUG_EVENT_SIZE: 5}[size], size):
                 raise ValueError("Invalid gameplay event header.")
             from ..Locations import GAMEPLAY_BASE, LOCATION_INDEX, locations_for_slot
             words = struct.unpack_from(">1024I", events, 16)
@@ -64,7 +70,11 @@ class GameMemory:
             stars, spent, inverse, paths_low, paths_high = struct.unpack_from(">5I", events, 4132)
             snapshot.update(star_coins=stars, spent_star_coins=spent, inverse_frames=inverse,
                             path_unlocks=paths_low | paths_high << 32)
-            snapshot['extended_paths'] = size == EXTENDED_EVENT_SIZE
+            snapshot['extended_paths'] = size >= EXTENDED_EVENT_SIZE
+            snapshot['debug_supported'] = size == DEBUG_EVENT_SIZE
+            if snapshot['debug_supported']:
+                values = struct.unpack_from('>4I', events, EXTENDED_EVENT_SIZE)
+                snapshot.update(set_commit=values[0], set_value=values[1], set_ack=values[2], set_result=values[3])
             if snapshot['extended_paths']:
                 extra = struct.unpack_from('>' + 'I' * EXTRA_PATH_WORDS, events, 4232)
                 snapshot['path_unlocks'] |= sum(word << (64 + i * 32) for i, word in enumerate(extra))
@@ -130,6 +140,8 @@ class GameMemory:
         except (RuntimeError, OSError) as error:
             self.reset_hook()
             raise GameNotReady('Dolphin memory changed; reconnecting automatically.') from error
+        except GameNotReady:
+            raise  # A frame/savestate race does not invalidate the known mailbox.
         except ValueError:
             self.address = None
             raise
@@ -159,7 +171,8 @@ class GameMemory:
         request = (mask, paths, stars, purchases)
         if paths < 0 or paths >> PATH_BIT_COUNT or not 0 <= stars <= 100000 or purchases < 0 or purchases >> 60:
             raise ValueError("Invalid progression snapshot")
-        if getattr(self, "progression_request", None) != request or self.unlock_session != snapshot["session"]:
+        if (getattr(self, "progression_request", None) != request or self.unlock_session != snapshot["session"]
+                or snapshot.get('unlock_commit', self.unlock_commit) != self.unlock_commit):
             current = self.read_at(self.address)
             if current["session"] != snapshot["session"] or current["save_slot"] != 0:
                 raise GameNotReady("Game session changed before unlock delivery.")
@@ -179,6 +192,36 @@ class GameMemory:
             self.progression_request = request
             return False
         return bool(snapshot["unlock_ready"] and snapshot["unlock_ack"] == self.unlock_commit)
+
+    def set_powerup(self, request, snapshot):
+        if not snapshot.get('debug_supported'):
+            raise GameNotReady('/set needs updated game code: Prepare Seed and restart Dolphin once. Older savestates still support check sync.')
+        value = request['value']
+        if type(value) is not int or not 0 <= value <= 8:
+            raise ValueError('Invalid local power-up')
+        if self.address is None or not snapshot['live'] or snapshot['state'] != 2:
+            return False
+        current = self.read_at(self.address)
+        if current['session'] != snapshot['session'] or current['save_slot'] != 0:
+            raise GameNotReady('Game changed before local power-up delivery; retrying.')
+        if not current.get('debug_supported'):
+            raise GameNotReady('The loaded savestate contains older code; /set needs a state made after the game-code update.')
+        if current['state'] != 2:
+            return False
+        token = request.get('token') if request.get('session') == current['session'] else None
+        if token and current['set_ack'] == token and current['set_value'] == value:
+            if current['set_result'] != 1:
+                raise ValueError('Game rejected the local power-up command')
+            return True
+        if token and current['set_commit'] == token and current['set_value'] == value:
+            return False
+        token = (max(current['set_commit'], current['set_ack'], request.get('token', 0)) + 1) & 0xFFFFFFFF or 1
+        pointer = current['events_address'] + EXTENDED_EVENT_SIZE
+        self.engine.write_bytes(pointer, b'\0' * 4)
+        self.engine.write_bytes(pointer + 4, struct.pack('>I', value))
+        self.engine.write_bytes(pointer, struct.pack('>I', token))
+        request.update(token=token, session=current['session'])
+        return False
 
     def request_death_link(self, snapshot):
         if not snapshot["live"] or not self.manifest["slot_data"].get("death_link") or self.address is None:
@@ -200,6 +243,12 @@ class GameMemory:
         current = self.read_at(self.address)
         if current["session"] != pending["session"] or current["state"] not in allowed or current["save_slot"] != 0:
             raise GameNotReady("Game session/save changed before item delivery.")
+        rewound = current['applied'] < snapshot['applied']
+        for field in ('heartbeat', 'sequence'):
+            if field in snapshot and 0 < snapshot[field] - current[field] < 0x80000000:
+                rewound = True
+        if rewound:
+            raise GameNotReady('Savestate changed during item delivery; reconciling on the next poll.')
         # Payload first, commit last. These are the only Dolphin writes.
         self.engine.write_bytes(self.address + 100, struct.pack(">II", pending["index"], pending["item"]))
         self.engine.write_bytes(self.address + 96, struct.pack(">I", pending["index"]))

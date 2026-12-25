@@ -59,47 +59,47 @@
   ],
   "rights": [
     {
-      "name": "World 1 Access",
+      "name": "Yoshi's Island Travel Pass",
       "kind": "world",
       "world": 1
     },
     {
-      "name": "World 2 Access",
+      "name": "Rubble Ruins Travel Pass",
       "kind": "world",
       "world": 2
     },
     {
-      "name": "World 3 Access",
+      "name": "Mushroom Peaks Travel Pass",
       "kind": "world",
       "world": 3
     },
     {
-      "name": "World 4 Access",
+      "name": "Sakura Village Travel Pass",
       "kind": "world",
       "world": 4
     },
     {
-      "name": "World 5 Access",
+      "name": "Freezeflame Glacier Travel Pass",
       "kind": "world",
       "world": 5
     },
     {
-      "name": "World 6 Access",
+      "name": "Pumpkin Boneyard Travel Pass",
       "kind": "world",
       "world": 6
     },
     {
-      "name": "World 7 Access",
+      "name": "Starry Skies Travel Pass",
       "kind": "world",
       "world": 7
     },
     {
-      "name": "World 8 Access",
+      "name": "Koopa Planet Travel Pass",
       "kind": "world",
       "world": 8
     },
     {
-      "name": "World 9 Access",
+      "name": "Special World Travel Pass",
       "kind": "world",
       "world": 9
     },
@@ -266,27 +266,27 @@
       "level": 11
     },
     {
-      "name": "World A Access",
+      "name": "Goldwood Forest Travel Pass",
       "kind": "world",
       "world": 10
     },
     {
-      "name": "World B Access",
+      "name": "Mini-Mega Island Travel Pass",
       "kind": "world",
       "world": 11
     },
     {
-      "name": "World C Access",
+      "name": "Sky City Travel Pass",
       "kind": "world",
       "world": 12
     },
     {
-      "name": "World D Access",
+      "name": "Crystal Caves Travel Pass",
       "kind": "world",
       "world": 13
     },
     {
-      "name": "World E Access",
+      "name": "Bombard Cliffs Travel Pass",
       "kind": "world",
       "world": 14
     }

@@ -46,10 +46,11 @@ class NewerCommandProcessor(ClientCommandProcessor):
         if self.ctx.mode != "gameplay" or self.ctx.journal is None:
             self.output("Prepare a gameplay seed first. Local overrides are bound to that seed/slot.")
             return
-        from .unlocks import parse_unlocks
+        from .unlocks import parse_overrides
         try:
-            mask, label = parse_unlocks(text)
+            mask, paths, label = parse_overrides(text)
             self.ctx.journal.override_unlocks(mask, enabled)
+            self.ctx.journal.override_paths(paths, enabled)
         except ValueError as error:
             self.output(str(error))
             return
@@ -58,13 +59,27 @@ class NewerCommandProcessor(ClientCommandProcessor):
 
     @mark_raw
     def _cmd_give(self, unlock: str = ""):
-        """/give NAME or /give all: locally enable an unlock, without receiving an AP item."""
+        """/give NAME, powerups, movements, worlds, paths or all: locally enable an unlock, without receiving an AP item."""
         self._local_unlock_override(unlock, True)
 
     @mark_raw
     def _cmd_remove(self, unlock: str = ""):
-        """/remove NAME or /remove all: locally disable an unlock, including AP-owned unlocks."""
+        """/remove NAME, powerups, movements, worlds, paths or all: locally disable an unlock, including AP-owned unlocks."""
         self._local_unlock_override(unlock, False)
+
+    @mark_raw
+    def _cmd_set(self, powerup: str = ""):
+        """Set Mario's current form: small, mushroom, fire, ice, mini, propeller, penguin, hammer or star."""
+        if self.ctx.mode != "gameplay" or not self.ctx.manifest:
+            self.output("Select and prepare a gameplay seed first.")
+            return
+        from .unlocks import parse_powerup
+        try:
+            self.ctx.local_powerup_request = {"value": parse_powerup(powerup)}
+        except ValueError as error:
+            self.output(str(error))
+            return
+        self.output(f"Local /set {powerup.strip().lower()} queued for Mario's next active level tick.")
 
     def _cmd_unlock_reset(self):
         """Clear local give/remove overrides and restore the AP-owned unlock state."""
@@ -170,6 +185,7 @@ class NewerContext(CommonContext):
         self.deathlink_pending = False
         self.deathlink_inflight = None
         self.deathlink_seen = deque(maxlen=64)
+        self.local_powerup_request = None
         if manifest is None and self.setup.get("patch") and Path(self.setup["patch"]).is_file():
             try:
                 self.manifest = manifest = read_patch(self.setup["patch"])
@@ -207,6 +223,7 @@ class NewerContext(CommonContext):
         self._game_connect_session = None
         self.installation = self.journal = self.memory = None
         self.items_received = []
+        self.local_powerup_request = None
         self.locations_checked.clear()
         self.locations_scouted.clear()
         self.finished_game = False
@@ -385,8 +402,11 @@ class NewerContext(CommonContext):
                     if snapshot["save_slot"] != 0:
                         raise ValueError("Use native AP save slot 1 for this prototype.")
                     await self.connect_for_game(snapshot)
-                    self.journal.observe(snapshot)
+                    if self.journal.observe(snapshot):
+                        self.memory.invalidate_sync()
+                        self.deathlink_inflight = None
                     gameplay = self.mode == "gameplay"
+                    synchronized_items = len(self.items_received)
                     if gameplay:
                         await self.sync_deathlink(snapshot)
                         if self.binding_valid and self.slot:
@@ -398,7 +418,7 @@ class NewerContext(CommonContext):
                                         if 30000 <= code - GAMEPLAY_BASE < 30060)
                         self.unlocks_acknowledged = self.memory.sync_unlocks(
                             self.journal.effective_unlocks(), snapshot,
-                            self.journal.data["paths"] | self.manifest["slot_data"].get("default_paths", 0),
+                            self.journal.effective_paths(),
                             self.journal.data["stars"], purchases)
                     if self.binding_valid and self.slot:
                         checks = (self.journal.data["locations"] if gameplay else
@@ -412,7 +432,13 @@ class NewerContext(CommonContext):
                             item = self.items_received[cursor]
                             if gameplay and (item.item in UNLOCK_BITS or item.item in PATH_BITS or item.item == STAR_COIN_ID):
                                 if self.unlocks_acknowledged:
-                                    self.journal.acknowledge_unlock(cursor + 1, snapshot)
+                                    end = cursor + 1
+                                    while end < min(synchronized_items, len(self.items_received)):
+                                        code = self.items_received[end].item
+                                        if code not in UNLOCK_BITS and code not in PATH_BITS and code != STAR_COIN_ID:
+                                            break
+                                        end += 1
+                                    self.journal.acknowledge_progression(end, snapshot)
                             elif item.item in CONSUMABLE_IDS:
                                 if snapshot["live"] and (snapshot["state"] == 2 or (snapshot["state"] == 1 and item.item in MAP_ITEMS)):
                                     pending = self.journal.intent(cursor + 1, item.item, snapshot)
@@ -420,6 +446,12 @@ class NewerContext(CommonContext):
                             else:
                                 raise ValueError("Unsupported received item for this game patch.")
                         self.maybe_goal()
+                    if gameplay and self.local_powerup_request:
+                        if not snapshot.get('debug_supported'):
+                            logger.error('/set requires the updated game code. Prepare Seed and restart Dolphin once; check sync still works in older savestates.')
+                            self.local_powerup_request = None
+                        elif self.memory.set_powerup(self.local_powerup_request, snapshot):
+                            self.local_powerup_request = None
                     self.set_status(("In level; pickups synchronized" if snapshot.get("in_level") or snapshot["state"] == 2 else
                                      "Connected to game" if snapshot["live"] else "Waiting for return to the world map")
                                     + (f"; checks: {len(self.journal.data['locations'])}; unlocks: {self.journal.effective_unlocks().bit_count()}/{len(UNLOCKS)}; "

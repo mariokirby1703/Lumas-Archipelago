@@ -5,7 +5,7 @@ import json
 import pkgutil
 import struct
 
-MAP_PATCH_VERSION = 12
+MAP_PATCH_VERSION = 16
 HUB_ORDER = (1, 10, 2, 11, 3, 4, 12, 5, 13, 6, 14, 7, 8, 9)
 # Pinned Newer v1.30 layer/child references, selected visually from the actual
 # source maps. Each entry is (map, layer, child, x, bottom_y, maximum_size).
@@ -13,26 +13,26 @@ HUB_ORDER = (1, 10, 2, 11, 3, 4, 12, 5, 13, 6, 14, 7, 8, 9)
 # compose an animated creature. No separate shadow or terrain assets are used.
 HUB_LANDMARKS = {
     9: ((12,12,3,0,-5,115),(12,12,14,0,-26,68)),
-    10: ((8,16,0,-72,12,100),(8,16,1,52,8,90),(8,16,3,5,-35,85),
+    10: ((8,16,0,-72,12,100),(8,16,3,5,-35,85),(8,16,1,52,8,90),
          (8,17,6,-88,55,48),(8,17,7,70,60,50),(8,17,8,-42,50,46),
-         (8,15,5,-70,83,60),(8,23,20,70,90,65),(8,15,3,-48,-16,26)),
+         (8,15,5,-70,83,60),(8,23,20,70,90,65),(8,15,3,-48,-12,26)),
     11: ((9,15,3,-40,-20,92),(9,15,4,40,-8,85),
          (9,15,5,-68,58,80),(9,15,31,68,58,80)),
     12: ((11,14,7,-65,-100,110),(11,14,8,10,-140,120),(11,14,10,65,-95,105),
-         (11,14,0,-72,54,100),(11,14,0,72,54,100),(11,17,5,0,-27,96),
+         (11,14,0,-72,54,100),(11,14,0,72,54,100),(11,17,5,0,-4,112),
          (11,18,8,45,-110,46),(11,18,9,45,-110,46),(11,18,10,45,-110,46)),
     13: ((10,14,0,-72,-10,75),(10,14,1,55,-20,74),(10,14,72,-48,65,55),
          (10,14,75,0,-45,75),(10,14,73,80,65,60),
          (10,14,78,-90,110,45),(10,14,79,82,115,43)),
     14: ((1,123,0,0,-12,128),(1,97,6,48,-6,96),
-         (1,0,0,-86,-5,100),(1,0,0,86,32,90),
-         (1,97,7,-45,-10,38),(1,97,17,49,-82,38)),
+         (1,0,0,-86,-5,100),(1,0,0,86,58,90),
+         (1,97,7,-45,-10,38),(1,97,17,49,-95,38)),
 }
 # Optical centres of the white art in the pinned starburst and Newer textures.
 # Raw texture centres include unequal transparent margins and extruded shadows.
 HUB_LOGO_ANCHORS = ((94/188,61/138),(208/364,109.5/177))
 # (pipe distance from first marker, walking distance before the jump)
-DESTINATION_LAYOUTS = {9:(168,72),10:(96,24),11:(96,24),12:(192,72),13:(240,168),14:(216,144)}
+DESTINATION_LAYOUTS = {9:(168,72),10:(96,24),11:(96,24),12:(192,96),13:(168,96),14:(192,72)}
 
 
 def remove_doodads(dest, layer_index, indices):
@@ -63,9 +63,44 @@ def connect_marker(dest, layer_index, ax, ay, direction, crystal=False):
     replace_tile_cells(dest,layer,cells)
 
 
+def detach_first_marker(dest, start):
+    """The first marker owns its native ground even while outgoing roads lock."""
+    ax,ay=dest.xy(start['node']);groups={}
+    owned={dest.u(p+8) for p in dest.paths}
+    for layer in reversed(list(dest.layers)):
+        if layer not in owned or dest.u(layer)!=0:continue
+        texture=dest.u(layer+8)
+        if texture>=len(dest.data):continue
+        name=dest.string(dest.u(texture+12)-0x10000000).lower()
+        if b'paths' not in name:continue
+        cells=dest.cells(layer)
+        marker={key:value for key,value in cells.items()
+                if abs(key[0]*24+12-ax)<=48 and abs(key[1]*24+12-ay)<=48}
+        if not marker:continue
+        groups.setdefault(texture,{}).update(marker)
+        remaining={key:value for key,value in cells.items() if key not in marker}
+        replace_tile_cells(dest,layer,remaining or {(ax//24,ay//24):65535})
+    if groups:
+        # Native marker fragments share one path tileset within each world.
+        texture,cells=max(groups.items(),key=lambda entry:len(entry[1]))
+        layer=dest.tile_layer(cells,texture);dest.layers.remove(layer)
+        dest.layers.insert(dest.layers.index(dest.path_layer)+1,layer)
+        dest.put(dest.nodes[start['node']]+20,layer)
+
+
 def destination_art(dest, source_hub, source_pipe, source_front, world, ax, ay, px, py):
     """Use each world's native terrain/props instead of one universal dirt strip."""
-    ground=0xffffffff;terrain=[]
+    ground=0xffffffff;terrain=[];foreground=[]
+    if world==10:
+        fence_layer=dest.layers[15]
+        fences=dest.pointers(fence_layer+12,dest.u(fence_layer+8))
+        foreground.append(fences[6]);remove_doodads(dest,15,{6})
+    if world==14:
+        for layer_index,indices in ((0,{0}),(167,{0})):
+            layer=dest.layers[layer_index]
+            foreground.extend(c for i,c in enumerate(dest.pointers(layer+12,dest.u(layer+8))) if i in indices)
+            remove_doodads(dest,layer_index,indices)
+
     if world==10:
         # The two trees immediately left of Goldwood's first marker, and their shadows.
         remove_doodads(dest,19,{12});remove_doodads(dest,20,{7})
@@ -73,6 +108,7 @@ def destination_art(dest, source_hub, source_pipe, source_front, world, ax, ay, 
         connect_marker(dest,13,ax,ay,-1)
     elif world==11:
         remove_doodads(dest,15,{16})
+        remove_doodads(dest,16,{5})
         connect_marker(dest,12,ax,ay,1)
     elif world==12:
         connect_marker(dest,11,ax,ay,-1)
@@ -80,7 +116,7 @@ def destination_art(dest, source_hub, source_pipe, source_front, world, ax, ay, 
         connect_marker(dest,13,ax,ay,1,crystal=True)
     if world in (10,11,12,13):
         direction=-1 if px<ax else 1
-        end=px if world!=12 else ax-72
+        end=px-direction*24 if world!=12 else ax-96
         if world==13:
             texture=dest.u(dest.layers[8]+8)
             cells={(x,ay//24+dy):tile for x in range(ax//24+2,px//24)
@@ -91,32 +127,63 @@ def destination_art(dest, source_hub, source_pipe, source_front, world, ax, ay, 
         else:
             texture=dest.import_tileset(source_hub,source_hub.u(source_hub.layers[18]+8))
             cells=pipe_approach_cells(ax+direction*48,ay,end,ay)
-            landing=pipe_landing_cells(px,py)
+            fade_column=min(x for x,y in cells) if direction<0 else max(x for x,y in cells)
+            cells[fade_column,ay//24-1]=115 if direction<0 else 121
+            cells[fade_column,ay//24]=130 if direction<0 else 136
         ground=dest.tile_layer(cells,texture);terrain.append(ground)
-        if world!=12:terrain.append(dest.tile_layer(landing,texture))
+        if world==13:terrain.insert(0,dest.tile_layer(landing,texture))
     if world==12:
         # White cloud platform from Sky City's original scenery.
         layer=dest.layers[4];child=dest.pointers(layer+12,dest.u(layer+8))[0]
         cloud=dest.pipe_doodad(dest,child,0,0)
         w,h=struct.unpack_from('>2f',dest.data,cloud+8)
-        dest.place_doodad(cloud,px,py+86,144/w)
+        dest.place_doodad(cloud,px,py+70,144/w)
+        dest.put(cloud+24,0)  # Platform must not drift while Mario lands.
         terrain.append(dest.add_doodads([cloud]))
+    if world==9:
+        layer=dest.layers[1];child=dest.pointers(layer+12,dest.u(layer+8))[1]
+        dots=[]
+        for offset in (88,108):
+            dot=dest.pipe_doodad(dest,child,0,0)
+            dest.place_doodad(dot,ax,ay+offset,1);dots.append(dot)
+        terrain.append(dest.add_doodads(dots))
     if world==14:
         layer=dest.layers[97];child=dest.pointers(layer+12,dest.u(layer+8))[6]
         mountain=dest.pipe_doodad(dest,child,0,0)
         w,h=struct.unpack_from('>2f',dest.data,mountain+8);scale=210/h
-        dest.place_doodad(mountain,px,py+210,scale)
-        # Wooden bridge from the same world, rotated toward the new mountain.
-        layer=dest.layers[97];child=dest.pointers(layer+12,dest.u(layer+8))[23]
-        bridge=dest.pipe_doodad(dest,child,0,0)
-        struct.pack_into('>5f',dest.data,bridge,px-84,(ay+py)/2-18,168.,36.,90.)
-        terrain.append(dest.add_doodads([mountain,bridge]))
+        dest.place_doodad(mountain,px,py+192,scale)
+        # Actual wide yellow platforms from the authored island crossing.
+        platforms=[]
+        for ci,x,y in ((0,ax+24,ay-72),(1,ax-24,ay-144)):
+            layer=dest.layers[88];child=dest.pointers(layer+12,dest.u(layer+8))[ci]
+            platform=dest.pipe_doodad(dest,child,0,0)
+            dest.place_doodad(platform,x,y+12,1)
+            platforms.append(platform)
+        terrain.append(dest.add_doodads(platforms))
     back=dest.add_doodads([dest.pipe_doodad(source_hub,source_pipe,px-1680,py-56-1188)])
     front=dest.add_doodads([dest.pipe_doodad(source_hub,source_front,px-1680,py-56-1188)])
     for layer in (*terrain,back,front):dest.layers.remove(layer)
     dest.layers.insert(0,front)
     index=dest.layers.index(dest.path_layer)+1
     dest.layers[index:index]=[back,*terrain]
+    if world==14:
+        # The island artwork covers the mountain's foot rather than vice versa.
+        mountain_layer=dest.add_doodads([mountain]);dest.layers.remove(mountain_layer)
+        source_island=next((l for l in dest.layers if dest.u(l)==0 and dest.u(l+8)<len(dest.data)
+            and b'NoharaN.bin' in dest.string(dest.u(dest.u(l+8)+12)-0x10000000)
+            and (ax//24,ay//24) in dest.cells(l)),None)
+        index=dest.layers.index(dest.path_layer)+1+len(terrain)+1
+        dest.layers.insert(index,mountain_layer)
+        if source_island:
+            island_cells={key:value for key,value in dest.cells(source_island).items()
+                          if abs(key[0]*24+12-ax)<=120 and ay-72<=key[1]*24+12<=ay+144}
+            island=dest.tile_layer(island_cells,dest.u(source_island+8));dest.layers.remove(island)
+            dest.layers.insert(dest.layers.index(mountain_layer),island)
+    if foreground:
+        # Distinct native depth layers preserve front/rear blaster ordering.
+        layers=[dest.add_doodads([child]) for child in foreground]
+        for layer in layers:dest.layers.remove(layer)
+        dest.layers[0:0]=layers
     return ground,back
 
 
@@ -410,8 +477,8 @@ def prepare_maps(resources, directory, catalogue):
     root=Path(resources)/'NewerSMBW'; out=Path(directory)/'maps';out.mkdir(parents=True,exist_ok=True)
     source=pkgutil.get_data(__package__,'map_patch.py') if __package__ else Path(__file__).read_bytes()
     source_hash=hashlib.sha256(source).hexdigest()
-    signature=hashlib.sha256(json.dumps([MAP_PATCH_VERSION,source_hash,catalogue,HUB_ORDER,HUB_LANDMARKS,HUB_LOGO_ANCHORS],sort_keys=True).encode()).hexdigest()
-    expected={catalogue['maps'][i]['name'].rsplit('/',1)[1]+'.LZ' for i in {13,*[s['map'] for s in catalogue['starts'][8:]]}}
+    signature=hashlib.sha256(json.dumps([MAP_PATCH_VERSION,source_hash,catalogue,HUB_ORDER,HUB_LANDMARKS,HUB_LOGO_ANCHORS,DESTINATION_LAYOUTS],sort_keys=True).encode()).hexdigest()
+    expected={catalogue['maps'][i]['name'].rsplit('/',1)[1]+'.LZ' for i in {13,*[s['map'] for s in catalogue['starts']]}}
     marker=out/'map-cache.json'
     if marker.is_file():
         try:
@@ -516,16 +583,20 @@ def prepare_maps(resources, directory, catalogue):
             vx,vy=((-1,0),(1,0),(0,-1),(0,1))[direction]
             distance,walk=DESTINATION_LAYOUTS[world]
             px,py=ax+vx*distance,ay+vy*distance
-            approach=dest.add_node(ax+vx*walk,ay+vy*walk)
+            approach=dest.add_node(ax+vx*walk+(24 if world==14 else 0),ay+vy*walk)
+            extra_landing=None
             # The sprite bottom is 68 px below its native rim. The horizontal
             # tiles have transparent margins: their visible lower edge is +12,
             # not the nominal tile boundary +24. Seat the pipe on that edge.
             rim=dest.add_node(px,py-56)
             portal=dest.add_node(px,py+4,3,dest='/Maps/WSEL.kpbin',this=200+world,foreign=world)
+            if world==14:extra_landing=dest.add_node(ax-24,ay-144)
             ground,pipe=destination_art(dest,source_hub,source_pipe,source_front,world,ax,ay,px,py)
-            for a,b,animation,slots in ((start['node'],approach,0,None),
-                    (approach,rim,4,None),(rim,portal,14,(0,2))):
+            for a,b,animation,slots in ((start['node'],approach,4 if world==14 else 0,None),
+                    (extra_landing if world==14 else approach,rim,4,None),(rim,portal,14,(0,2))):
                 edge=dest.edge(a,b,0,animation,ground,pipe,slots=slots);rules.append(dict(map=start['map'],path=edge,bit=bit))
+            if world==14:
+                edge=dest.edge(approach,extra_landing,0,4,ground,pipe);rules.append(dict(map=start['map'],path=edge,bit=bit))
             definition=next((raw for raw in dest.worlds if raw[34]==world),None)
             if definition is None:raise ValueError('Missing destination world definition')
             raw=bytearray(definition);name=dest.string(struct.unpack_from('>I',raw)[0])
@@ -559,8 +630,23 @@ def prepare_maps(resources, directory, catalogue):
     front_layer=hub.add_doodads(fronts)
     # Keep one shared background, with all conditional branches above it.
     hub.layers=[front_layer,hub.path_layer,pipe_layer,*visual,source_hub.layers[20],source_hub.layers[21]]
+    for start in catalogue['starts']:
+        if start['world'] not in (8,9):detach_first_marker(maps[start['map']],start)
+    # Bombshell Bridge's three short exits fade into its jumps/bridge rather
+    # than ending as rectangular dirt stubs. Keep the marker independently visible.
+    start=next(s for s in catalogue['starts'] if s['world']==14)
+    dest=maps[start['map']];ax,ay=dest.xy(start['node'])
+    marker_layer=dest.u(dest.nodes[start['node']]+20);cells=dest.cells(marker_layer)
+    x,y=ax//24,ay//24
+    for dx,tile in ((-1,205),(0,206)):cells[x+dx,y-3]=tile
+    for dx,tile in ((-1,1),(0,2)):cells[x+dx,y-2]=tile
+    for dy,tile in ((-1,22),(0,41)):cells[x+1,y+dy]=tile
+    for dy,tile in ((-1,121),(0,136)):cells[x+2,y+dy]=tile
+    for dx,tile in ((-1,59),(0,60)):cells[x+dx,y+1]=tile
+    for dx,tile in ((-1,237),(0,238)):cells[x+dx,y+2]=tile
+    replace_tile_cells(dest,marker_layer,cells)
     outputs=[]
-    for mid in {13,*[s['map'] for s in catalogue['starts'][8:]]}:
+    for mid in {13,*[s['map'] for s in catalogue['starts']]}:
         filename=catalogue['maps'][mid]['name'].rsplit('/',1)[1]+'.LZ'
         path=out/filename;path.write_bytes(maps[mid].finish());outputs.append(('/Maps/'+filename,path))
     marker.write_text(json.dumps(dict(signature=signature,rules=rules,files={

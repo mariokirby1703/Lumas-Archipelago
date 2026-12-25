@@ -54,13 +54,25 @@ class ShopSanity(DefaultOnToggle):
     """Six one-time AP purchases per shop, paid with AP Star Coin items."""
     display_name = "Shop Sanity"
 
+class YoshiHousePipeSanity(DefaultOnToggle):
+    """One check for entering each coloured pipe in Yoshi House; each needs its matching Switch Palace."""
+    display_name = "Yoshi House Pipe Sanity"
+
+class ChallengeHouseSanity(DefaultOnToggle):
+    """Complete each mini-star house by collecting every star in one successful run."""
+    display_name = "Challenge House Sanity"
+
+class MusicHouseSanity(DefaultOnToggle):
+    """Complete each music house by playing all four songs correctly in one run."""
+    display_name = "Music House Sanity"
+
 class MusicShuffle(DefaultOnToggle):
     """Shuffle compatible looping music. Normal and hurry tracks shuffle independently.
     Finite tracks (including death, level clear and intro) stay unchanged."""
     display_name = "Music Shuffle"
 
 class StartingWorld(Choice):
-    """Starting world. Use the standard random choice to select among all fourteen. No reachability logic yet."""
+    """Starting world. Standard random selects among all fourteen. World-access logic is included; individual check requirements are not yet modeled."""
     display_name = "Starting World"
     option_world_1 = 1
     option_world_2 = 2
@@ -179,6 +191,9 @@ class NewerSMBWOptions(PerGameCommonOptions):
     red_ring_sanity: RedRingSanity
     challenge_red_ring_sanity: ChallengeRedRingSanity
     checkpoint_sanity: CheckpointSanity
+    yoshi_house_pipe_sanity: YoshiHousePipeSanity
+    challenge_house_sanity: ChallengeHouseSanity
+    music_house_sanity: MusicHouseSanity
     shop_sanity: ShopSanity
     flagpole_tip_sanity: FlagpoleTipSanity
     roulette_block_sanity: RouletteBlockSanity

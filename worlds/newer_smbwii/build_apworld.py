@@ -9,11 +9,11 @@ DOCS = ("setup", "newer_smbwii", "build", "architecture", "memory_protocol", "ri
         "troubleshooting", "feature_matrix", "reference_options", "licenses", "workspace_report", "toolchain_setup",
         "prototype_status", "gameplay_testing", "local_commands", "expansion")
 FILES = ("__init__.py", "Items.py", "Locations.py", "Options.py", "Regions.py", "Rules.py", "Patch.py", "Installer.py",
-         "protocol.py", "music.py", "shuffle.py", "names.py", "map_patch.py", "requirements.txt", "components.py", "archipelago.json", "README.md",
+         "protocol.py", "music.py", "stage_archive.py", "shuffle.py", "names.py", "map_patch.py", "requirements.txt", "components.py", "archipelago.json", "README.md",
          "client/__init__.py", "client/client.py", "client/gui.py", "client/memory.py", "client/journal.py", "client/pickups.py",
          "client/unlocks.py",
          "data/game_build.json", "data/newer130_files.json", "game_patch/newer_ap_code.zip",
-         "data/extended_hub.json", "data/regular_paths.json", "data/regular_path_rules.json", "data/legacy_regular_paths.json", "data/roulette_blocks.json", "data/flagpoles.json", "data/legacy_flagpoles.json", "data/shuffle_levels.json", "data/checkpoints.json", "data/map_catalogue.json", "data/music_catalogue.json", "data/unlocks.json", "data/level_catalogue.json", "data/red_rings.json",
+         "data/extended_hub.json", "data/open_dependencies.json", "data/regular_paths.json", "data/regular_path_rules.json", "data/legacy_regular_paths.json", "data/roulette_blocks.json", "data/flagpoles.json", "data/legacy_flagpoles.json", "data/shuffle_levels.json", "data/checkpoints.json", "data/map_catalogue.json", "data/music_catalogue.json", "data/unlocks.json", "data/level_catalogue.json", "data/red_rings.json",
          "game_patch/ap_shuffle.cpp", "game_patch/ap_traps.cpp", "game_patch/ap_expansion.cpp", "game_patch/ap_gameplay.cpp", "game_patch/ap_gameplay.h", "game_patch/hooks.json",
          "game_patch/ap_main.cpp", "game_patch/LICENSE-Newer.txt",
          "game_patch/README.md", "manifests/upstream.lock.json", "manifests/compatibility.json", "manifests/toolchain.lock.json",

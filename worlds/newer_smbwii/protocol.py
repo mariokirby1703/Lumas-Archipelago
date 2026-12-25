@@ -38,7 +38,9 @@ def config_bytes(manifest):
 def decode_snapshot(data, manifest):
     if len(data) != SIZE or data[:8] != MAGIC or struct.unpack_from(">II", data, 8) != (1, SIZE):
         raise ValueError("Waiting for the matching Newer AP game patch.")
-    if data[16:32] != build_id() or data[32:48] != seed_digest(manifest["slot_data"]["seed_name"]):
+    native_builds = json.loads(resource_bytes('data/game_build.json')).get('compatible_native_builds', [])
+    accepted = {build_id(), *(bytes.fromhex(value) for value in native_builds)}
+    if bytes(data[16:32]) not in accepted or data[32:48] != seed_digest(manifest["slot_data"]["seed_name"]):
         raise ValueError("Incorrect game build or seed. Launch this seed's game descriptor.")
     slot, sequence, heartbeat, state, save_slot, checked, applied, error, high, low = struct.unpack_from(">10I", data, 48)
     if slot != manifest["player"]:
@@ -51,12 +53,14 @@ def decode_snapshot(data, manifest):
             "checked": checked, "applied": applied, "error": error, "session": f"{high:08x}{low:08x}",
             "events_address": struct.unpack_from(">I", data, 88)[0],
             "events_size": struct.unpack_from(">I", data, 92)[0],
+            "unlock_commit": struct.unpack_from(">I", data, 116)[0],
             "unlock_ack": struct.unpack_from(">I", data, 120)[0],
             "unlock_ready": struct.unpack_from(">I", data, 124)[0]}
 
 
 EVENT_SIZE = 4168  # legacy version 3
 EXTENDED_EVENT_SIZE = 4296  # version 4, append-only path masks
+DEBUG_EVENT_SIZE = 4312  # version 5, append-only local power-up command/ack
 EXTRA_PATH_WORDS = 16
 
 
@@ -78,6 +82,8 @@ def settings_bytes(manifest):
     flags |= int(slot.get('path_layout', 1) >= 2) << 13
     flags |= int(slot.get('extra_interactables', False)) << 14
     flags |= int(slot.get('hidden_walls', False)) << 15
+    flags |= int(slot.get('yoshi_house', False)) << 17
+    flags |= int(slot.get('music_shuffle', False)) << 16
     start = MAP_DATA["starts"][slot.get("starting_world", 1) - 1]
     mask, paths = slot.get("always_unlocked", 0), slot.get("default_paths", 0)
     return struct.pack(">8s14I", b"APSET001", 1, 64, flags, start["world"], start["map"], start["node"],

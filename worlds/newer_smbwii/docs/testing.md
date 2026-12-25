@@ -1,4 +1,107 @@
-# Current validation: 0.12.5
+# Current validation: 0.12.10
+
+## 0.12.10 savestates and local form setting
+
+Native build af2d6221b6cd277c57693e6f4790531d compiles all 24 variant binaries.
+213 Python tests pass (4 playable-output tests deselected), with 13,759 subtests.
+129,243 emitted PAL2 cases pass, including 49 local form cases. Those exercise
+all eight forms and Star with zero unlock ownership, small-form Star removal,
+invalid-value rejection, duplicate idempotency, demo waiting and unchanged AP
+history/checks. The event extension is verified at version 5/4312.
+
+Watcher tests send a check, load an earlier state, then send another check without
+resetting the client/hook. Other tests cover restored-away receipts, durable AP
+checks and local overrides, forward states, old known sessions after client
+restart, normal fresh boots, frame-counter wrap, reissuing restored unlock
+commits, retaining the cached hook through an incomplete frame, progression
+batching without skipping the following consumable, local
+command commit/ack/retry and a restore racing an item delivery. Explicit previous
+native headers remain readable, while wrong seed digests stay rejected.
+
+No live Dolphin test, installed APWorld overwrite or playable seed/patch generation.
+Existing seeds remain compatible. For /set, prepare/update the game once and make
+fresh test states; old 0.12.8/0.12.9 states retain check synchronization only.
+
+## 0.12.9 coarse world access
+
+Python-only changes; native build remains 597136e9599dd7a9695b1bebf25324ec.
+The full suite passes 202 tests with 13,759 subtests (4 playable-output tests
+deselected). A subsequently added two-player case also passes; the targeted
+world-logic module passes all 10 tests, bringing verified coverage to 203 tests.
+In-memory restrictive fills and sphere collection exercise all fourteen starts
+with minimal accessibility, confirming a new pass in the starting world, no pass
+in its own world, all world passes obtainable and the unchanged Bowser goal.
+An explicit Palm Beach/Autumn Plateau swap verifies physical-world ownership;
+shops and Yoshi House remain fixed. A two-player fill with different starting
+worlds verifies remote progression and both players' world access/victory.
+No playable seed/patch was generated. No native rebuild or Dolphin test needed
+for this generation-only change. Existing seeds retain their old placements.
+
+## 0.12.8 TODO follow-up
+
+Native build 597136e9599dd7a9695b1bebf25324ec compiles all 24 variant binaries.
+193 Python tests pass (4 playable-output tests deselected), with 12,807 subtests.
+129,194 emitted PAL2 cases pass, including 575 added world-arrival/secret-road
+cases, 124 red-ring cases and 49 music-use cases. The new tests exercise all six
+added-world track selections, secret-side-branch grant/removal masks, Pyramid
+Castle's native eighth-coin branch with no retained ring, and destination-area
+music lookup before the live area field changes. Same-theme zones reuse their
+stream without resetting the hijacker; A-to-room-to-A resolves the original alias.
+
+Python regressions verify all reported secret branches, Dragonride event numbering
+with unchanged location IDs, native E fade tiles and distinct front/rear blaster
+depth. Music preparation balances unique course/theme groups independently per
+tempo, retaining stable per-zone lookup keys. Software previews are in
+local/hub-review/{Fullmap,WSEL}-v16.png. See notes/sanity_ideas.md for suggestions.
+No live Dolphin test, installed APWorld overwrite or playable seed/patch generation.
+Existing seeds remain usable; corrected ring names need a new server data package.
+
+## 0.12.7 bundles, houses, coloured pipes and stable camera
+
+Native build 14ec8da253b9d009eef5d26e5b0b0b73 compiles all 24 variant binaries.
+190 Python tests pass (4 playable-output tests deselected), with 12,807 subtests.
+Tests cover all local bundles and override persistence/reset, unchanged world IDs,
+independent/legacy-safe sanity filtering, append-only Yoshi path transport,
+map graph/depth and actual wide yellow platform assets.
+
+128,613 emitted PAL2 cases pass: 119,128 grouped routes/shared layers, 4,607 general,
+2,460 legacy path, 1,026 hidden-wall/pipe/camera, 806 trap, 309 extra feature,
+122 red-ring, 66 house/pipe/secret-tail, 45 music-use, 36 save/camera and 8 return.
+The camera tests exercise exact per-frame rates, stable native centre writes,
+neighboring-field preservation, demo holds and Bowser's Keep's downward zone.
+House tests distinguish failed returns from success, restore saved success without
+an AP event, and check all coloured-pipe gates and successful room arrivals.
+
+Software previews: local/hub-review/{Fullmap,SkyCity,Goldwood,WSEL}-v15.png.
+No live Dolphin test, installed APWorld overwrite or playable seed/patch generation.
+Existing seeds retain their location list. New sanities/Yoshi path require new seeds.
+
+## 0.12.6 Dragonride event rings and notes/TODO completion
+
+Native build b874777364a56653efa5ad789398b77a compiles all 24 binaries.
+187 Python tests pass (4 playable-output tests deselected), with 12,597 subtests.
+They cover first-marker graphic ownership, faded path endings, preserved cursor
+nodes and reciprocal edges, the E platform jump chain and animations, static C
+cloud, removed shadow, native pipe halves, and balanced music-use aliases.
+
+128,534 emitted PAL2 cases pass: 119,128 grouped routes/shared layers, 4,607 general
+hooks, 2,460 legacy paths, 1,026 hidden-wall/pipe/camera cases, 793 traps, 309 extra
+locks/inventory, 122 red-ring cases, 45 music-use cases, 36 camera/save and 8 return
+route gates. Red-ring tests exercise all 30 actual Dragonride metadata entries,
+failed contacts, locked rings, replay and normal eight-coin completion. The native
+contact hook's displaced comparison is verified against the supplied REL.
+Music tests validate table bounds/order, DVD transfer padding, actual requested
+zone capture with unchanged pending LR, repeated stream reuse and changed-zone
+cache invalidation. An integration run constructs 1,473 unique existing-file
+music overlays; no audio is generated or played. 682 stage uses receive 87 eligible
+looping stereo streams, each occurring 7 or 8 times per independent tempo bag.
+
+Map previews: local/hub-review/*-v13.png. The E platforms alternate to avoid the
+native Bob-omb. Native/functional tests and software previews do not replace a
+Dolphin playtest of actual music, animation and final rendering. Existing seeds
+stay compatible after updating/Prepare Seed; missed old ring contacts are not
+fabricated. No playable seed/seed patch or running installation was generated or
+overwritten. Completed entries are removed from notes/todo.txt after validation.
 
 ## 0.12.5 native pipe halves, themed exits and quiet polling
 

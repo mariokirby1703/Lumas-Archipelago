@@ -53,6 +53,12 @@ PATH_BITS = {code: bit for bit, code in enumerate(PATH_ITEMS.values())}
 # readable without exposing obsolete items in new worlds or the item creator.
 LEGACY_REGULAR_PATHS = json.loads(pkgutil.get_data(__package__, "data/legacy_regular_paths.json"))
 PATH_BITS.update({0x4E560000+i: len(BASE_PATH_ITEMS)+i for i in range(len(LEGACY_REGULAR_PATHS))})
+# Append beyond every legacy transport bit; never shift an existing item.
+YOSHI_PATH_NAME = '1-1 to 1-Yoshi Path'
+YOSHI_PATH_ID = 0x4E550100
+PATH_ITEMS[YOSHI_PATH_NAME] = YOSHI_PATH_ID
+BASE_PATH_ITEMS[YOSHI_PATH_NAME] = YOSHI_PATH_ID
+PATH_BITS[YOSHI_PATH_ID] = 323
 PATH_BIT_COUNT = max(PATH_BITS.values()) + 1
 item_name_to_id.update({"Coins": COINS_ID, "Random Power-up": POWERUP_ID, "Star Coin": STAR_COIN_ID, "Extra Hit": EXTRA_HIT_ID,
                         "Inventory Power-up": INVENTORY_POWERUP_ID,
