@@ -88,7 +88,7 @@ def generate(root):
     asm += ['.global APHookTrapScroll', '.extern APNativeScrollContinue', '.extern APTrapScrollTarget', 'APHookTrapScroll:'] + save()
     asm += ['addi r5,r1,136', 'bl APTrapScrollTarget', 'cmpwi r3,0', 'beq APTrapScrollFallback']
     asm += [f'lwz r{i},{24+(i-3)*4}(r1)' for i in range(3,11)]
-    asm += ['addi r4,r1,136', 'bl APTrapScrollOriginal'] + restore() + ['blr']
+    asm += ['addi r4,r1,136', 'bl APTrapScrollOriginal', 'bl APApplyTrapCamera'] + restore() + ['blr']
     asm += ['APTrapScrollFallback:'] + restore() + ['stwu r1,-176(r1)', 'b APNativeScrollContinue']
     asm += ['.global APTrapScrollOriginal', 'APTrapScrollOriginal:', 'stwu r1,-176(r1)', 'b APNativeScrollContinue']
     hook('TrapScroll', 0x8007A6C0, 'APHookTrapScroll')
@@ -188,9 +188,21 @@ def expansion_header(root):
         if values not in offsets:
             offsets[values]=len(expressions);expressions.extend(values)
         conditions.extend((row['map'],path,offsets[values]) for path in row['paths'])
+    bonus_rules=[]
+    for row in json.loads((root/'data/bonus_path_rules.json').read_text()):
+        values=tuple(encode(row['expression']))
+        if values not in offsets:
+            offsets[values]=len(expressions);expressions.extend(values)
+        bonus_rules.extend((row['map'],path,offsets[values]) for path in row['paths'])
     text += 'static const unsigned short apClearExpressions[] = {' + ','.join(map(str,expressions)) + '};\n'
     text += 'static const APPathRule apClearPathRules[] = {\n' + ''.join('{%d,%d,%d},\n'%r for r in conditions)
     text += f'}};\n#define AP_CLEAR_PATH_RULE_COUNT {len(conditions)}\n'
+    routes = json.loads((root/'data/regular_paths.json').read_text())
+    bonus_bits = {17, *(len(maps['rights'])+i for i,r in enumerate(routes) if tuple(r['source']) in ((9,4),(9,9),(9,14)))}
+    text += 'static const int apBonusPathBits[] = {'+','.join(map(str,sorted(bonus_bits)))+'};\n'
+    text += f'#define AP_BONUS_PATH_BIT_COUNT {len(bonus_bits)}\n'
+    text += 'static const APPathRule apBonusPathRules[] = {\n'+''.join('{%d,%d,%d},\n'%r for r in bonus_rules)
+    text += f'}};\n#define AP_BONUS_PATH_RULE_COUNT {len(bonus_rules)}\n'
 
     text += 'struct APOpenRoute { int map, path; unsigned int low, high; };\nstatic const APOpenRoute apOpenRoutes[] = {\n'
     text += ''.join('{%d,%d,%dU,%dU},\n' % (p['map'],p['path'],p['mask']&0xffffffff,p['mask']>>32) for p in maps['open_routes'])

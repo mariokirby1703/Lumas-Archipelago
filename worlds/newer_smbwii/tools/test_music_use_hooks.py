@@ -63,6 +63,15 @@ def main():
     assert n.call('APMusicForUse',101,zone1)==buffer+16+3*24+4
     assert n.call('APMusicForUse',101,zone1+1)==0
     cases+=12
+    # Checkpoint startup can ask for music before the stage actor is assigned.
+    stage=n.read(n.address('StagePtr'));n.write(n.address('StagePtr'),0)
+    assert n.call('APMusicForUse',101,zone1)==buffer+16+3*24+4
+    n.write(n.address('StagePtr'),stage)
+    # Re-entering the same course after map return reinstalls its aliases.
+    n.call('APRememberLevelOrigin__Fii',0,0);n.call('APCourseReturned',0)
+    assert n.call('after_course_getMusicForZone',101,zone0)==4
+    assert calls[-1][1]==0
+    cases+=3
     print(json.dumps(dict(build_id=json.loads((ROOT/'data/game_build.json').read_text())['build_id'],
                           music_use_cases_passed=cases,scope='emitted PAL2 with engine doubles; actual audio/Dolphin not established')))
 

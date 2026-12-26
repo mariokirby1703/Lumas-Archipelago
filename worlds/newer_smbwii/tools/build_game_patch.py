@@ -65,7 +65,7 @@ def main():
                    APPlayerIsStatus=0x80056CF0, APSetTimer=0x800E3A00, APIncCoin=0x80060250,
                    APTrapDrawPriority=0x802577B0, APPlayerInDemo=0x8004DD00, APSetStar=0x80145C90, APEndStar=0x80145D90, APForcedDamage=0x80146310)
     symbols.update(APBaseWalkState=0x8035455C, APBaseCrouchState=0x8035469C, APMarioCrouchState=0x8037602C,
-                   APBaseSlipState=0x803546DC, APMarioSlipState=0x803760AC)
+                   APBaseSlipState=0x803546DC, APMarioSlipState=0x803760AC, APMarioPenguinSlideState=0x80376630)
     linker = (source / "Kamek/kamek_pal.x").read_text()
     closing = linker.rfind("}")
     linker = linker[:closing] + "\n" + "".join(f"{name} = 0x{value:08X};\n" for name, value in symbols.items()) + linker[closing:]
@@ -116,12 +116,29 @@ def main():
     music_marker = 'extern "C" u8 after_course_getMusicForZone(u8 realThemeID) {'
     if music_source.count(music_marker) != 1:
         raise RuntimeError('Per-use music integration marker changed')
-    music_source = 'extern "C" const char *APMusicForUse(unsigned int,const void*);\n' + music_source.replace(
+    music_source = 'extern "C" unsigned int APMusicEpoch();\nextern "C" const char *APMusicForUse(unsigned int,const void*);\n' + music_source.replace(
         music_marker, 'extern "C" u8 after_course_getMusicForZone(u8 realThemeID, const void *zone) {\n'
-        '\tstatic const char *lastUse=0;\n\tconst char *use=APMusicForUse(realThemeID,zone);\n'
-        '\tif (use) {\n\t\tif (!lastUse || strcmp(lastUse,use)) { Hijackers[0].currentCustomTheme=0;lastUse=use; }\n'
+        '\tstatic const char *lastUse=0;\n\tstatic unsigned int lastEpoch=0;\n\tconst char *use=APMusicForUse(realThemeID,zone);\n'
+        '\tif (use) {\n\t\tunsigned int epoch=APMusicEpoch();\n\t\tif (!lastUse || strcmp(lastUse,use) || lastEpoch!=epoch) { Hijackers[0].currentCustomTheme=0;lastUse=use;lastEpoch=epoch; }\n'
         '\t\treturn hijackMusicWithSongName(use,254,true,2,1,0);\n\t}\n\tlastUse=0;')
     (kamek / "src/music.cpp").write_text(music_source)
+    # A newly unlocked world can request a track before StrmPlayer has opened
+    # its DVD stream. Defer that swap instead of dereferencing a null stream.
+    map_music = (source / 'Kamek/src/koopatlas/mapmusic.cpp').read_text()
+    stream_marker = '\t\t\tu8 *fileStream = *fileStreamPointer;'
+    if map_music.count(stream_marker) != 1:
+        raise RuntimeError('Map music stream readiness marker changed')
+    map_music = map_music.replace('\t\t\tu8 *player = sound+0x110;',
+        '\t\t\tif (!sound) { s_countdownToSwitch=1;return; }\n\t\t\tu8 *player = sound+0x110;')
+    map_music = map_music.replace(stream_marker, stream_marker +
+        '\n\t\t\tif (!fileStream || !s_adpcmInfoLoader.buffer) { s_countdownToSwitch=1; return; }')
+    open_marker = '\t\t\tDVDCancel(fileInfo);'
+    map_music = map_music.replace(open_marker,
+        '\t\t\ts32 entry=DVDConvertPathToEntrynum(brstmPath);\n'
+        '\t\t\tif (entry<0) { s_nextSong=-1;s_countdownToSwitch=-1;return; }\n' + open_marker)
+    map_music = map_music.replace('DVDFastOpen(DVDConvertPathToEntrynum(brstmPath), fileInfo)',
+                                'DVDFastOpen(entry, fileInfo)')
+    (kamek / 'src/koopatlas/mapmusic.cpp').write_text(map_music)
     path_source = (source / "Kamek/src/koopatlas/pathmanager.cpp").read_text()
     marker = '\tSpammyReport("UNLOCKING PATHS: All complete @ %p\\n", in);'
     if path_source.count(marker) != 1:
@@ -273,8 +290,9 @@ def main():
                 # Schema 2 defaults still expose the same 788 checks. The extra
                 # thirty rings are opt-in, so existing 0.3.0 seeds retain identity.
                 "compatible_seed_builds": ["c04039f70531744d05849dbcd305c0bc", "16a41e834810efa049e0e3e2ee7c694e", "9e58880d0fb52b4b8743548952e7972e", "a0a0bc10b385e52e6489562b4e8ae9d4", "0821cd3aae25e696449150778c356639", "82a59f3e5b7be1305d2a206f5dd240cd", "927ebbf32f69eba81e0f4e9380398a03", "fb3e7dd8867ae6dc903999003d0e138e", "a4958a5a0009611052d3c14258fd30a8", "caa7a4adbdc1abab00e3dafb2e551746", "ea2c9595250aae7a6e743a700f78bfa2", "5390126fe1b2084031829606ccebdad1", "3fad2397019aa8a12c21f4849568ec32", "7abe249c51dcb90125ad359e50a60d2d", "2a005bfb0799d1dd714de447149195a8", "fdb9c061e868a18ba670a001873a8496", "22e5514a2c50cc643af7c20abbd677e5", "8c2d57f23303effc6cbdca9db3247b9a", "56ebab77730cdc2aa64ba9e3f82a4aee", "e97132a8d23f7803258587615c5b69c5", "802ee176885bc070ea25ede618b9d710", "c46e6ea7a04c539a27dd711e72471d75", "3da8031fa6171be4bfb4cf30b14c9553", "d11b2f9261138471ed05e9a441e08619", "3c84dc32ac19a2a7ad24ff9bd77d13ca",
-                                           "bcf989a3a1a73c556d55c262ad997667", "58acb31d8f47b7d3e974a5666ee4193a", "b874777364a56653efa5ad789398b77a", "14ec8da253b9d009eef5d26e5b0b0b73", "597136e9599dd7a9695b1bebf25324ec"],
-                "compatible_native_builds": ["597136e9599dd7a9695b1bebf25324ec"],
+                                           "bcf989a3a1a73c556d55c262ad997667", "58acb31d8f47b7d3e974a5666ee4193a", "b874777364a56653efa5ad789398b77a", "14ec8da253b9d009eef5d26e5b0b0b73", "597136e9599dd7a9695b1bebf25324ec", "af2d6221b6cd277c57693e6f4790531d", "afb669b46e9d37fd1fd72a7d38acc869", "984c1dff6f514c7522358dc790ac6686"],
+                "compatible_native_builds": ["597136e9599dd7a9695b1bebf25324ec", "af2d6221b6cd277c57693e6f4790531d", "afb669b46e9d37fd1fd72a7d38acc869", "984c1dff6f514c7522358dc790ac6686"],
+                "native_unlock_widths": {"984c1dff6f514c7522358dc790ac6686": 42},
                 "status": "experimental; compiled, not Dolphin validated", "files": {
                     name: hashlib.sha256((output / name).read_bytes()).hexdigest() for name in binary_names}}
     bundle = ROOT / "game_patch/newer_ap_code.zip"

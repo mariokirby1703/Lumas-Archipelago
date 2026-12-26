@@ -94,6 +94,7 @@ class Native:
         self.cpu.mem_write(self.address("APStageFlags"), b"\0" * 32)
         self.write(self.address("SaveFileInstance"), 0x81008000)
         self.intercepts[self.address("APPlayerIsStatus")] = lambda: 0
+        self.intercepts[self.address("APPlayerInDemo")] = lambda: 0
 
     def call(self, name, *args, stops=(), max_instructions=1000000):
         self.stops = {STOP, *stops}
@@ -209,6 +210,7 @@ def main():
     assert native.read(mailbox + 120) == 72
     cases += 3
     # Shells call carry_check (pickup initiation), not PlayerCarryCheck (an existing-carrier getter).
+    native.cpu.mem_write(item + 8, struct.pack('>H', 106))  # Shell, not the preceding propeller-box fixture.
     assert native.address("APHookGrabContinue") == 0x80096334
     assert native.call("APHookGrab", item, player) == 0
     native.mask(1 << 18)
@@ -372,6 +374,7 @@ def main():
     native.intercepts[native.address("dAcPy_c__ChangePowerupWithAnimation")] = power_change
     native.intercepts[native.address("APEndStar")] = lambda: None
     native.write(actor + 0x1090, 7)
+    native.write(actor + 0x14E0, 7)
     native.write(mailbox + 96, 3); native.write(mailbox + 100, 3); native.write(mailbox + 104, 0x4E530012)
     native.call("APHandleInbox__Fbb", 1, 1)
     assert powers == [0] and native.read(actor + 0x1090) == 0
@@ -398,6 +401,11 @@ def main():
     native.call("APAfterCheckpoint", physics, other)
     assert checked(28000)
     cases += 2
+    # Checkpoint activation and growth are separate rights.
+    for mask, grows in ((0, 0), (1 << 34, 0), (1, 1), ((1 << 34) | 1, 1)):
+        native.mask(mask)
+        assert native.call('APGate', 111, actor) == grows
+        cases += 1
     # Touch/shallow flags preserve jumping; only head-submerged water invokes forced lava damage.
     hazards = []
     native.intercepts[native.address("APForcedDamage")] = lambda: hazards.append(
@@ -831,6 +839,7 @@ def main():
         native.cpu.mem_write(node + 32, b'\x01')
         native.write(node + 36, extra)
     native.write(extra + 0x4C, vtable)
+    native.write(extra + 0x50, 0x81558000)  # Existing scene model; null models must not be removed.
     native.write(vtable + 16, remove_fn)
     availability_state = {live_nodes[0]: 0, live_nodes[1]: 1, live_nodes[2]: 1}
     busy, desired = [True], [1]
@@ -889,6 +898,15 @@ def main():
         cases += 2
     # Native state transitions bypass the old input checks after a ground pound
     # or via the alternate slope entry. Check base and Mario state IDs separately.
+    # An uninitialised scene model can occur while returning to a newly unlocked
+    # map. Rebuild it without calling remove on a null scnObj.
+    before = len(updates)
+    native.write(extra + 0x50, 0)
+    desired[0] = 1
+    native.write(events + 4144, 1)
+    native.call('APRefreshMapState', manager)
+    assert updates[before:] == ['unlock', 'model', 'free']
+    cases += 1
     native.configure_course()
     player, state_ptr, argument_ptr = 0x81570000, 0x81574000, 0x81574004
     native.cpu.mem_write(player + 8, struct.pack('>H', 13))
@@ -1044,7 +1062,7 @@ def main():
     native.write(mailbox+108,0);native.write(mailbox+112,16);native.write(mailbox+116,1000)
     native.call('APReadUnlocks__Fv')
     assert native.read(mailbox+120)==1000 and native.read(native.address('unlocks')+4)==16
-    native.write(mailbox+112,256);native.write(mailbox+116,1001);native.call('APReadUnlocks__Fv')
+    native.write(mailbox+112,1024);native.write(mailbox+116,1001);native.call('APReadUnlocks__Fv')
     assert native.read(mailbox+120)==1000
     native.write(native.address('apSettings')+16,0);native.mask(0);native.call('APSetSpaceGravity',1)
     assert gravity()==(-2.0,0.5,0.5,4.5)  # Legacy seeds retain native gravity.

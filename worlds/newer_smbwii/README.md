@@ -1,4 +1,4 @@
-# Newer Super Mario Bros. Wii - Archipelago 0.12.10
+# Newer Super Mario Bros. Wii - Archipelago 0.14.1
 
 Experimental Newer v1.30 integration with an AP launcher client, cached game/mod
 preparation, immediate Star Coin checks and autosaving, power-up/movement locks,
@@ -7,6 +7,23 @@ filler and Death Link. Includes level shuffle, Flagpole Tip Sanity and Roulette
 Block Sanity. The gameplay goal is final Bowser in World 8's Bowser's Keep. Version 0.7.0 adds
 a fourteen-world pipe hub, open-world progression, Space Low Gravity and separate
 secret-exit/pole checks; new seeds are needed to include these features.
+
+Version 0.14.1 imports the reviewed currency requirements for all nine real shops,
+removes the unused World 9 shop from new seeds, and names progressive world items
+`Progressive <World Name> Travel Pass`. The shop pool now contains 189 AP Star Coins
+for 54 purchases. Existing item IDs and Fallmart purchase IDs stay unchanged.
+
+Version 0.14.0 adds actual map/road reachability, self-lock protection for all map
+keys, bonus-fortress path items, unnumbered singleton sanity names and removal of
+Palm Beach's unused-room roulette check from new seeds. See [map progression](docs/map_progression.md).
+The supplied [APStar assets were inspected](docs/apstar_assets.md); model changes remain deferred.
+
+Version 0.13.0 adds progressive main-world items, Lakitu Cloud and Motion Control,
+and the first 140 reviewed check rules from the logic sheet. The December TODO
+fixes cover switches, pickup, Penguin sliding, goal-time traps, camera updates,
+checkpoint music and safer hub refreshes. See [the complete change notes](docs/todo_2026_12.md).
+Generate a new seed for the changed item pool; Prepare Seed applies code fixes
+to compatible old seeds while retaining their saves and original item pools.
 
 Version 0.12.10 automatically reconciles savestate loads without stopping checks.
 Sent checks and local give/remove overrides stay durable; restored-away receipts

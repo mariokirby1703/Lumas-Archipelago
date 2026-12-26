@@ -53,7 +53,7 @@ void APInitGameplay() {
 }
 
 bool APAllowed(int bit) {
-    return !gameplay || (bit >= 0 && bit < 40 && (unlocks[bit >> 5] & (1U << (bit & 31))));
+    return !gameplay || (bit >= 0 && bit < 42 && (unlocks[bit >> 5] & (1U << (bit & 31))));
 }
 
 void APReadUnlocks() {
@@ -62,7 +62,7 @@ void APReadUnlocks() {
     barrier();
     u32 low = gAPMailbox.spare[0], high = gAPMailbox.spare[1];
     barrier();
-    if (gameplay && commit && commit == gAPMailbox.spare[2] && !(high & ~255U)) {
+    if (gameplay && commit && commit == gAPMailbox.spare[2] && !(high & ~1023U)) {
         // Absolute effective state: the client combines AP ownership with local debug overrides.
         unlocks[0] = low;
         unlocks[1] = high;
@@ -243,13 +243,17 @@ extern "C" int APBlockPropellerStage(void *item) { return APProgressiveBlockStag
 extern "C" int APBlockPenguinStage(void *item) { return APProgressiveBlockStage(item, 3); }
 extern "C" int APBlockHammerStage(void *item) { return APProgressiveBlockStage(item, 7); }
 
-extern "C" dStateBase_c APBaseWalkState, APBaseCrouchState, APMarioCrouchState, APBaseSlipState, APMarioSlipState;
+extern "C" dStateBase_c APBaseWalkState, APBaseCrouchState, APMarioCrouchState, APBaseSlipState, APMarioSlipState, APMarioPenguinSlideState;
 
 extern "C" void APFilterPlayerState(void *actor, dStateBase_c **state, u32 *argument) {
     if (!gameplay || !APInCourse() || !actor || !state || !argument || !*state
         || ((fBase_c*)actor)->name != PLAYER) return;
     bool crouch = (*state == &APBaseCrouchState || *state == &APMarioCrouchState);
     bool slide = (*state == &APBaseSlipState || *state == &APMarioSlipState);
+    if (*state == &APMarioPenguinSlideState && (!APAllowed(3) || !APAllowed(14))) {
+        *state = &APBaseWalkState; *argument = 0;
+        return;
+    }
     if ((crouch && !APAllowed(13)) || (slide && !APAllowed(14))) {
         // Let the native state manager clean up the previous collision/animation
         // state, including the ground-pound landing's CrouchArg=FROM_OTHER.
@@ -261,7 +265,7 @@ extern "C" void APFilterPlayerState(void *actor, dStateBase_c **state, u32 *argu
 
 extern "C" bool APGate(int gate, void *arg) {
     if (gate==112) return !APHiddenWallsLocked() || !APInCourse() || !APCaveMask();
-    if (gate == 111) return !gameplay; // Checkpoint growth only; activation/check stays native.
+    if (gate == 111) return !gameplay || APAllowed(0); // Growth requires Mushroom; activation/check stays native.
     if (gate == 109) { if (gameplay && arg == GetSpecificPlayerActor(0)) APTrapOnDeath(); APRecordPlayerDeath(arg); return true; }
     if (gate == 254) return true;
     if (gate == 255) { APStageTick(); return true; }
@@ -271,6 +275,16 @@ extern "C" bool APGate(int gate, void *arg) {
         return stock < 0 || stock >= 8 || APAllowed(bits[stock]);
     }
     if (!gameplay || !APInCourse()) return true;
+    if (gate == 40) return !APObjectLocksEnabled() || APAllowed(40);
+    if (gate == 113) return APGate(106, ((ActivePhysics*)arg)->owner);
+    if (gate == 114) return !APPlayerIsStatus(arg, 0x33) || APAllowed(11); // Grid/vine shake jump.
+    if (gate == 115) return APAllowed(33); // Cannon-pipe contact uses Pipes, never Crouch or Motion Control.
+    if (gate == 13 && *(u32*)((u8*)arg+0x1090)==5 && APAllowed(3) && APAllowed(14)) return true;
+    if (gate == 18) {
+        int profile=((fBase_c*)arg)->name;
+        if (profile==EN_JUMPDAI || profile==AC_LIGHT_BLOCK || profile==AC_PROP_BLOCK || profile==ENEMY_ICE)
+            return APAllowed(19);
+    }
     if (gate == 33 && APYoshiHouseEnabled() && APStartInfo[12]==0 && APStartInfo[13]==40 && GetAreaNum()==0) {
         // Source pipe mouths, confirmed from course1's entrance/object records.
         static const int x[4]={1792,1904,2016,2128}, y[4]={1440,1392,1344,1296}, palace[4]={27,28,25,26};
@@ -292,6 +306,7 @@ extern "C" bool APGate(int gate, void *arg) {
         return APAllowed((*(u32*)((u8*)arg + 0x10D4) & 1) ? 11 : 12);
     }
     if (gate == 101) { // Reproduce the tiny native counter setter, clamping unavailable tiers to a single jump.
+        if (APAllowed(9) && APAllowed(10)) return true; // Fully owned: execute the untouched native timing/counter routine.
         int &counter = *(int*)((u8*)arg + 0x1564);
         if (!APPlayerIsStatus(arg, 0xAB)) {
             int next = counter + 1;

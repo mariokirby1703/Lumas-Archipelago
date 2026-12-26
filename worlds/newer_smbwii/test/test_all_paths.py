@@ -5,7 +5,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from test.bases import WorldTestBase
 from ..Items import (GAME, BASE_PATH_ITEMS, PATH_ITEMS, PATH_BITS, REGULAR_PATHS,
-                     REGULAR_PATH_ITEMS, MAP_DATA, progression_snapshot)
+                     REGULAR_PATH_ITEMS, BONUS_TOWER_PATHS, MAP_DATA, progression_snapshot)
 from ..Options import WorldProgression, NewerSMBWOptions
 from ..protocol import settings_bytes, EXTENDED_EVENT_SIZE
 from ..client.memory import GameMemory
@@ -91,7 +91,7 @@ class AllPathsDataTest(unittest.TestCase):
         self.assertEqual(WorldProgression.from_any('progressive_path_locks').value, 2)
         self.assertEqual(WorldProgression.from_any('open').value, 1)
         self.assertEqual(len(REGULAR_PATH_ITEMS), 128)
-        self.assertEqual(len(PATH_ITEMS), len(BASE_PATH_ITEMS) + len(REGULAR_PATH_ITEMS))
+        self.assertEqual(len(PATH_ITEMS), len(BASE_PATH_ITEMS) + len(REGULAR_PATH_ITEMS) - len(BONUS_TOWER_PATHS))
         existing = {(row['map'], row['path']) for row in MAP_DATA['paths']}
         rules = json.loads(__import__('pkgutil').get_data('worlds.newer_smbwii', 'data/regular_path_rules.json'))
         added = [(row['map'], path) for row in rules for path in row['paths']]
@@ -149,7 +149,7 @@ class AllPathsOffTest(WorldTestBase):
 
     def test_off_does_not_add_route_items(self):
         self.assertFalse(self.world.fill_slot_data()['lock_all_paths'])
-        self.assertFalse(set(self.world.path_names) & set(REGULAR_PATH_ITEMS))
+        self.assertEqual(set(self.world.path_names) & set(REGULAR_PATH_ITEMS), set(BONUS_TOWER_PATHS))
 
 
 class AllPathsOnTest(WorldTestBase):

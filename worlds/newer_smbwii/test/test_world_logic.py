@@ -47,6 +47,24 @@ class WorldAccessLogicTest(WorldTestBase):
     game = GAME
     options = {'starting_world': 5, 'accessibility': 'minimal'}
 
+    def test_shuffled_start_clear_needs_no_locked_reviewed_ability(self):
+        from ..map_logic import MAPS
+        from ..Items import MAP_DATA
+        from ..check_logic import REQUIREMENTS, check_rule
+        from ..Locations import GAMEPLAY_BASE
+        from ..shuffle import validate_mapping
+        for start in (2,7):
+            with self.subTest(start=start):
+                self.options = {**type(self).options, 'starting_world':start}
+                self.world_setup(seed=12000+start)
+                marker = next(s for s in MAP_DATA['starts'] if s['world']==start)
+                node = next(n for m in MAPS if m['id']==marker['map']
+                            for n in m['nodes'] if n['id']==marker['node'])
+                actual = self.world.level_mapping[node['world']*42+node['level']]
+                rules = REQUIREMENTS.get(GAMEPLAY_BASE+actual*64+3)
+                self.assertTrue(rules is None or check_rule(self.world,rules)(CollectionState(self.multiworld)))
+                validate_mapping(self.world.level_mapping)
+
     def test_only_start_world_is_initially_reachable(self):
         state = CollectionState(self.multiworld)
         for number, name in WORLD_ACCESS.items():
@@ -64,12 +82,15 @@ class WorldAccessLogicTest(WorldTestBase):
                 self.options = {**type(self).options, 'starting_world': start}
                 self.world_setup(seed=12000 + start)
                 distribute_items_restrictive(self.multiworld)
+                self.world.post_fill()
+                self.assertEqual(self.world.options.accessibility.current_key, 'minimal')
                 next_world = next(w for w, rank in self.world.world_access_rank.items() if rank == 1)
                 region = self.multiworld.get_region(f'World {start:X}', self.player)
                 self.assertTrue(any(loc.item and loc.item.name == WORLD_ACCESS[next_world] for loc in region.locations))
                 for number, access in WORLD_ACCESS.items():
                     own_region = self.multiworld.get_region(f'World {number:X}', self.player)
-                    self.assertTrue(all(not loc.item_rule(self.world.create_item(access)) for loc in own_region.locations))
+                    if number != start:
+                        self.assertTrue(all(not loc.item_rule(self.world.create_item(access)) for loc in own_region.locations))
                 state = CollectionState(self.multiworld)
                 pending = set(self.multiworld.get_locations(self.player))
                 while pending:

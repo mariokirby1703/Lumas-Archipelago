@@ -91,7 +91,8 @@ class StartingWorld(Choice):
     default = "random"
 
 class WorldProgression(Choice):
-    """Progressive keeps normal clear-based progression. Path Unlock Items makes
+    """Progressive keeps normal clear-based progression, with progressive world
+    items granting access first and the main-world tower routes afterwards. Path Unlock Items makes
     route items alone reveal and enable their paths, without completing the
     source level. Open World opens regular routes with World Access; secret-exit
     paths keep their items. Local blue-pipe exits stay free in every mode."""
@@ -156,6 +157,7 @@ class AutoscrollerTrapFrequency(TrapFrequency):
     """Relative frequency of forced scrolling for the configured Autoscroller Duration.
     Uses the current zone orientation and yields to cinematic camera locks."""
     display_name = "Autoscroller Trap Frequency"
+    default = 1
 
 class InverseControlsDuration(Range):
     """Inverse-control duration in active level seconds. Pauses on the map; ends on a level clear."""

@@ -1,11 +1,11 @@
-"""Newer gameplay integration with coarse world-access reachability."""
+"""Newer gameplay integration with map progression and reviewed check logic."""
 from pathlib import Path
 from Options import OptionGroup
 
 from BaseClasses import ItemClassification, Tutorial
 from worlds.AutoWorld import WebWorld, World
-from .Items import GAME, NewerSMBWItem, item_name_to_id, UNLOCKS, PATH_ITEMS, BASE_PATH_ITEMS, PATH_BITS, MAP_DATA, TRAPS, TRAP_OPTIONS, FILLER_WEIGHTS
-from .Locations import location_name_to_id, GAMEPLAY_LOCATIONS, locations_for_slot, BOWSER_LOCATION
+from .Items import GAME, NewerSMBWItem, item_name_to_id, UNLOCKS, PATH_ITEMS, BASE_PATH_ITEMS, PATH_BITS, MAP_DATA, TRAPS, TRAP_OPTIONS, FILLER_WEIGHTS, PROGRESSIVE_WORLDS, WORLD_ACCESS_ITEMS
+from .Locations import location_name_to_id, GAMEPLAY_LOCATIONS, locations_for_slot, BOWSER_LOCATION, GAMEPLAY_BASE, SHOP_COSTS
 from .Options import (NewerSMBWOptions, LockMovements, LockInteractables, LockSuperMushroom,
                       LockCheckpoints, EntranceLocks, RedRingSanity, ChallengeRedRingSanity, CheckpointSanity,
                       YoshiHousePipeSanity, ChallengeHouseSanity, MusicHouseSanity, ShopSanity, FlagpoleTipSanity, RouletteBlockSanity, LevelShuffle, StartingWorld, WorldProgression, TrapPercentage, TimeAttackTrapFrequency,
@@ -14,7 +14,7 @@ from .Options import (NewerSMBWOptions, LockMovements, LockInteractables, LockSu
 from .Regions import create_regions
 from .Rules import set_rules
 
-VERSION = "0.12.10"
+VERSION = "0.14.1"
 
 
 class NewerSMBWWeb(WebWorld):
@@ -31,7 +31,7 @@ class NewerSMBWWeb(WebWorld):
 
 
 class NewerSMBWWorld(World):
-    """World-access logic; course, path and movement reachability is still incomplete."""
+    """Map progression with a reviewed subset of course gameplay requirements."""
     game = GAME
     web = NewerSMBWWeb()
     options_dataclass = NewerSMBWOptions
@@ -67,14 +67,50 @@ class NewerSMBWWorld(World):
         self.default_paths = 0
         if self.options.world_progression.value == WorldProgression.option_open_world:
             for bit, row in enumerate(MAP_DATA['rights']):
-                if row['kind'] == 'tower':
+                if row['kind'] == 'tower' and row['world'] < 8:
                     self.path_names.remove(row['name'])
                     self.default_paths |= 1 << bit
         self.start_world = self.options.starting_world.value
-        self.free_access = next(row["name"] for row in MAP_DATA["rights"] if row["kind"] == "world" and row["world"] == self.start_world)
+        if self.options.level_shuffle.value:
+            self._ensure_start_course()
+        for bit, row in enumerate(MAP_DATA['rights']):
+            if row['kind'] == 'world' and row['world'] <= 8:
+                self.path_names.remove(row['name'])
+            if self.options.world_progression.value == WorldProgression.option_progressive and row['kind'] == 'tower' and row['world'] < 8:
+                self.path_names.remove(row['name'])
+        for name, stages in PROGRESSIVE_WORLDS.items():
+            copies = len(stages) if self.options.world_progression.value == WorldProgression.option_progressive else 1
+            self.path_names.extend([name] * copies)
+        self.free_access = WORLD_ACCESS_ITEMS[self.start_world]
         if self.free_access:
             self.multiworld.push_precollected(self.create_item(self.free_access))
-            self.default_paths |= 1 << PATH_BITS[PATH_ITEMS[self.free_access]]
+            world_bit = next(bit for bit, row in enumerate(MAP_DATA['rights'])
+                             if row['kind'] == 'world' and row['world'] == self.start_world)
+            self.default_paths |= 1 << world_bit
+
+    def _ensure_start_course(self):
+        # A reviewed clear requirement on the very first shuffled course must
+        # not strand all ability and world keys beyond that same course.
+        # Unreviewed courses retain the current coarse-logic assumption.
+        from .map_logic import MAPS
+        from .check_logic import REQUIREMENTS, check_rule
+        from .Locations import GAMEPLAY_BASE
+        from .shuffle import POOL
+        from BaseClasses import CollectionState
+        start = next(s for s in MAP_DATA['starts'] if s['world'] == self.start_world)
+        node = next(n for m in MAPS if m['id'] == start['map']
+                    for n in m['nodes'] if n['id'] == start['node'])
+        slot = node['world'] * 42 + node['level']
+        state = CollectionState(self.multiworld)
+        def free(content):
+            routes = REQUIREMENTS.get(GAMEPLAY_BASE + content * 64 + 3)
+            return routes is None or check_rule(self, routes)(state)
+        if not free(self.level_mapping[slot]):
+            candidates = [other for other in POOL if free(self.level_mapping[other])]
+            if not candidates:
+                raise ValueError('No shuffled starting course satisfies the reviewed starting requirements')
+            other = self.random.choice(candidates)
+            self.level_mapping[slot], self.level_mapping[other] = self.level_mapping[other], self.level_mapping[slot]
 
     def create_regions(self):
         create_regions(self)
@@ -83,13 +119,24 @@ class NewerSMBWWorld(World):
         set_rules(self)
 
     def create_items(self):
-        required = [*self.unlock_names, *[name for name in self.path_names if name != self.free_access]]
+        routes = list(self.path_names)
+        routes.remove(self.free_access)  # Only the access stage is precollected, not every copy.
+        required = [*self.unlock_names, *routes]
         if self.options.shop_sanity.value:
-            required.extend(["Star Coin"] * 210)
+            shop_currency = sum(SHOP_COSTS[(code-GAMEPLAY_BASE-30000) % 6]
+                                for code in locations_for_slot(self.fill_slot_data()).values()
+                                if 30000 <= code-GAMEPLAY_BASE < 30060)
+            required.extend(["Star Coin"] * shop_currency)
         count = len(locations_for_slot(self.fill_slot_data()))
         if len(required) > count:
             raise ValueError("Not enough locations for selected unlocks and shop currency")
-        self.multiworld.itempool.extend(self.create_item(name) for name in required)
+        stages = {self.free_access: 1}
+        for name in required:
+            item = self.create_item(name)
+            if name in PROGRESSIVE_WORLDS:
+                stages[name] = stages.get(name, 0) + 1
+                item.progression_stage = stages[name]
+            self.multiworld.itempool.append(item)
         remaining = count - len(required)
         traps = remaining * self.options.trap_percentage.value // 100
         weights = [getattr(self.options, field).value for field in TRAP_OPTIONS.values()]
@@ -98,12 +145,34 @@ class NewerSMBWWorld(World):
 
     def create_item(self, name):
         classification = (ItemClassification.trap if name in TRAPS else
-                          ItemClassification.progression if name in UNLOCKS or name in PATH_ITEMS else
+                          ItemClassification.progression if name in UNLOCKS or name in PATH_ITEMS or name in PROGRESSIVE_WORLDS else
                           ItemClassification.progression_skip_balancing if name == "Star Coin" else ItemClassification.filler)
         return NewerSMBWItem(name, classification, item_name_to_id[name], self.player)
 
     def get_filler_item_name(self):
         return self.random.choices(tuple(FILLER_WEIGHTS), weights=tuple(FILLER_WEIGHTS.values()))[0]
+
+    @classmethod
+    def stage_fill_hook(cls, multiworld, progitempool, usefulitempool, filleritempool, fill_locations):
+        # Optional map keys must remain collectible after Bowser is beatable.
+        # Use the normal multiworld fill, including abilities needed to clear
+        # intervening courses, but require item reachability for our players.
+        # Do not isolate their progression items from other games' locations.
+        from Options import Accessibility
+        for world in multiworld.worlds.values():
+            if isinstance(world, cls) and world.options.accessibility == Accessibility.option_minimal:
+                world._fill_accessibility = world.options.accessibility.value
+                world.options.accessibility.value = Accessibility.option_full
+        # Reverse fill consumes the end first. Place constrained map keys while
+        # abilities are still in the assumed pool, then place those abilities
+        # using the established map chain rather than stranding the last key.
+        progitempool.sort(key=lambda item: int(isinstance(multiworld.worlds[item.player], cls)
+                           and (item.name in PATH_ITEMS or item.name in PROGRESSIVE_WORLDS)))
+
+    def post_fill(self):
+        if hasattr(self, '_fill_accessibility'):
+            self.options.accessibility.value = self._fill_accessibility
+            del self._fill_accessibility
 
     def fill_slot_data(self):
         from .protocol import build_id
@@ -111,7 +180,7 @@ class NewerSMBWWorld(World):
                     seed_name=self.multiworld.seed_name, player=self.player,
                     game_build=build_id().hex(), native_save_slot=0, gameplay_unlocks=1, location_schema=2,
                     always_unlocked=self.default_unlocks, default_paths=self.default_paths,
-                    starting_world=self.start_world, path_layout=2, extra_interactables=True, hidden_walls=True, world_progression=self.options.world_progression.value, lock_all_paths=bool(self.options.world_progression.value == WorldProgression.option_path_unlock_items),
+                    starting_world=self.start_world, path_layout=2, extra_interactables=True, hidden_walls=True, object_locks=True, bonus_tower_paths=True, reachable_roulette=True, real_shops=True, world_progression=self.options.world_progression.value, lock_all_paths=bool(self.options.world_progression.value == WorldProgression.option_path_unlock_items),
                     verified_goal_checks=True, yoshi_house=True, secret_exit_flagpoles=True, extended_hub=True, finale_fixed=True, space_gravity_lock=True,
                     inverse_controls_duration=self.options.inverse_controls_duration.value,
                     darkness_duration=self.options.darkness_duration.value, earthquake_duration=self.options.earthquake_duration.value,

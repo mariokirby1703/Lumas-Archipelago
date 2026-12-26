@@ -40,7 +40,7 @@ class ExpansionDataTest(unittest.TestCase):
         filtered = locations_for_slot(dict(red_ring_sanity=False, checkpoint_sanity=False, shop_sanity=False))
         from ..Locations import ROULETTE_BLOCKS
         self.assertEqual(len(GAMEPLAY_LOCATIONS) - len(filtered), 87 + 130 + 60 + 107 + 32 + 15 + len(ROULETTE_BLOCKS) + 15)
-        self.assertFalse(any(' - Red Ring ' in n or ' - Checkpoint ' in n or ' - Purchase ' in n for n in filtered))
+        self.assertFalse(any(' - Red Ring' in n or ' - Checkpoint' in n or ' - Purchase ' in n for n in filtered))
 
     def test_music_permutation_preserves_pairs_and_file_bijection(self):
         groups = json.loads(resource_bytes('data/music_catalogue.json'))['native']
@@ -71,7 +71,7 @@ class ExpansionDataTest(unittest.TestCase):
         for normal in (False, True):
             for challenge in (False, True):
                 selected = locations_for_slot(dict(red_ring_sanity=normal, challenge_red_ring_sanity=challenge))
-                rings = {code for name, code in selected.items() if ' - Red Ring ' in name}
+                rings = {code for name, code in selected.items() if ' - Red Ring' in name}
                 self.assertEqual(len(rings), 57 * normal + 30 * normal * challenge)
                 self.assertEqual(len(rings & CHALLENGE_RED_RING_LOCATIONS), 30 * normal * challenge)
         self.assertFalse(set(locations_for_slot({}).values()) & CHALLENGE_RED_RING_LOCATIONS)
@@ -162,7 +162,7 @@ class IndependentLocksTest(WorldTestBase):
                         self.assertEqual(bool(native_baseline & (1 << bit)), not locked)
                     self.assertEqual(slot[key], locked)
                 self.assertEqual(slot['goal'], 'bowser')
-                self.assertEqual(sum(' - Checkpoint ' in n for n in locations_for_slot(slot)), 130)
+                self.assertEqual(sum(' - Checkpoint' in n for n in locations_for_slot(slot)), 130)
 
     def test_options_are_toggles_and_grouped(self):
         from Options import Toggle, OptionSet
@@ -237,5 +237,5 @@ class CheckpointLockWithoutSanityTest(WorldTestBase):
     def test_lock_item_survives_without_checkpoint_checks(self):
         names = [item.name for item in self.multiworld.itempool]
         self.assertEqual(names.count('Checkpoints'), 1)
-        self.assertFalse(any(' - Checkpoint ' in loc.name for loc in self.multiworld.get_locations(self.player)))
+        self.assertFalse(any(' - Checkpoint' in loc.name for loc in self.multiworld.get_locations(self.player)))
         self.assertFalse(self.world.default_unlocks & (1 << 34))

@@ -145,6 +145,9 @@ class SavestateMemoryTest(unittest.TestCase):
         memory.address = engine.address
         state = dict(memory.read_at(engine.address), live=True)
         self.assertFalse(state['debug_supported'])
+        self.assertEqual(state['unlock_width'], 40)
+        self.assertFalse(memory.sync_unlocks((1 << 42)-1, state))
+        self.assertEqual(struct.unpack_from('>2I', engine.data, 108), (0xFFFFFFFF,255))
         with self.assertRaises(GameNotReady):
             memory.set_powerup({'value': 4}, state)
         engine.data[32] ^= 1

@@ -1,10 +1,10 @@
 from BaseClasses import Region, ItemClassification
-from .Items import NewerSMBWItem, MAP_DATA
+from .Items import NewerSMBWItem, MAP_DATA, WORLD_ACCESS_ITEMS
 from .Locations import NewerSMBWLocation, locations_for_slot, LEVELS, GAMEPLAY_BASE
 from .shuffle import course_for_location, LEVEL_BY_SLOT
 
 
-WORLD_ACCESS = {row['world']: row['name'] for row in MAP_DATA['rights'] if row['kind'] == 'world'}
+WORLD_ACCESS = WORLD_ACCESS_ITEMS
 
 
 def location_worlds(world):
@@ -24,13 +24,15 @@ def location_worlds(world):
 
 
 def create_regions(world):
+    from .map_logic import map_logic
+    logic = map_logic(world)
     menu = Region("Menu", world.player, world.multiworld)
     gameplay = Region("Newer", world.player, world.multiworld)
     menu.connect(gameplay)
     regions = {}
     for number, access in WORLD_ACCESS.items():
         region = Region(f"World {number:X}", world.player, world.multiworld)
-        gameplay.connect(region, rule=lambda state, item=access: state.has(item, world.player))
+        gameplay.connect(region, rule=logic.world_rule(number))
         regions[number] = region
     owners = location_worlds(world)
     for name, address in locations_for_slot(world.fill_slot_data()).items():

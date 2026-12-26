@@ -56,11 +56,11 @@ def main():
     assert n.cpu.reg_read(reg.UC_PPC_REG_3)==actor and n.cpu.reg_read(reg.UC_PPC_REG_4)==2
     n.write(n.address('APLoopType'),0)
     cases+=3
-    # Read the complete 40-bit mask through the native commit/ack protocol.
-    n.write(mailbox+108,0xFFFFFFFF);n.write(mailbox+112,255);n.write(mailbox+116,55)
+    # Read the complete 42-bit mask through the native commit/ack protocol.
+    n.write(mailbox+108,0xFFFFFFFF);n.write(mailbox+112,1023);n.write(mailbox+116,55)
     n.call('APReadUnlocks__Fv')
-    assert n.read(mailbox+120)==55 and n.read(n.address('unlocks')+4)==255
-    n.write(mailbox+112,256);n.write(mailbox+116,56);n.call('APReadUnlocks__Fv')
+    assert n.read(mailbox+120)==55 and n.read(n.address('unlocks')+4)==1023
+    n.write(mailbox+112,1024);n.write(mailbox+116,56);n.call('APReadUnlocks__Fv')
     assert n.read(mailbox+120)==55  # Out-of-range bits remain rejected.
     cases+=2
     n.mask(0);n.write(actor+0x1090,2)

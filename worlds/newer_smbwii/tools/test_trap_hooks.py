@@ -281,6 +281,20 @@ def main():
     setup_zone(320, 224, 160, -112)
     n.call('APTickLevelTraps', actor)
     assert not byte(state + OWNED)
+    # The ordinary calcScroll runs after the earlier BG smoothing hook. Apply
+    # the fixed target again on its return so vertical tracking cannot jitter
+    # back to the real player's height on alternating update paths.
+    for width,height,x,y,axis in ((4000,512,500,-256,0),(512,2400,256,-500,1)):
+        setup_zone(width,height,x,y);n.call('APTickLevelTraps',actor)
+        wanted=f(state+40+axis*4)
+        def native_scroll():
+            floats(bg+0x8FE88+axis*4,wanted-37.0)
+            return 0
+        n.intercepts[n.address('APTrapScrollOriginal')]=native_scroll
+        for _ in range(4):
+            n.call('APHookTrapScroll',bg,actor+0xAC,0)
+            assert f(bg+0x8FE88+axis*4)==wanted;cases+=1
+        del n.intercepts[n.address('APTrapScrollOriginal')]
     setup_zone(4000, 512, 500, -256)
     n.call('APTickLevelTraps', actor)
     n.cpu.mem_write(0x81010000 + 0x120F, b'\x01')

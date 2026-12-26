@@ -21,6 +21,10 @@ def main():
         n.cpu.mem_write(0x81340000,struct.pack('>H',foreground[0]&65535))
         return 0x81340000
     n.intercepts[n.address('APForegroundTile')]=foreground_tile
+    def foreground_info():
+        n.cpu.reg_write(reg.UC_PPC_REG_4, 0x999)
+        return int((foreground[0] & 65535) != 0x8000)  # Decoration under the switch has no solid behaviour.
+    n.intercepts[n.address('APTileInfoOriginal')]=foreground_info
     for enabled in (False,True):
         for owned in (False,True):
             for masked in (False,True):
@@ -33,7 +37,7 @@ def main():
                             calls.clear()
                             result=n.call('APHiddenWallTile',0x81000000,320,480,layer,0x400,0x123)
                             queried=enabled and not owned and masked and layer==0 and exists
-                            assert result==(0x401 if queried and tile&65535 not in (0,65535) else 0x400)
+                            assert result==(0x401 if queried and tile&65535 not in (0,65535,0x8000) else 0x400)
                             assert n.cpu.reg_read(reg.UC_PPC_REG_4)==0x123
                             assert len(calls)==int(queried)
                             cases+=3

@@ -60,17 +60,47 @@ PATH_ITEMS[YOSHI_PATH_NAME] = YOSHI_PATH_ID
 BASE_PATH_ITEMS[YOSHI_PATH_NAME] = YOSHI_PATH_ID
 PATH_BITS[YOSHI_PATH_ID] = 323
 PATH_BIT_COUNT = max(PATH_BITS.values()) + 1
+BONUS_TOWER_PATHS = {row['name']: REGULAR_PATH_ITEMS[row['name']] for row in REGULAR_PATHS
+                    if tuple(row['source']) in ((9,4), (9,9), (9,14))}
+BASE_PATH_ITEMS.update(BONUS_TOWER_PATHS)
+BONUS_TOWER_BITS = {17, *(PATH_BITS[code] for code in BONUS_TOWER_PATHS.values())}
 item_name_to_id.update({"Coins": COINS_ID, "Random Power-up": POWERUP_ID, "Star Coin": STAR_COIN_ID, "Extra Hit": EXTRA_HIT_ID,
                         "Inventory Power-up": INVENTORY_POWERUP_ID,
                         **TRAPS, **PATH_ITEMS, **INVENTORY_ITEMS})
 
+# Keep old world/path IDs readable by existing patches. New progressive items
+# expand to those same absolute transport bits, never shifting saved rights.
+PROGRESSIVE_WORLDS = {}
+WORLD_ACCESS_ITEMS = {}
+for bit, row in enumerate(MAP_DATA['rights']):
+    if row['kind'] != 'world':
+        continue
+    number = row['world']
+    if number <= 8:
+        name = 'Progressive ' + row['name']
+        stages = (bit, *(i for i, tower in enumerate(MAP_DATA['rights'])
+                        if tower['kind'] == 'tower' and tower['world'] == number - 1))
+        PROGRESSIVE_WORLDS[name] = stages
+        item_name_to_id[name] = 0x4E570000 + number
+        WORLD_ACCESS_ITEMS[number] = name
+    else:
+        WORLD_ACCESS_ITEMS[number] = row['name']
+PROGRESSIVE_CODES = {item_name_to_id[name]: stages for name, stages in PROGRESSIVE_WORLDS.items()}
+
 
 def progression_snapshot(items):
     paths = stars = 0
+    progressive = {}
     for item in items:
         code = item.item if hasattr(item, "item") else item
         if code in PATH_BITS:
             paths |= 1 << PATH_BITS[code]
         if code == STAR_COIN_ID:
             stars += 1
+        if code in PROGRESSIVE_CODES:
+            count = progressive.get(code, 0)
+            stages = PROGRESSIVE_CODES[code]
+            if count < len(stages):
+                paths |= 1 << stages[count]
+            progressive[code] = count + 1
     return paths, stars

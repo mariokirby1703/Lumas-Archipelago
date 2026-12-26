@@ -209,5 +209,59 @@
     "address": 2147843280,
     "gate": 112,
     "original": "9421fff0"
+  },
+  {
+    "name": "LakituCloud",
+    "address": 2147788448,
+    "gate": 40,
+    "original": "9421fff0"
+  },
+  {
+    "name": "SwitchContact",
+    "address": 2158076928,
+    "gate": 113,
+    "original": "9421fff0"
+  },
+  {
+    "name": "GridShakeJump",
+    "address": 2148767744,
+    "gate": 114,
+    "original": "9421ffc0"
+  },
+  {
+    "name": "SwitchSolidTop",
+    "address": 2158076384,
+    "gate": 106,
+    "original": "9421ffe0"
+  },
+  {
+    "name": "SwitchSolidBottom",
+    "address": 2158076704,
+    "gate": 106,
+    "original": "9421ffe0"
+  },
+  {
+    "name": "BlockContactTop",
+    "address": 2147617776,
+    "gate": 106,
+    "original": "9421ffe0"
+  },
+  {
+    "name": "BlockContactBottom",
+    "address": 2147618416,
+    "gate": 106,
+    "original": "9421fff0"
+  },
+  {
+    "name": "BlockContactSide",
+    "address": 2147618832,
+    "gate": 106,
+    "original": "9421ffe0"
+  },
+  {
+    "name": "CannonPipeContact",
+    "address": 2155705360,
+    "gate": 115,
+    "original": "9421ffd0"
   }
 ]

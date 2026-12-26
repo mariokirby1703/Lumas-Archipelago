@@ -7,8 +7,8 @@ ROOT = Path(__file__).resolve().parent
 DOCS = ("setup", "newer_smbwii", "build", "architecture", "memory_protocol", "riivolution", "save_system",
         "level_data", "worldmap_logic", "options", "testing", "compatibility", "roadmap", "shop_sanity",
         "troubleshooting", "feature_matrix", "reference_options", "licenses", "workspace_report", "toolchain_setup",
-        "prototype_status", "gameplay_testing", "local_commands", "expansion")
-FILES = ("__init__.py", "Items.py", "Locations.py", "Options.py", "Regions.py", "Rules.py", "Patch.py", "Installer.py",
+        "prototype_status", "gameplay_testing", "local_commands", "expansion", "todo_2026_12", "map_progression", "apstar_assets")
+FILES = ("__init__.py", "Items.py", "Locations.py", "Options.py", "Regions.py", "Rules.py", "check_logic.py", "data/check_logic.json", "map_logic.py", "data/map_logic.json", "data/bonus_path_rules.json", "Patch.py", "Installer.py",
          "protocol.py", "music.py", "stage_archive.py", "shuffle.py", "names.py", "map_patch.py", "requirements.txt", "components.py", "archipelago.json", "README.md",
          "client/__init__.py", "client/client.py", "client/gui.py", "client/memory.py", "client/journal.py", "client/pickups.py",
          "client/unlocks.py",

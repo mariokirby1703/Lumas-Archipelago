@@ -24,6 +24,7 @@ static bool APTrapPlayerReady(void *player) {
     return player && APInCourse() && !APPlayerInDemo(player)
         && *(u32*)((u8*)player + 0x1090) == *(u32*)((u8*)player + 0x14E0)
         && !APPlayerIsStatus(player, 4) && !APPlayerIsStatus(player, 6)
+        && !APPlayerIsStatus(player, 0x65) // Goal touched: leave new traps pending for the next course.
         && !APPlayerIsStatus(player, 0x53);
 }
 

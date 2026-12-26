@@ -5,6 +5,8 @@ void APReadUnlocks();
 void APObserveSave(SaveBlock *save);
 bool APAllowed(int bit);
 bool APExtraInteractablesEnabled();
+bool APObjectLocksEnabled();
+extern "C" unsigned int APMusicEpoch();
 bool APHiddenWallsLocked();
 void APRefreshSpaceGravity();
 void APRecordShop(int shop, int purchase);

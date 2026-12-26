@@ -10,7 +10,7 @@ from collections import deque
 from CommonClient import CommonContext, ClientCommandProcessor, server_loop, gui_enabled
 from MultiServer import mark_raw
 from NetUtils import ClientStatus
-from ..Items import GAME, ITEM_ID, EXTRA_LIFE_ID, UNLOCKS, UNLOCK_BITS, unlock_mask, PATH_BITS, STAR_COIN_ID, CONSUMABLE_IDS, MAP_ITEMS, progression_snapshot
+from ..Items import GAME, ITEM_ID, EXTRA_LIFE_ID, UNLOCKS, UNLOCK_BITS, unlock_mask, PATH_BITS, STAR_COIN_ID, CONSUMABLE_IDS, MAP_ITEMS, progression_snapshot, PROGRESSIVE_CODES
 from ..Locations import LOCATION_BASE, STAR_COIN_BASE
 from ..Patch import read_patch, validate_manifest
 from ..Installer import install, atomic_json, launch_dolphin
@@ -430,12 +430,12 @@ class NewerContext(CommonContext):
                             raise RecoveryRequired("Server item history is shorter than the journal. Check the seed/slot; do not replay lives.")
                         if cursor < len(self.items_received):
                             item = self.items_received[cursor]
-                            if gameplay and (item.item in UNLOCK_BITS or item.item in PATH_BITS or item.item == STAR_COIN_ID):
+                            if gameplay and (item.item in UNLOCK_BITS or item.item in PATH_BITS or item.item in PROGRESSIVE_CODES or item.item == STAR_COIN_ID):
                                 if self.unlocks_acknowledged:
                                     end = cursor + 1
                                     while end < min(synchronized_items, len(self.items_received)):
                                         code = self.items_received[end].item
-                                        if code not in UNLOCK_BITS and code not in PATH_BITS and code != STAR_COIN_ID:
+                                        if code not in UNLOCK_BITS and code not in PATH_BITS and code not in PROGRESSIVE_CODES and code != STAR_COIN_ID:
                                             break
                                         end += 1
                                     self.journal.acknowledge_progression(end, snapshot)

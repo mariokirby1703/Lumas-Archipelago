@@ -1,13 +1,16 @@
-> **0.3.1:** See [current options, items and map behavior](expansion.md). New YAML choices require a new seed; released 0.3.0 seeds can receive the save/swim fixes by preparing them again. Notes below include historical details.
+# Shop Sanity
 
-# Deferred ShopSanity
+Shop purchases use received AP Star Coins rather than physical level Star Coins.
+Each of the six slots is buyable once; purchases are checks and their sold state
+survives save reloads and savestate reconciliation. Prices are 1, 2, 2, 3, 5 and
+8 AP Star Coins. Native receipts track total received currency and total spent.
 
-No shops, models, prices or scouting are implemented. The future source entry
-point is `Kamek/src/koopatlas/shop.cpp::buyItem(int)`. Do not delay the first
-real item/check roundtrip for this feature.
+Version 0.14.1 imports the reviewed currency requirements for all nine real shops
+from the user's logic sheet. They appear in worlds 1-8 and A. There is no World 9
+shop: new seeds exclude those six unused catalogue checks. The pool supplies 189
+AP Star Coins, covering all 54 real purchases. Old seed patches retain their
+original check schema; Fallmart's existing IDs are not shifted.
 
-Later design must separate purchase state and currency from physical Star Coins,
-scout only eligible locations, persist sold flags, and avoid granting foreign
-items as local power-ups. Visibility/mystery modes and original AP models need
-a verified resource pipeline, license review and logic preventing currency
-softlocks. No shop YAML options are exposed yet.
+The generation requirements follow the supplied per-purchase coin counts. They
+are inventory-count rules, not a simulator of every possible spending order.
+Item-specific shop models remain deferred in `notes/todo.txt`.

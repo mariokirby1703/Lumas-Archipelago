@@ -3,9 +3,9 @@
   "compatible_version": 7,
   "minimum_ap_version": "0.6.8",
   "game": "Newer Super Mario Bros. Wii",
-  "world_version": "0.12.10",
+  "world_version": "0.14.1",
   "authors": [
     "Luma"
   ],
-  "description": "Newer gameplay integration, cached installer and Dolphin client. World-access logic; individual check requirements remain incomplete."
+  "description": "Newer gameplay integration, cached installer and Dolphin client. World access plus reviewed check logic; full gameplay logic remains incomplete."
 }

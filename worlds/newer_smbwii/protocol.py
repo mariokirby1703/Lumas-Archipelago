@@ -38,7 +38,8 @@ def config_bytes(manifest):
 def decode_snapshot(data, manifest):
     if len(data) != SIZE or data[:8] != MAGIC or struct.unpack_from(">II", data, 8) != (1, SIZE):
         raise ValueError("Waiting for the matching Newer AP game patch.")
-    native_builds = json.loads(resource_bytes('data/game_build.json')).get('compatible_native_builds', [])
+    metadata = json.loads(resource_bytes('data/game_build.json'))
+    native_builds = metadata.get('compatible_native_builds', [])
     accepted = {build_id(), *(bytes.fromhex(value) for value in native_builds)}
     if bytes(data[16:32]) not in accepted or data[32:48] != seed_digest(manifest["slot_data"]["seed_name"]):
         raise ValueError("Incorrect game build or seed. Launch this seed's game descriptor.")
@@ -55,7 +56,8 @@ def decode_snapshot(data, manifest):
             "events_size": struct.unpack_from(">I", data, 92)[0],
             "unlock_commit": struct.unpack_from(">I", data, 116)[0],
             "unlock_ack": struct.unpack_from(">I", data, 120)[0],
-            "unlock_ready": struct.unpack_from(">I", data, 124)[0]}
+            "unlock_ready": struct.unpack_from(">I", data, 124)[0],
+            "unlock_width": 42 if bytes(data[16:32]) == build_id() else metadata.get('native_unlock_widths',{}).get(bytes(data[16:32]).hex(),40)}
 
 
 EVENT_SIZE = 4168  # legacy version 3
@@ -83,6 +85,8 @@ def settings_bytes(manifest):
     flags |= int(slot.get('extra_interactables', False)) << 14
     flags |= int(slot.get('hidden_walls', False)) << 15
     flags |= int(slot.get('yoshi_house', False)) << 17
+    flags |= int(slot.get('object_locks', False)) << 18
+    flags |= int(slot.get('bonus_tower_paths', False)) << 19
     flags |= int(slot.get('music_shuffle', False)) << 16
     start = MAP_DATA["starts"][slot.get("starting_world", 1) - 1]
     mask, paths = slot.get("always_unlocked", 0), slot.get("default_paths", 0)

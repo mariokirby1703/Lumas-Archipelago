@@ -1,0 +1,222 @@
+[
+  {
+    "map": 1,
+    "paths": [
+      140,
+      143,
+      144,
+      145,
+      222,
+      236
+    ],
+    "expression": {
+      "bit": 156
+    }
+  },
+  {
+    "map": 1,
+    "paths": [
+      123
+    ],
+    "expression": {
+      "kind": "and",
+      "terms": [
+        {
+          "bit": 161
+        },
+        {
+          "kind": "and",
+          "terms": []
+        }
+      ]
+    }
+  },
+  {
+    "map": 1,
+    "paths": [
+      142
+    ],
+    "expression": {
+      "kind": "or",
+      "terms": [
+        {
+          "bit": 15
+        },
+        {
+          "bit": 156
+        }
+      ]
+    }
+  },
+  {
+    "map": 1,
+    "paths": [
+      39,
+      40,
+      199,
+      202,
+      221,
+      267,
+      268
+    ],
+    "expression": {
+      "bit": 151
+    }
+  },
+  {
+    "map": 1,
+    "paths": [
+      281,
+      282,
+      283,
+      284,
+      285,
+      286,
+      287,
+      288,
+      289
+    ],
+    "expression": {
+      "bit": 17
+    }
+  },
+  {
+    "map": 1,
+    "paths": [
+      121,
+      122,
+      150,
+      210,
+      234
+    ],
+    "expression": {
+      "bit": 161
+    }
+  },
+  {
+    "map": 2,
+    "paths": [
+      21
+    ],
+    "expression": {
+      "kind": "and",
+      "terms": [
+        {
+          "bit": 151
+        },
+        {
+          "kind": "or",
+          "terms": [
+            {
+              "kind": "and",
+              "terms": []
+            },
+            {
+              "kind": "and",
+              "terms": []
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "map": 2,
+    "paths": [
+      23,
+      24,
+      25,
+      36,
+      37
+    ],
+    "expression": {
+      "bit": 151
+    }
+  },
+  {
+    "map": 2,
+    "paths": [
+      27
+    ],
+    "expression": {
+      "kind": "and",
+      "terms": [
+        {
+          "bit": 151
+        },
+        {
+          "kind": "and",
+          "terms": []
+        }
+      ]
+    }
+  },
+  {
+    "map": 3,
+    "paths": [
+      43,
+      44
+    ],
+    "expression": {
+      "kind": "and",
+      "terms": [
+        {
+          "bit": 17
+        },
+        {
+          "kind": "and",
+          "terms": []
+        }
+      ]
+    }
+  },
+  {
+    "map": 8,
+    "paths": [
+      20,
+      21,
+      22,
+      23,
+      25,
+      27,
+      33
+    ],
+    "expression": {
+      "bit": 151
+    }
+  },
+  {
+    "map": 9,
+    "paths": [
+      11
+    ],
+    "expression": {
+      "bit": 156
+    }
+  },
+  {
+    "map": 10,
+    "paths": [
+      9
+    ],
+    "expression": {
+      "bit": 161
+    }
+  },
+  {
+    "map": 11,
+    "paths": [
+      22,
+      26,
+      27,
+      28,
+      29,
+      34,
+      35,
+      36
+    ],
+    "expression": {
+      "bit": 17
+    }
+  }
+]

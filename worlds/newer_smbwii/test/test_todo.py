@@ -84,10 +84,10 @@ class OpenWorldTest(WorldTestBase):
         pre=[i.name for i in self.multiworld.precollected_items[self.player]]
         self.assertIn('Goldwood Forest Travel Pass',pre)
         for bit,row in enumerate(MAP_DATA['rights']):
-            if row['kind']=='tower':
+            if row['kind']=='tower' and row['world']<8:
                 self.assertTrue(slot['default_paths'] & (1<<bit))
                 self.assertNotIn(row['name'],self.world.path_names)
-            elif row['kind']=='secret':
+            elif row['kind'] in ('secret','tower'):
                 self.assertFalse(slot['default_paths'] & (1<<bit))
                 self.assertIn(row['name'],self.world.path_names)
         secret={(r['map'],r['path']) for r in MAP_DATA['paths'] if MAP_DATA['rights'][r['bit']]['kind']=='secret'}

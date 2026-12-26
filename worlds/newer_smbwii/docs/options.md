@@ -1,4 +1,4 @@
-# Options (0.12.9)
+# Options (0.13.0)
 
 Options Creator uses these categories. Optional movement/interactable/entrance/checkpoint locks default to on.
 Super Mushroom, DeathLink and the thirty-ring option default to off. New generation is always gameplay;
@@ -7,12 +7,18 @@ Test Mode, Diagnostic Checks and power-up/movement selection lists are removed.
 ## Locks
 
 - lock_movements: lock Mario/Yoshi movement abilities and Space Low Gravity.
-- lock_interactables: lock switches, switch palaces, normal red rings and Bone Coasters.
+- lock_interactables: lock switches, switch palaces, normal red rings, Bone Coasters, Lakitu Cloud and Motion Control.
 - lock_super_mushroom: optionally include the normal mushroom (default off).
 - lock_checkpoints: independently lock checkpoint activation.
 - entrance_locks: lock Doors, Pipes, horizontal Screen Transitions and Hidden Walls together, using separate items. Hidden Walls restores passage through solid concealing foreground tiles.
 
 Off starts the affected abilities enabled and removes their items from the pool.
+
+In Progressive mode, each main-world progressive item grants access first and
+the corresponding post-tower route next; World 8 has two tower stages. Only the
+starting access copy is precollected. C-Tower is excluded from that tower pool.
+Path Unlock Items and Open World keep their own route behaviour. Autoscroller
+Trap Frequency defaults to Low.
 
 The seven special power-ups, secret/post-tower paths and World Access items are
 always locked; lock_powerups, path_unlocks and world_access are no longer YAML

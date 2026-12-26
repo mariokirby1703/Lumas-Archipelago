@@ -1,6 +1,6 @@
 {
   "protocol_version": 1,
-  "build_id": "af2d6221b6cd277c57693e6f4790531d",
+  "build_id": "bd12c21e0cb60c914b32b18ad8c82a70",
   "upstream_commit": "95ba24b0babd457333b9daf7067c8248ec8e34f5",
   "compatible_seed_builds": [
     "c04039f70531744d05849dbcd305c0bc",
@@ -32,36 +32,45 @@
     "58acb31d8f47b7d3e974a5666ee4193a",
     "b874777364a56653efa5ad789398b77a",
     "14ec8da253b9d009eef5d26e5b0b0b73",
-    "597136e9599dd7a9695b1bebf25324ec"
+    "597136e9599dd7a9695b1bebf25324ec",
+    "af2d6221b6cd277c57693e6f4790531d",
+    "afb669b46e9d37fd1fd72a7d38acc869",
+    "984c1dff6f514c7522358dc790ac6686"
   ],
   "compatible_native_builds": [
-    "597136e9599dd7a9695b1bebf25324ec"
+    "597136e9599dd7a9695b1bebf25324ec",
+    "af2d6221b6cd277c57693e6f4790531d",
+    "afb669b46e9d37fd1fd72a7d38acc869",
+    "984c1dff6f514c7522358dc790ac6686"
   ],
+  "native_unlock_widths": {
+    "984c1dff6f514c7522358dc790ac6686": 42
+  },
   "status": "experimental; compiled, not Dolphin validated",
   "files": {
-    "SystemEU_1.bin": "e46d267b19433238cdefcb1c106f6958751f9d7a19ddb4530adb9cfcadca20fc",
-    "SystemEU_2.bin": "1d5dc5bde6a6a1dd74e919f601393e4f16e8c60c7f7de2e3a198e3ffb358e099",
-    "SystemUS_1.bin": "26d3b6ac3c6d77452f907e757857a5ee041be28f4ebcdc93a92851d46de0a509",
-    "SystemUS_2.bin": "17e9a5b6779fe6d5608cfd1da8e3012bfd8af738c5b4cbd637544a4e7f0b436b",
-    "SystemJP_1.bin": "7f5f7f9f1f68a1e59672ac17da6c58c10430370850a186651ffa31c59d304537",
-    "SystemJP_2.bin": "50c9529ba83072532092a4ba9cc6014ecfaf59ea9bf96514f2ec58c6f4201b90",
-    "SystemKR_3.bin": "c4e8f6858337f38ec8362f7b08bdd07006e9d2e61d0a2c7d3f865cb234f9fc78",
-    "SystemTW_4.bin": "fe1e5e67b6d4a81b707b13224422ac2463b0e4810b0735cb36a6aa79caf76db1",
-    "DLCodeEU_1.bin": "7c58a527c9578456e519d7a84a1a81be811956921ffaec74d3959d8ded0496eb",
-    "DLCodeEU_2.bin": "7c58a527c9578456e519d7a84a1a81be811956921ffaec74d3959d8ded0496eb",
-    "DLCodeUS_1.bin": "7c58a527c9578456e519d7a84a1a81be811956921ffaec74d3959d8ded0496eb",
-    "DLCodeUS_2.bin": "7c58a527c9578456e519d7a84a1a81be811956921ffaec74d3959d8ded0496eb",
-    "DLCodeJP_1.bin": "7c58a527c9578456e519d7a84a1a81be811956921ffaec74d3959d8ded0496eb",
-    "DLCodeJP_2.bin": "7c58a527c9578456e519d7a84a1a81be811956921ffaec74d3959d8ded0496eb",
-    "DLCodeKR_3.bin": "7c58a527c9578456e519d7a84a1a81be811956921ffaec74d3959d8ded0496eb",
-    "DLCodeTW_4.bin": "7c58a527c9578456e519d7a84a1a81be811956921ffaec74d3959d8ded0496eb",
-    "DLRelocsEU_1.bin": "78ee8cc8e86b4b4efc15a6bd6183635242b5f8338f79a20bdefb6340e5fdf91d",
-    "DLRelocsEU_2.bin": "a3827fc042d9d22a6c2a73fec8a09072f1582374b528bef93d7cb8a5e5f36009",
-    "DLRelocsUS_1.bin": "f33fc3c56535293b4c706c50a6390fd1d7ec44b6b4d36332c62227baa0a72bd6",
-    "DLRelocsUS_2.bin": "ec0bf1ae6061b99b47c89fa80068d6e585a3067b1cb0b5c82be117e923e50be0",
-    "DLRelocsJP_1.bin": "23fbb49e01b3134038140dea050bab04d6e5f5d82c641238218741b9fdfcca8f",
-    "DLRelocsJP_2.bin": "64671d2f637f6c48975261b171b2332f43febc2e4de123d0ef2d4de7c1d7ad20",
-    "DLRelocsKR_3.bin": "cfc12eed7a44609558cb7daffb3a155c9cac456e0869e1b676a3a8fe6b0e843e",
-    "DLRelocsTW_4.bin": "c851a78c26501f246a1d15780167d401ede0b7d6f2989aeda0bea2d4a2ec87d3"
+    "SystemEU_1.bin": "7147df1a72c3f66f97e1700b465af8ebeb41259b564d0fb7c1bbbba1ea9b98c8",
+    "SystemEU_2.bin": "f2d923faa1934ddafb30b4b03676501ece4642784ee3fbb7b8c2a869b7553100",
+    "SystemUS_1.bin": "bdd6a58226c568211247cc6c42614e0b98342556d3426e1e18cfc3b9783f006b",
+    "SystemUS_2.bin": "b3b6488ffbe5aaa6c0e9f6b3e08984e986451bf239772be33249e7591fefe94d",
+    "SystemJP_1.bin": "c07c785725b6e9a2e4db4f3375b503e39e793a96745f436f8de724d8c3ba771f",
+    "SystemJP_2.bin": "b82c1fd629119516e652eeb1ae53ef95cd7259de4e5ea794c49b5a82a5b7f4a3",
+    "SystemKR_3.bin": "67a9ccce14f79e62dd90655dbe8f0478b0716965728c54771332a2c10f6ac6a6",
+    "SystemTW_4.bin": "825d8d7a96f4a4592a3cab075590cd3d0d3f7e8838c91a97606f1c9776ce1df6",
+    "DLCodeEU_1.bin": "99d76171166a93598a2eb719d5b0f4d19b42ceb75614511e7e67556e185e0081",
+    "DLCodeEU_2.bin": "99d76171166a93598a2eb719d5b0f4d19b42ceb75614511e7e67556e185e0081",
+    "DLCodeUS_1.bin": "99d76171166a93598a2eb719d5b0f4d19b42ceb75614511e7e67556e185e0081",
+    "DLCodeUS_2.bin": "99d76171166a93598a2eb719d5b0f4d19b42ceb75614511e7e67556e185e0081",
+    "DLCodeJP_1.bin": "99d76171166a93598a2eb719d5b0f4d19b42ceb75614511e7e67556e185e0081",
+    "DLCodeJP_2.bin": "99d76171166a93598a2eb719d5b0f4d19b42ceb75614511e7e67556e185e0081",
+    "DLCodeKR_3.bin": "99d76171166a93598a2eb719d5b0f4d19b42ceb75614511e7e67556e185e0081",
+    "DLCodeTW_4.bin": "99d76171166a93598a2eb719d5b0f4d19b42ceb75614511e7e67556e185e0081",
+    "DLRelocsEU_1.bin": "b7039d9ed13394248eda5fe4ccd009b9351c272d1a29ffb88d7906ea5ea77a53",
+    "DLRelocsEU_2.bin": "4a26aaddea47f1b03d1fb918785027ab9131e157a94aefb11eaba9b02a35d731",
+    "DLRelocsUS_1.bin": "21715b2a1a0fab6259241131fdc81525815769500c4bb56eaaea9a29813c008a",
+    "DLRelocsUS_2.bin": "489ed5b6a5bdf8d721064277561bb9157daf0990878f7ff5b603d540c275c288",
+    "DLRelocsJP_1.bin": "bd3006b8c71c81d3bdd7b0520d1adfa4478b4dee5fa99b4655f8f0d0fa73e3e9",
+    "DLRelocsJP_2.bin": "99a9e1d684878825848f1aab23eec450d6f5fb08ed1e4bfd09ef0a6b1a00b70b",
+    "DLRelocsKR_3.bin": "b52c318957947a777ef0885c2f14965e4702b43090cb1b0a83890d1b21d9ff17",
+    "DLRelocsTW_4.bin": "a5bbd0175e1730e109075bc15651db41de01ed165ac466d6d737f341c538cc83"
   }
 }

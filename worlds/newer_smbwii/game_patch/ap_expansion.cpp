@@ -42,7 +42,7 @@ static bool APPrepareMusicUses() {
 }
 
 static const char *APMusicUseAt(u32 theme,int area,u32 zone) {
-    if (!gameplay || !configured || !StagePtr || !(apSettings.flags & 65536) || !musicUses
+    if (!gameplay || !configured || !(apSettings.flags & 65536) || !musicUses
         || !theme || theme==134 || zone>=64 || area<0 || area>=4
         || APStartInfo[12]>=10 || APStartInfo[13]>=42) return 0;
     u32 key=((APStartInfo[12]*42+APStartInfo[13])*4+area)*64+zone;
@@ -70,6 +70,7 @@ extern "C" const char *APMusicForUse(u32 theme,const void *zonePointer) {
 }
 bool APHiddenWallsLocked() { return gameplay && (apSettings.flags&32768) && !APAllowed(39); }
 bool APExtraInteractablesEnabled() { return (apSettings.flags & 16384) != 0; }
+bool APObjectLocksEnabled() { return (apSettings.flags & 262144) != 0; }
 static u32 lastExtraTick = 0;
 static u32 lastMapPaths[2] = {0xFFFFFFFF, 0xFFFFFFFF};
 static u32 lastExtraMapPaths[16];
@@ -421,7 +422,8 @@ extern "C" void APRefreshAllMapMarkers() {
     for (int i = 0; i < layer->nodeCount; ++i) {
         dKPNode_s *node = layer->nodes[i];
         if (node->type != dKPNode_s::LEVEL || !node->extra) continue;
-        node->extra->model._vf10(); node->setupNodeExtra();
+        if (node->extra->model.scnObj) node->extra->model._vf10();
+        node->setupNodeExtra();
     }
 }
 
@@ -442,6 +444,21 @@ static bool APOpenSecretAllowed(int map,int path) {
         return false;
     }
     return true;
+}
+
+static bool APBonusExpression(const u16 *&cursor) {
+    u16 token=*cursor++;
+    if (!(token&0xC000)) {
+        bool special=token<41;
+        for (int i=0;i<AP_BONUS_PATH_BIT_COUNT;++i) if (token==apBonusPathBits[i]) special=true;
+        return !special || APPathAllowed(token);
+    }
+    bool both=(token&0x8000)!=0,result=both;
+    for (int i=0;i<(token&0x3FFF);++i) {
+        bool value=APBonusExpression(cursor);
+        result=both?(result&&value):(result||value);
+    }
+    return result;
 }
 
 void APApplyMapRights(dKPLayer_s *layer, u8 *availability, int map) {
@@ -481,6 +498,17 @@ void APApplyMapRights(dKPLayer_s *layer, u8 *availability, int map) {
         path->isAvailable = available ? dKPPath_s::ALWAYS_AVAILABLE : dKPPath_s::NOT_AVAILABLE;
         availability[rule.path] = path->isAvailable;
         path->setLayerAlpha(available ? 255 : 0);
+    }
+    if (apSettings.flags & 524288) {
+        for (int i=0;i<AP_BONUS_PATH_RULE_COUNT;++i) {
+            const APPathRule &rule=apBonusPathRules[i];
+            if (rule.map!=map || rule.path>=layer->pathCount) continue;
+            const u16 *expression=apClearExpressions+rule.bit;
+            bool available=APBonusExpression(expression);
+            dKPPath_s *path=layer->paths[rule.path];
+            path->isAvailable=available?dKPPath_s::ALWAYS_AVAILABLE:dKPPath_s::NOT_AVAILABLE;
+            availability[rule.path]=path->isAvailable;path->setLayerAlpha(available?255:0);
+        }
     }
     if (apSettings.flags & 4096) {
         // Clear facts cannot bypass route items. Native junction AND/OR rules
@@ -620,9 +648,10 @@ extern "C" u64 APHiddenWallTile(void *bg, u32 x, u32 y, u32 layer, u32 type, u32
     int area = GetAreaNum();
     if (area < 0 || area >= 4 || !((void**)((u8*)BGDatClass + 0x34 + area*12))[2]) return native;
     u16 *foreground=APForegroundTile(bg,x,y,2,0,false);
-    // Edge tiles can have no collision flag but still conceal the entrance.
-    // Block the visible L0 boundary itself instead of its first solid interior.
-    if (foreground && *foreground && *foreground!=0xFFFF) native |= (u64)1 << 32;
+    // Decorative lower edges (including Tangle Temple's P-switch recess) are
+    // visible foreground too. Only the authored solid interior is a wall.
+    if (foreground && *foreground && *foreground!=0xFFFF
+        && (APTileInfoOriginal(bg,x,y,2) & ((u64)1 << 32))) native |= (u64)1 << 32;
     return native;
 }
 
@@ -645,7 +674,7 @@ extern "C" void APRefreshMapState(dWMPathManager_c *manager) {
         if (node->type != dKPNode_s::LEVEL || !node->extra || before[i] == node->isUnlocked()) continue;
         // mdl_c's remove virtual releases the old model/callback before replacing
         // its baked-in locked/unlocked colour. Do not accumulate scene objects.
-        node->extra->model._vf10();
+        if (node->extra->model.scnObj) node->extra->model._vf10();
         node->setupNodeExtra();
     }
     delete[] before;
@@ -751,7 +780,7 @@ void APHandleInbox(bool allowed, bool inCourse) {
     if (!save) return;
     void *actor = inCourse ? GetSpecificPlayerActor(0) : 0;
     if (inCourse && !actor) return;
-    bool newEffect = item == 0x4E530006 || (item >= 0x4E530013 && item <= 0x4E530017);
+    bool newEffect = item == 0x4E530006 || (item >= 0x4E530010 && item <= 0x4E530017);
     if (newEffect && (!APTrapPlayerReady(actor) || !APTrapClockRunning())) return;
     if (inventory) {
         int slot = item == 0x4E530007 ? APRoll(index, 4) % 8 : item - 0x4E530020;
@@ -832,7 +861,16 @@ extern "C" void APCheckSwimHazard(void *player) {
         APForcedDamage(player, 0, 7); // dAcPy_c::setForcedDamage, DAMAGE_YOGAN
 }
 
+extern "C" void APMotionControlTick() {
+    if (!gameplay || !APInCourse() || !APObjectLocksEnabled() || APAllowed(41) || !RemoconMng) return;
+    // Neutralise the native tilt sample before the later-executing objects
+    // consume it. Keep their collision, animation, and pipe/shoot actions alive;
+    // freezing whole actors can strand Mario inside a remote-controlled cannon.
+    for (int i=0;i<4;++i) if (RemoconMng->controllers[i]) RemoconMng->controllers[i]->tiltAmount=0;
+}
+
 void APStageExtras() {
+    APMotionControlTick();
     APRefreshSpaceGravity();
     APDeathLinkTick();
     if (GlobalTickCount != lastExtraTick) {

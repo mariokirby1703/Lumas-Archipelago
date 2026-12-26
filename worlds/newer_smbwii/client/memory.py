@@ -168,6 +168,9 @@ class GameMemory:
             raise ValueError("Invalid unlock mask")
         if self.manifest["slot_data"]["mode"] != "gameplay" or not snapshot["live"]:
             return False
+        # Older savestates cannot acknowledge the two newly appended rights.
+        # Preserve their supported mask so rewind recovery continues to work.
+        mask &= (1 << snapshot.get('unlock_width', len(UNLOCKS))) - 1
         request = (mask, paths, stars, purchases)
         if paths < 0 or paths >> PATH_BIT_COUNT or not 0 <= stars <= 100000 or purchases < 0 or purchases >> 60:
             raise ValueError("Invalid progression snapshot")

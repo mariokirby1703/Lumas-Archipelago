@@ -1,7 +1,7 @@
 """Exact local debug-command names and aliases; never send synthetic AP items."""
 import shlex
 
-from ..Items import UNLOCKS, UNLOCK_BITS, PATH_ITEMS, PATH_BITS, PATH_BIT_COUNT, MAP_DATA
+from ..Items import UNLOCKS, UNLOCK_BITS, PATH_ITEMS, PATH_BITS, PATH_BIT_COUNT, MAP_DATA, PROGRESSIVE_WORLDS
 
 
 def normalize(value):
@@ -23,6 +23,7 @@ ALIASES = {
     "door": "Doors", "pipe": "Pipes", "red ring": "Red Rings",
     "hidden wall": "Hidden Walls", "versteckte w?nde": "Hidden Walls",
     "spine coaster": "Bone Coaster", "screen transition": "Screen Transitions",
+    "cloud": "Lakitu Cloud", "lakitu": "Lakitu Cloud", "motion": "Motion Control", "tilt": "Motion Control",
 }
 NAMES = {}
 for name, code in UNLOCKS.items():
@@ -44,13 +45,17 @@ def parse_unlocks(text):
 ABILITY_BUNDLES = {
     "powerups": sum(1 << i for i in range(8)),
     "movements": sum(1 << i for i in (*range(8, 25), 36)),
-    "interactables": sum(1 << i for i in (*range(25, 32), 35, 37)),
+    "interactables": sum(1 << i for i in (*range(25, 32), 35, 37, 40, 41)),
     "entrances": sum(1 << i for i in (32, 33, 38, 39)),
     "switches": sum(1 << i for i in range(25, 32)),
     "yoshi abilities": sum(1 << i for i in range(22, 25)),
 }
 WORLD_MASK = sum(1 << i for i, row in enumerate(MAP_DATA["rights"]) if row["kind"] == "world")
 PATH_NAMES = {normalize(name): 1 << PATH_BITS[code] for name, code in PATH_ITEMS.items()}
+PATH_NAMES.update({normalize(name): sum(1 << bit for bit in stages) for name, stages in PROGRESSIVE_WORLDS.items()})
+# Keep previous short progressive names usable in local debug commands.
+PATH_NAMES.update({normalize(name.removesuffix(' Travel Pass')): sum(1 << bit for bit in stages)
+                   for name, stages in PROGRESSIVE_WORLDS.items()})
 for bit, row in enumerate(MAP_DATA["rights"]):
     if row["kind"] == "world":
         number = str(row["world"]) if row["world"] <= 9 else chr(ord("A") + row["world"] - 10)

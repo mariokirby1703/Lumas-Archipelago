@@ -4,9 +4,12 @@ static bool courseMapReady = false;
 static dDvdLoader_c courseMapLoader;
 static int originMap = -1, originNode = -1;
 static bool awaitingCourseReturn = false;
+static u32 musicEpoch = 0;
+extern "C" u32 APMusicEpoch() { return musicEpoch; }
 extern "C" void APCourseReturned(bool cleared) {
     if (!gameplay || !awaitingCourseReturn) return;
     awaitingCourseReturn = false;
+    ++musicEpoch; // Reinstall stream aliases after a death/clear, even on the same checkpoint/course.
     if (cleared) {
         bool ownSequence = !(gAPMailbox.sequence & 1);
         if (ownSequence) ++gAPMailbox.sequence;

@@ -2,6 +2,7 @@ from BaseClasses import Location
 from .Items import GAME
 import json
 import pkgutil
+from collections import Counter
 from .names import course_label
 
 LOCATION_BASE = 0x4E531000
@@ -11,6 +12,10 @@ STAR_COIN_BASE = 0x4E532000
 STAR_COIN_LOCATIONS = {f"1-1 Palm Beach - Star Coin {i}": STAR_COIN_BASE + i for i in range(1, 4)}
 location_name_to_id.update(STAR_COIN_LOCATIONS)
 GAMEPLAY_BASE = 0x4E540000
+SHOP_COSTS = (1, 2, 2, 3, 5, 8)
+# The old extracted catalogue listed an unused World 9 shop. Retain its IDs
+# for old patches, but omit it from new seeds without renumbering Fallmart.
+UNUSED_SHOP_LOCATIONS = {GAMEPLAY_BASE + 30000 + 8 * 6 + n for n in range(6)}
 LEVELS = json.loads(pkgutil.get_data(__package__, "data/level_catalogue.json"))
 BOWSER_LEVEL = next(row for row in LEVELS if row["display_world"] == 8 and row["name"] == "Bowser's Keep")
 BOWSER_LOCATION = GAMEPLAY_BASE + (BOWSER_LEVEL["world_slot"] * 42 + BOWSER_LEVEL["level_slot"]) * 64 + 3
@@ -20,6 +25,11 @@ CHECKPOINTS = json.loads(pkgutil.get_data(__package__, "data/checkpoints.json"))
 FLAGPOLES = json.loads(pkgutil.get_data(__package__, "data/flagpoles.json"))
 LEGACY_FLAGPOLES = json.loads(pkgutil.get_data(__package__, "data/legacy_flagpoles.json"))
 ROULETTE_BLOCKS = json.loads(pkgutil.get_data(__package__, "data/roulette_blocks.json"))
+# Palm Beach's roulette is in an unused room: its only incoming main-course
+# pipe is exit-only. Preserve the old ID for old patches, exclude it in new seeds.
+UNREACHABLE_ROULETTE = {GAMEPLAY_BASE + 31000}
+CHECKPOINT_COUNTS = Counter((p['world'],p['level']) for p in CHECKPOINTS)
+ROULETTE_COUNTS = Counter((p['world'],p['level']) for p in ROULETTE_BLOCKS)
 SECRET_POLE_COURSES = {(p['world'], p['level']) for p in FLAGPOLES if 'secret_index' in p}
 LEGACY_SECRET_POLE_COURSES = {(p['world'], p['level']) for p in LEGACY_FLAGPOLES if 'secret_index' in p}
 LEGACY_SECRET_ONLY_TIPS = {GAMEPLAY_BASE + p['index'] for p in LEGACY_FLAGPOLES if all(q['secret'] for q in p['poles'])}
@@ -65,14 +75,16 @@ for row in LEVELS:
         add_location(f"{prefix} - Music House Complete", base + 5)
     stage_rings = [ring for ring in RED_RINGS if (ring["world"], ring["level"]) == (w, level)]
     for n, ring in enumerate(stage_rings, 1):
-        add_location(f"{prefix} - Red Ring {ring.get('number', n)}", ring["index"])
+        suffix = f" {ring.get('number', n)}" if len(stage_rings)>1 else ''
+        add_location(f"{prefix} - Red Ring{suffix}", ring["index"])
         if (w, level) == (7, 7):
             CHALLENGE_RED_RING_LOCATIONS.add(GAMEPLAY_BASE + ring["index"])
 
 for point in CHECKPOINTS:
     row = next(r for r in LEVELS if (r["world_slot"], r["level_slot"]) == (point["world"], point["level"]))
     number = sum(r['index'] <= point['index'] and (r['world'], r['level']) == (point['world'], point['level']) for r in CHECKPOINTS)
-    add_location(f"{course_label(row)} - Checkpoint {number}", point["index"])
+    suffix = f" {number}" if CHECKPOINT_COUNTS[point['world'],point['level']]>1 else ''
+    add_location(f"{course_label(row)} - Checkpoint{suffix}", point["index"])
 
 for point in LEGACY_FLAGPOLES:
     row = next(r for r in LEVELS if (r['world_slot'], r['level_slot']) == (point['world'], point['level']))
@@ -84,24 +96,27 @@ for point in LEGACY_FLAGPOLES:
 for point in ROULETTE_BLOCKS:
     row = next(r for r in LEVELS if (r['world_slot'], r['level_slot']) == (point['world'], point['level']))
     number = sum(r['index'] <= point['index'] and (r['world'], r['level']) == (point['world'], point['level']) for r in ROULETTE_BLOCKS)
-    add_location(f"{course_label(row)} - Roulette Block {number}", point['index'])
+    suffix = f" {number}" if ROULETTE_COUNTS[point['world'],point['level']]>1 else ''
+    add_location(f"{course_label(row)} - Roulette Block{suffix}", point['index'])
 
 
 def locations_for_slot(slot):
     return {name: code for name, code in GAMEPLAY_LOCATIONS.items()
             if (not slot.get('verified_goal_checks', False) or code not in RETIRED_GOAL_CHECKS)
             and (slot.get("red_ring_sanity", True) and slot.get("challenge_red_ring_sanity", False) if code in CHALLENGE_RED_RING_LOCATIONS else
-                (slot.get("red_ring_sanity", True) or " - Red Ring " not in name))
-            and (slot.get("checkpoint_sanity", True) or " - Checkpoint " not in name)
+                (slot.get("red_ring_sanity", True) or " - Red Ring" not in name))
+            and (slot.get("checkpoint_sanity", True) or " - Checkpoint" not in name)
             and (slot.get('flagpole_tip_sanity', False) or 'Flagpole Tip' not in name)
             and (slot.get('secret_exit_flagpoles', False) or ' - Secret Exit Flagpole Tip' not in name)
             and (not slot.get('secret_exit_flagpoles', False) or code not in LEGACY_SECRET_ONLY_TIPS)
             and (slot.get('secret_exit_flagpoles', False) or code not in EXTRACTED_SECRET_EXITS)
-            and (slot.get('roulette_block_sanity', False) or ' - Roulette Block ' not in name)
+            and (slot.get('roulette_block_sanity', False) or ' - Roulette Block' not in name)
+            and (not slot.get('reachable_roulette', False) or code not in UNREACHABLE_ROULETTE)
             and (slot.get('yoshi_house_pipe_sanity', False) or ' House - ' not in name or not name.endswith(' Pipe'))
             and (slot.get('challenge_house_sanity', True) or ' - Challenge Complete' not in name)
             and (slot.get('music_house_sanity', False) or ' - Music House Complete' not in name)
-            and (slot.get("shop_sanity", True) or " - Purchase " not in name)}
+            and (slot.get("shop_sanity", True) or " - Purchase " not in name)
+            and (not slot.get('real_shops', False) or code not in UNUSED_SHOP_LOCATIONS)}
 
 
 location_name_to_id.update(GAMEPLAY_LOCATIONS)

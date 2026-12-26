@@ -1,4 +1,4 @@
-# Local commands (0.12.10)
+# Local commands (0.13.0)
 
 Prepare a **Gameplay** seed in the Newer client. These commands work offline
 and while inside a level. They change only the local effective unlock state;
@@ -17,7 +17,10 @@ they do not send fake items, location checks, or inventory changes to AP.
 | `/give paths` / `/remove paths` | All routes, including Yoshi House; world passes stay separate |
 | `/give entrances`, `switches`, `interactables` | Enable each category; `/remove` supports the same names |
 | `/give Yoshi's Island Travel Pass` | Grant a named world locally; old `World 1 Access` is also accepted |
-| `/give all` / `/remove all` | All forty abilities and every world/route right locally |
+| `/give all` / `/remove all` | All forty-two abilities and every world/route right locally |
+| `/give cloud` / `/remove cloud` | Lakitu Cloud riding |
+| `/give motion` / `/remove motion` | Native tilt controls for motion objects |
+| `/give Progressive Koopa Planet Travel Pass` | All three local stages: access and both tower routes |
 | `/unlocks` | List effective states and their source (AP/local give/local remove) |
 | `/unlock_reset` | Clear all local overrides and restore AP-owned unlocks |
 | `/set propeller` | Set Mario's current form to Propeller Mario |

@@ -33,7 +33,7 @@ Newer Super Mario Bros. Wii:
   fast_timer_trap_frequency: medium
   darkness_trap_frequency: medium
   earthquake_trap_frequency: medium
-  autoscroller_trap_frequency: medium
+  autoscroller_trap_frequency: low
   inverse_controls_duration: 30
   darkness_duration: 60
   earthquake_duration: 30

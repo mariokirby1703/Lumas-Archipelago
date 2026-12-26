@@ -81,5 +81,4 @@ class NewerManager(GameManager):
             label.text = str(value or "Not selected")
         if hasattr(self, "setup_status"):
             self.setup_status.text = (self.ctx.game_status + "\n\nUse save slot 1. Connect to Archipelago to send checks "
-                                      "and receive items. Level Shuffle and sanity checks follow your seed options. "
-                                      "World-access logic applies to newly generated seeds; individual check requirements remain incomplete.")
+                                      "and receive items.")
